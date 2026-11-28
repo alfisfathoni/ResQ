@@ -253,6 +253,24 @@ Tiap item feed:
 - Semua user terautentikasi boleh membaca laporan selain `REJECTED`. Tidak ada atau `REJECTED` milik user lain → **404** `"Incident report not found."`, termasuk untuk ADMIN. Pemilik tetap dapat membaca `REJECTED` miliknya.
 - Bentuk respons sama dengan item feed (tanpa `distanceKm`), termasuk `isMine` dan hitungan sosial. `author`/`userId` di-`null`-kan bila `isAnonymous = true`, **kecuali** peminta adalah pemilik.
 
+### GET `/hotspots` — kepadatan laporan untuk peta
+
+`GET /api/reports/hotspots` memerlukan access token user. Query wajib `lat` (-90..90) dan `lng` (-180..180); opsional `radiusKm` (> 0..50, default **5**) dan `days` (integer 1..365, default **30**). Nilai tidak valid → **422** dengan `errors` per field.
+
+Hanya laporan yang bukan `REJECTED`, dibuat dalam jumlah hari tersebut, dan berada dalam radius Haversine yang dihitung setelah penyaringan bounding box. Laporan dikelompokkan pada grid `0.005°`; pusat hotspot adalah rata-rata koordinat laporan dalam sel. Respons diurutkan berdasarkan `count` menurun dan dibatasi 200 sel. Kategori terbanyak menjadi `topCategory`; jika seri, kategori berurutan alfabetis. `level`: `HIGH` untuk count ≥ 10, `MEDIUM` untuk count ≥ 4, selainnya `LOW`. Tidak ada id laporan, judul, atau data pelapor pada hasil.
+
+Contoh respons (angka contoh):
+```json
+{
+  "status": "success",
+  "success": true,
+  "message": "Report hotspots retrieved successfully.",
+  "data": [
+    { "latitude": -6.2, "longitude": 106.8, "count": 5, "topCategory": "MEDICAL", "level": "MEDIUM" }
+  ]
+}
+```
+
 ---
 
 ## Media Laporan — `/api/reports/:reportId/media` (semua butuh auth)
@@ -528,14 +546,17 @@ Contoh respons sukses:
 
 ---
 
-## Fasilitas — `/api/facilities` (semua butuh auth)
+## Fasilitas — `/api/facilities` (GET user; tulis admin)
 
-Fasilitas keselamatan publik untuk peta: kantor polisi, rumah sakit, klinik/puskesmas, pemadam kebakaran, halte bus, stasiun kereta. Hanya baca; CRUD admin menyusul di roadmap 2.3.
+Fasilitas keselamatan publik untuk peta: kantor polisi, rumah sakit, klinik/puskesmas, pemadam kebakaran, halte bus, stasiun kereta.
 
-| Method | Path | Status sukses | Keterangan |
-| --- | --- | --- | --- |
-| GET | `/?lat=&lng=` | 200 | Fasilitas dalam radius, terdekat dulu; tiap item memuat `distanceKm` |
-| GET | `/:id` | 200 | Detail satu fasilitas |
+| Method | Path | Auth | Status sukses | Keterangan |
+| --- | --- | --- | --- | --- |
+| GET | `/?lat=&lng=` | user | 200 | Fasilitas dalam radius, terdekat dulu; tiap item memuat `distanceKm` |
+| GET | `/:id` | user | 200 | Detail satu fasilitas |
+| POST | `/` | admin | 201 | Buat fasilitas |
+| PUT | `/:id` | admin | 200 | Update parsial; minimal satu field |
+| DELETE | `/:id` | admin | 200 | Hapus fasilitas |
 
 ### GET `/` — fasilitas terdekat
 Query:
@@ -579,6 +600,22 @@ Contoh respons:
 - Tidak ada → **404** `"Facility not found."`.
 
 `npm run seed` membaca fasilitas dari `prisma/seed/facilities.json` secara idempoten. File yang saat ini ada masih berisi 77 entri lama berkoordinat perkiraan; dataset OSM belum menggantikannya sampai manusia mengikuti prosedur fetch, check, verifikasi peta, reset khusus tabel `facility`, dan seed di `docs/DATA_SOURCES.md`. Data OSM diatribusikan kepada **© OpenStreetMap contributors** (ODbL).
+
+### Operasi admin
+
+`POST`, `PUT`, dan `DELETE` memerlukan `authenticate` + `isAdmin`; GET tetap untuk user terautentikasi. Body create wajib memuat `name` (maks 255), `type` (`POLICE`, `HOSPITAL`, `CLINIC`, `FIRE_STATION`, `BUS_STOP`, `TRAIN_STATION`), `latitude` (-90..90), dan `longitude` (-180..180). `address` nullable/opsional, `phone` nullable/opsional maks 30. PUT menerima field yang sama secara parsial dan minimal satu field. Koordinat boleh dikirim sebagai angka atau string numerik, dan pada respons selalu berupa number. Validasi gagal → **422**; fasilitas tidak ditemukan saat PUT/DELETE → **404**.
+
+Contoh body create:
+```json
+{
+  "name": "Klinik Contoh",
+  "type": "CLINIC",
+  "address": "Jl. Contoh",
+  "phone": null,
+  "latitude": -6.2,
+  "longitude": 106.8
+}
+```
 
 ---
 
@@ -674,7 +711,71 @@ Contoh bentuk respons (nilai contoh nol):
 }
 ```
 
+## Admin: Laporan — `/api/admin/reports`
+
+Semua route memakai `authenticate` lalu `isAdmin`. Tanpa token → **401**; user biasa → **403**. Moderasi admin selalu menampilkan identitas author, meskipun laporan memiliki `isAnonymous: true`; anonimitas hanya berlaku bagi pengguna lain. Objek `author` berisi `id`, `fullName`, `username`, dan `phoneNumber`.
+
+| Method | Path | Status sukses | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/api/admin/reports` | 200 | Semua laporan termasuk `REJECTED`; filter `status` dan `category`; paginasi, terbaru dulu |
+| GET | `/api/admin/reports/:id` | 200 | Detail laporan lengkap dengan `media` |
+| PATCH | `/api/admin/reports/:id/status` | 200 | Ubah status dan opsional `statusNote` |
+| DELETE | `/api/admin/reports/:id` | 200 | Hapus laporan dan media |
+
+Filter `status` menerima seluruh `ReportStatus` (`SUBMITTED`, `IN_REVIEW`, `FORWARDED`, `RESOLVED`, `REJECTED`); `category` menerima seluruh `IncidentCategory`. Nilai enum tidak valid → **422**. Pagination memakai `page`/`limit` dan `meta` standar. Detail/status/hapus untuk id yang tidak ada → **404**.
+
+Body PATCH:
+```json
+{ "status": "IN_REVIEW", "statusNote": "Sedang diverifikasi." }
+```
+
+`status` wajib berupa `ReportStatus`. `statusNote` opsional, string maks 500 karakter atau `null`; bila tidak dikirim nilainya tidak diubah. Koordinat dalam respons berupa number. Jika status berubah, pemilik mendapat notifikasi `REPORT` best-effort yang memuat label Bahasa Indonesia untuk status baru dan catatan bila ada. Jika status tidak berubah, notifikasi tidak dikirim.
+
+Contoh item respons admin:
+```json
+{
+  "id": "<report-id>",
+  "category": "MEDICAL",
+  "title": "Laporan contoh",
+  "description": null,
+  "latitude": -6.2,
+  "longitude": 106.8,
+  "status": "IN_REVIEW",
+  "statusNote": "Sedang diverifikasi.",
+  "isAnonymous": true,
+  "createdAt": "<timestamp>",
+  "updatedAt": "<timestamp>",
+  "author": {
+    "id": "<user-id>",
+    "fullName": "Contoh Pengguna",
+    "username": "contoh",
+    "phoneNumber": "+628000000000"
+  },
+  "media": []
+}
+```
+
+DELETE memakai layanan hapus laporan dan media yang sudah ada: aset Cloudinary dihapus best-effort melalui layanan media, record media lalu laporan dihapus. Kegagalan penghapusan aset eksternal tidak menggagalkan penghapusan record.
+
+## Admin: User — `/api/admin/users`
+
+`GET /api/admin/users` hanya untuk admin (`authenticate` + `isAdmin`) dan bersifat read-only. Filter opsional `q` mencari `username`, `fullName`, atau `email` secara case-insensitive; `role` menerima `USER` atau `ADMIN`. Daftar dipaginasi dengan `page`/`limit` dan metadata standar. Item hanya berisi `id`, `fullName`, `username`, `email`, `phoneNumber`, `role`, `isVerified`, dan `createdAt`; tidak pernah menyertakan password, hash, atau token.
+
+Contoh item:
+```json
+{
+  "id": "<user-id>",
+  "fullName": "Contoh Pengguna",
+  "username": "contoh",
+  "email": "contoh@example.test",
+  "phoneNumber": "+628000000000",
+  "role": "USER",
+  "isVerified": true,
+  "createdAt": "<timestamp>"
+}
+```
+
 ## Belum Tersedia (rencana)
 
 - **Swagger / OpenAPI interaktif** belum ada (tidak ada dependency maupun setup di `app.js`). Dokumentasi endpoint saat ini mengandalkan file ini. Lihat `PROGRESS.md` (Phase 2 — Item 3).
-- `SosAlert` dan `Facility` (baca) sudah memiliki API. CRUD admin fasilitas menyusul di roadmap 2.3; `ReportLike` dan `ReportComment` sudah ada di skema dan akan mendapat API di roadmap 3.1.
+- `ReportLike` dan `ReportComment` sudah ada di skema dan akan mendapat API di roadmap 3.1.

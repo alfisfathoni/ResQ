@@ -7,7 +7,11 @@
 const { sendSuccess, sendError } = require("../utils/response");
 const { asyncHandler } = require("../utils/async-handler");
 const facilityService = require("../services/facility.service");
-const { validateNearbyQuery } = require("../validations/facility.validation");
+const {
+  validateNearbyQuery,
+  validateCreateFacility,
+  validateUpdateFacility,
+} = require("../validations/facility.validation");
 
 /**
  * GET /api/facilities?lat=&lng=&radiusKm=&type=&limit=
@@ -44,7 +48,37 @@ const detail = asyncHandler(async (req, res) => {
   });
 });
 
+const create = asyncHandler(async (req, res) => {
+  const validation = validateCreateFacility(req.body);
+  if (!validation.valid) {
+    return sendError(res, { statusCode: 422, message: "Validation failed.", errors: validation.errors });
+  }
+  const facility = await facilityService.createFacility(validation.data);
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: "Facility created successfully.",
+    data: facility,
+  });
+});
+
+const update = asyncHandler(async (req, res) => {
+  const validation = validateUpdateFacility(req.body);
+  if (!validation.valid) {
+    return sendError(res, { statusCode: 422, message: "Validation failed.", errors: validation.errors });
+  }
+  const facility = await facilityService.updateFacility(req.params.id, validation.data);
+  return sendSuccess(res, { statusCode: 200, message: "Facility updated successfully.", data: facility });
+});
+
+const remove = asyncHandler(async (req, res) => {
+  await facilityService.deleteFacility(req.params.id);
+  return sendSuccess(res, { statusCode: 200, message: "Facility deleted successfully." });
+});
+
 module.exports = {
   listNearby,
   detail,
+  create,
+  update,
+  remove,
 };

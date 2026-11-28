@@ -6,6 +6,7 @@
 const express = require("express");
 const facilityController = require("../controllers/facility.controller");
 const { authenticate } = require("../middleware/auth.middleware");
+const { isAdmin } = require("../middleware/role.middleware");
 
 const router = express.Router();
 
@@ -13,5 +14,8 @@ router.use(authenticate);
 
 router.get("/", facilityController.listNearby);
 router.get("/:id", facilityController.detail);
+router.post("/", isAdmin, facilityController.create);
+router.put("/:id", isAdmin, facilityController.update);
+router.delete("/:id", isAdmin, facilityController.remove);
 
 module.exports = router;
