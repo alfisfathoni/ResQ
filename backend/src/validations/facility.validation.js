@@ -18,6 +18,8 @@ const DEFAULT_RADIUS_KM = 5;
 const MAX_RADIUS_KM = 50;
 const DEFAULT_LIMIT = 30;
 const MAX_LIMIT = 100;
+const MAX_FACILITY_NAME_LENGTH = 255;
+const MAX_FACILITY_PHONE_LENGTH = 30;
 
 /**
  * Parse a number given as a number or numeric string, within [min, max].
@@ -121,6 +123,87 @@ function validateNearbyQuery(query = {}) {
   };
 }
 
+function validateCreateFacility(body = {}) {
+  const errors = {};
+  const data = {};
+  if (body === null || typeof body !== "object" || Array.isArray(body)) {
+    return { valid: false, errors: { _: "Request body must be a JSON object." }, data };
+  }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!name) errors.name = "name is required.";
+  else if (name.length > MAX_FACILITY_NAME_LENGTH) errors.name = `name must be at most ${MAX_FACILITY_NAME_LENGTH} characters.`;
+  else data.name = name;
+
+  if (typeof body.type !== "string" || !FACILITY_TYPES.includes(body.type)) {
+    errors.type = `type must be one of: ${FACILITY_TYPES.join(", ")}.`;
+  } else data.type = body.type;
+
+  for (const field of ["latitude", "longitude"]) {
+    const min = field === "latitude" ? -90 : -180;
+    const max = field === "latitude" ? 90 : 180;
+    const value = parseNumber(body[field], min, max);
+    if (value === null) errors[field] = `${field} must be a number between ${min} and ${max}.`;
+    else data[field] = value;
+  }
+
+  const optional = validateOptionalFacilityFields(body, data, errors);
+  return { valid: Object.keys(errors).length === 0, errors, data: optional };
+}
+
+function validateOptionalFacilityFields(body, data, errors) {
+  for (const field of ["address", "phone"]) {
+    if (body[field] === undefined) continue;
+    if (body[field] === null) {
+      data[field] = null;
+      continue;
+    }
+    if (typeof body[field] !== "string") {
+      errors[field] = `${field} must be a string or null.`;
+      continue;
+    }
+    const value = body[field].trim();
+    if (field === "phone" && value.length > MAX_FACILITY_PHONE_LENGTH) {
+      errors.phone = `phone must be at most ${MAX_FACILITY_PHONE_LENGTH} characters.`;
+    } else data[field] = value || null;
+  }
+  return data;
+}
+
+function validateUpdateFacility(body = {}) {
+  const errors = {};
+  const data = {};
+  if (body === null || typeof body !== "object" || Array.isArray(body)) {
+    return { valid: false, errors: { _: "Request body must be a JSON object." }, data };
+  }
+
+  if (body.name !== undefined) {
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (!name) errors.name = "name cannot be empty.";
+    else if (name.length > MAX_FACILITY_NAME_LENGTH) errors.name = `name must be at most ${MAX_FACILITY_NAME_LENGTH} characters.`;
+    else data.name = name;
+  }
+  if (body.type !== undefined) {
+    if (typeof body.type !== "string" || !FACILITY_TYPES.includes(body.type)) {
+      errors.type = `type must be one of: ${FACILITY_TYPES.join(", ")}.`;
+    } else data.type = body.type;
+  }
+  for (const field of ["latitude", "longitude"]) {
+    if (body[field] === undefined) continue;
+    const min = field === "latitude" ? -90 : -180;
+    const max = field === "latitude" ? 90 : 180;
+    const value = parseNumber(body[field], min, max);
+    if (value === null) errors[field] = `${field} must be a number between ${min} and ${max}.`;
+    else data[field] = value;
+  }
+  validateOptionalFacilityFields(body, data, errors);
+
+  if (Object.keys(data).length === 0 && Object.keys(errors).length === 0) {
+    errors._ = "Provide at least one facility field to update.";
+  }
+  return { valid: Object.keys(errors).length === 0, errors, data };
+}
+
 module.exports = {
   FACILITY_TYPES,
   DEFAULT_RADIUS_KM,
@@ -128,4 +211,6 @@ module.exports = {
   DEFAULT_LIMIT,
   MAX_LIMIT,
   validateNearbyQuery,
+  validateCreateFacility,
+  validateUpdateFacility,
 };

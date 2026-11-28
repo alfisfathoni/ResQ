@@ -8,7 +8,8 @@
 // The nearby search uses raw SQL: a bounding box in WHERE (so the
 // [latitude, longitude] index narrows rows) and the Haversine distance in
 // SELECT, then the exact radius filter, ordering by distance and LIMIT. All
-// values are bound parameters via Prisma.sql; nothing is concatenated.
+// values are bound parameters via Prisma.sql; nothing is concatenated. Admin
+// create/update/delete operations use the regular Prisma model API.
 
 const { Prisma } = require("@prisma/client");
 const prisma = require("../config/prisma");
@@ -112,8 +113,37 @@ async function getFacilityById(id) {
   return serializeFacility(facility);
 }
 
+async function createFacility(data) {
+  const facility = await prisma.facility.create({
+    data,
+    select: FACILITY_FIELDS,
+  });
+  return serializeFacility(facility);
+}
+
+async function updateFacility(id, data) {
+  const existing = await prisma.facility.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) throw new ServiceError("Facility not found.", 404);
+
+  const facility = await prisma.facility.update({
+    where: { id },
+    data,
+    select: FACILITY_FIELDS,
+  });
+  return serializeFacility(facility);
+}
+
+async function deleteFacility(id) {
+  const existing = await prisma.facility.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) throw new ServiceError("Facility not found.", 404);
+  await prisma.facility.delete({ where: { id } });
+}
+
 module.exports = {
   ServiceError,
   findNearby,
   getFacilityById,
+  createFacility,
+  updateFacility,
+  deleteFacility,
 };
