@@ -195,7 +195,7 @@ Salin tabel ini ke `docs/WORKFLOW.md` atau ke Notion, lalu isi saat bekerja.
 | T13 | BE-A | 👀 | | | `npm test`: 13 tes auth/reports/SOS lulus; menunggu review/merge |
 | T14 | BE-B | 👀 | | | Like idempoten, komentar maks 500 karakter, hapus komentar oleh penulis/ADMIN; `npm test`: 19 tes lulus; menunggu review/merge |
 | T15 | BE-A | 👀 | | | Seed demo idempoten (22 laporan, hotspots HIGH/MEDIUM/LOW, like/komentar, SOS, kontak, pertemanan); seed 2x tanpa duplikasi; `database/resq_dump.sql` direstore ke DB kosong tanpa error; `npm test` 19 lulus; menunggu review/merge |
-| T16 | BE-B | ⬜ | | | |
+| T16 | BE-B | 👀 | | | Swagger UI `/api-docs` + `/api-docs.json` (OpenAPI 3.0, 74 operasi, `bearerAuth`); CSP khusus `/api-docs`; `npm test` 23 lulus; menunggu review/merge |
 | T17 | Bersama | ⬜ | | | |
 
 Legenda: ⬜ belum, 🔄 sedang dikerjakan (pemegang baton), 👀 menunggu review, ✅ ter-merge.

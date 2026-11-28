@@ -1,6 +1,6 @@
 # ResQ Backend — Status Pengerjaan
 
-> **Terakhir diperbarui:** 2026-11-29 (T15 — seed data demo R-3.2 dan database export R-3.3; sebelumnya T14 — like dan komentar laporan, R-3.1)
+> **Terakhir diperbarui:** 2026-11-29 (T16 — Swagger/OpenAPI R-3.5; sebelumnya T15 — seed data demo R-3.2 dan database export R-3.3)
 > **Sumber kebenaran:** HANYA kode — seluruh `src/` (app.js, routes, controllers, services, validations, middleware, utils, config), `prisma/schema.prisma`, dan seluruh migrasi Prisma. Dokumentasi lama TIDAK dijadikan acuan.
 > **Metode:** Setiap file di `src/` dibaca baris per baris. Jika dokumen lama bertentangan dengan kode, kode yang menang dan dokumen diperbarui mengikuti kode.
 > **Aturan:** Setiap kali menyelesaikan atau mengubah fitur, perbarui tabel di bawah ini. Status yang jujur lebih berguna daripada status yang optimis.
@@ -25,7 +25,7 @@ Infrastruktur lintas-sistem & keamanan:
 - **Role middleware** (`authorize`, `isAdmin`) sudah diimplementasikan dan dipakai di route admin Guide.
 - **Notification business integration**: event pertemanan & sharing session membuat notifikasi secara best-effort.
 
-Yang **masih tersisa**: **API Documentation interaktif (Swagger/OpenAPI)** belum ada.
+- **API Documentation interaktif (T16 / R-3.5)**: Swagger UI di `GET /api-docs` dan spesifikasi OpenAPI 3.0 mentah di `GET /api-docs.json` (publik, tanpa token).
 
 Legenda status:
 - ✅ **Selesai** — terimplementasi penuh (route, controller, service, validasi) dan diverifikasi dari kode.
@@ -58,7 +58,7 @@ Legenda status:
 | T14 — 3.1 Like dan komentar laporan | `POST/DELETE /api/reports/:id/like` (idempoten), `GET/POST /api/reports/:id/comments` (paginasi, maks 500 karakter), `DELETE /api/reports/:id/comments/:commentId` (penulis atau ADMIN); aturan visibilitas `REJECTED` sama dengan detail; 6 tes baru dengan mock Prisma | ✅ (19 tes lokal lulus; belum diuji pada PostgreSQL asli) |
 | T15 — 3.2 Seed data demo | `prisma/seed/demo.json` + `seedDemoData()` di `prisma/seed.js` (hanya bila `SEED_DEMO_PASSWORD` terisi): 3 user demo, 6 kontak darurat, 3 pertemanan `ACCEPTED`, 22 laporan Jabodetabek (9 kategori, 4 status, anonim/tidak), klaster hotspots `HIGH`/`MEDIUM`/`LOW`, 12 like, 7 komentar, 6 SOS (1 `ACTIVE`). Idempoten dan additive-only | ✅ (diuji pada PostgreSQL 17 lokal: seed 2x tanpa duplikasi, hotspots menghasilkan HIGH 10 / MEDIUM 5 / LOW) |
 | T15 — 3.3 Database export | `database/resq_dump.sql` (pg_dump `--no-owner --no-privileges --clean --if-exists`) + `npm run db:dump` (`scripts/db-dump.js`); restore didokumentasikan di README dan PROJECT_OVERVIEW | ✅ (direstore ke DB kosong tanpa error; jumlah baris semua tabel sama; `migrate deploy` tanpa migrasi tertunda; server + login/feed/hotspots/admin SOS OK pada DB hasil restore) |
-| Phase 2 — Item 3 | API Documentation (Swagger/OpenAPI) | ⬜ |
+| Phase 2 — Item 3 / T16 — R-3.5 | API Documentation (Swagger/OpenAPI): `GET /api-docs` (Swagger UI) + `GET /api-docs.json`; spesifikasi di `src/docs/openapi.js` mencakup 74 operasi, `bearerAuth`, envelope standar, dan enum; CSP khusus `/api-docs`; tes cakupan route | ✅ (23 tes lokal lulus; spesifikasi lolos `swagger-parser`; UI dirender di Chrome headless tanpa pelanggaran CSP) |
 
 ## Status Per Fitur
 
@@ -90,8 +90,8 @@ Legenda status:
 | **Mail** | ✅ | Nodemailer (lazy), email verifikasi & reset. Link reset mengarah ke `APP_URL/reset-password?token=`. |
 | **Prisma** | ✅ | Singleton client + verifikasi `SELECT 1` saat start. Skema + migrasi `init`. |
 | **API Reference (markdown)** | ✅ | `docs/API_REFERENCE.md` mencakup seluruh 9 modul (diverifikasi ulang terhadap route/controller/validasi). |
-| **Swagger / OpenAPI** | ⬜ | Belum ada dependency maupun setup di `app.js`. = Phase 2 Item 3. |
-| **Testing** | ✅ (T13, T14) | `npm test` memakai `node:test`; 19 tes auth, reports, like/komentar laporan, dan SOS lulus. Service diuji dengan mock; tidak ada koneksi atau operasi database. |
+| **Swagger / OpenAPI (R-3.5)** | ✅ | `swagger-ui-express` di `app.js`: `GET /api-docs` (UI interaktif, tombol **Authorize** untuk Bearer JWT, *Try it out* memakai server relatif `/`) dan `GET /api-docs.json`. Spesifikasi ditulis manual di `src/docs/openapi.js`. Helmet memakai CSP longgar **hanya** untuk path `/api-docs*` (`style-src 'unsafe-inline'`, `img-src data:`, tanpa `upgrade-insecure-requests`); route lain tetap memakai CSP default helmet, dan `/reset-password` tetap memakai CSP nonce miliknya. `test/openapi.test.js` gagal bila ada route di `app.js` yang tidak tercantum di spesifikasi (atau sebaliknya). |
+| **Testing** | ✅ (T13, T14, T16) | `npm test` memakai `node:test`; 23 tes auth, reports, like/komentar laporan, SOS, dan OpenAPI lulus. Service diuji dengan mock; tidak ada koneksi atau operasi database. |
 | **Documentation** | ✅ | Folder `docs/` diaudit ulang & disinkronkan dengan kode pada tanggal di atas. |
 | **R-1.1 Migrasi skema** | ✅ | Migrasi tunggal `resq_extend_schema`: model baru `SosAlert`, `Facility`, `ReportLike`, `ReportComment`; field baru di `User`, `SharingSession`, `IncidentReport`; enum baru dan nilai enum tambahan. `SosAlert` kini punya API (R-1.3), `Facility` punya API baca (R-2.1), `ReportLike` dan `ReportComment` punya API (R-3.1). |
 | **Seed Data Demo (R-3.2)** | ✅ | `seedDemoData()` membaca `prisma/seed/demo.json`, memvalidasi enum, koordinat Jabodetabek, referensi user/judul, panjang komentar, dan maksimal 1 SOS `ACTIVE` per user. Sebelum `create`, setiap baris dicocokkan dengan kuncinya: laporan (user + kategori + judul + koordinat 6 desimal), SOS (user + kategori + status + koordinat; `ACTIVE` dilewati bila user sudah punya SOS aktif), komentar (laporan + penulis + isi), kontak (user + nomor/prioritas, batas 5), pertemanan (dua arah, status apa pun), like (`createMany` + `skipDuplicates`). Seed tidak memakai `deleteMany`/`truncate` dan tidak mengubah baris lama. `createdAt` relatif terhadap waktu seed (0-18 hari), sehingga masuk jendela default hotspots 30 hari. Tanpa `SEED_DEMO_PASSWORD`, user dan data demo dilewati dengan log yang jelas. |

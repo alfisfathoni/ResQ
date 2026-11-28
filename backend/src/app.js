@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const swaggerUi = require("swagger-ui-express");
 
 const authRoutes = require("./routes/auth.routes");
 const emergencyContactRoutes = require("./routes/emergency-contact.routes");
@@ -23,6 +24,7 @@ const pageRoutes = require("./routes/page.routes");
 const { errorHandler } = require("./middleware/error.middleware");
 const { createRequestLogger } = require("./middleware/request-logger.middleware");
 const { parseTrustProxy } = require("./config/env");
+const { openapiSpec } = require("./docs/openapi");
 
 // Create the Express application instance
 const app = express();
@@ -38,8 +40,26 @@ if (trustProxy !== undefined) {
 
 // --- Global Middleware ---
 
-// Secure HTTP headers
-app.use(helmet());
+// Secure HTTP headers. Swagger UI (/api-docs) gets its own CSP: it needs
+// inline styles, data: images, and no upgrade-insecure-requests (so "Try it
+// out" works on plain-HTTP hosts). Every other route keeps helmet's defaults.
+const DOCS_PATH = "/api-docs";
+const defaultHelmet = helmet();
+const docsHelmet = helmet({
+  contentSecurityPolicy: {
+    directives: {
+      "script-src": ["'self'"],
+      "style-src": ["'self'", "'unsafe-inline'"],
+      "img-src": ["'self'", "data:"],
+      "connect-src": ["'self'"],
+      "upgrade-insecure-requests": null,
+    },
+  },
+});
+function isDocsPath(path) {
+  return path === DOCS_PATH || path === `${DOCS_PATH}.json` || path.startsWith(`${DOCS_PATH}/`);
+}
+app.use((req, res, next) => (isDocsPath(req.path) ? docsHelmet : defaultHelmet)(req, res, next));
 
 // HTTP request logging. Uses redacting tokens so ?token=... values from
 // email links never reach the logs.
@@ -63,6 +83,20 @@ app.get("/", (req, res) => {
     message: "ResQ Backend API is running",
   });
 });
+
+// Interactive API documentation (public, no auth). Raw spec for import into
+// other tools at /api-docs.json.
+app.get(`${DOCS_PATH}.json`, (req, res) => {
+  res.status(200).json(openapiSpec);
+});
+app.use(
+  DOCS_PATH,
+  swaggerUi.serve,
+  swaggerUi.setup(openapiSpec, {
+    customSiteTitle: "ResQ API Docs",
+    swaggerOptions: { persistAuthorization: true, validatorUrl: null },
+  })
+);
 
 // Feature routes
 app.use("/api/auth", authRoutes);

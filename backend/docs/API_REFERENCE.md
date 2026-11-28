@@ -1,6 +1,8 @@
 # ResQ Backend — API Reference
 
 Base URL: `http://localhost:3000` (lihat `PORT` di `.env`).
+
+**Dokumentasi interaktif:** Swagger UI di [`/api-docs`](http://localhost:3000/api-docs) (coba endpoint langsung lewat *Try it out*; isi token lewat tombol **Authorize**) dan spesifikasi OpenAPI 3.0 mentah di [`/api-docs.json`](http://localhost:3000/api-docs.json) untuk diimpor ke Postman/Insomnia. Keduanya publik (tanpa token). Spesifikasi ditulis di `src/docs/openapi.js`; file ini tetap menjadi acuan aturan bisnis lengkap.
 Semua endpoint diawali `/api`. Endpoint terproteksi butuh header:
 
 ```
@@ -838,8 +840,13 @@ Contoh item:
 
 ## Pengujian otomatis — T13
 
-`cd backend && npm test` menjalankan tes otomatis bawaan Node.js tanpa database atau dependensi tambahan. Cakupan minimum saat ini meliputi validasi dan autentikasi/login, aturan privasi serta akses detail laporan, like/komentar laporan (validasi komentar, idempotensi like, visibilitas `REJECTED`, otorisasi hapus komentar; T14), dan validasi serta penyelesaian SOS. Service yang memerlukan Prisma diuji dengan mock; tes ini tidak menguji koneksi database atau perilaku layanan eksternal.
+`cd backend && npm test` menjalankan tes otomatis bawaan Node.js tanpa database atau dependensi tambahan. Cakupan minimum saat ini meliputi validasi dan autentikasi/login, aturan privasi serta akses detail laporan, like/komentar laporan (validasi komentar, idempotensi like, visibilitas `REJECTED`, otorisasi hapus komentar; T14), validasi serta penyelesaian SOS, dan spesifikasi OpenAPI (setiap route di `app.js` tercantum, `$ref` valid, `/api-docs` dan `/api-docs.json` menjawab 200; T16). Service yang memerlukan Prisma diuji dengan mock; tes ini tidak menguji koneksi database atau perilaku layanan eksternal.
 
-## Belum Tersedia (rencana)
+## Dokumentasi Interaktif — Swagger / OpenAPI (T16)
 
-- **Swagger / OpenAPI interaktif** belum ada (tidak ada dependency maupun setup di `app.js`). Dokumentasi endpoint saat ini mengandalkan file ini. Lihat `PROGRESS.md` (Phase 2 — Item 3).
+| Method | Path | Auth | Status | Keterangan |
+| --- | --- | --- | --- | --- |
+| GET | `/api-docs` | — | 200 | Swagger UI interaktif untuk seluruh endpoint (`/api-docs` dialihkan 301 ke `/api-docs/`) |
+| GET | `/api-docs.json` | — | 200 | Spesifikasi OpenAPI 3.0 mentah (JSON) |
+
+CSP helmet hanya dilonggarkan pada path `/api-docs*` (style inline dan gambar `data:` untuk Swagger UI); route `/api/*` dan `/reset-password` tidak berubah. Saat menambah atau mengubah endpoint, perbarui juga `src/docs/openapi.js`; `npm test` gagal bila ada route yang belum tercantum.
