@@ -46,7 +46,8 @@ npx prisma generate
 # 5. Terapkan migrasi yang belum terpasang (aman diulang, tidak menghapus data)
 npx prisma migrate deploy
 
-# 6. Isi akun admin, panduan, dan (opsional) user demo. Idempoten, hanya menambah data
+# 6. Isi akun admin, panduan, fasilitas, dan (opsional) user + data demo. Idempoten, hanya menambah data
+#    (alternatif untuk database lokal kosong: restore database/resq_dump.sql, lihat "Database Export dan Restore")
 npm run seed
 
 # 7. Jalankan server (nodemon)
@@ -79,7 +80,8 @@ Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementa
 | --- | --- |
 | `npm run dev` | Server development dengan nodemon (tidak menjalankan migrasi) |
 | `npm start` | Produksi: `prisma migrate deploy` lalu `node src/server.js` |
-| `npm run seed` | Seed idempoten: akun admin, panduan, fasilitas Jabodetabek, user demo (opsional) |
+| `npm run seed` | Seed idempoten: akun admin, panduan, fasilitas Jabodetabek, user + data demo (opsional, bila `SEED_DEMO_PASSWORD` diisi) |
+| `npm run db:dump [-- <file>]` | Export database `DATABASE_URL` (struktur + data) ke `database/resq_dump.sql` dengan `pg_dump`. Butuh PostgreSQL client; isi `PG_DUMP_PATH` bila `pg_dump` tidak ada di PATH |
 | `npm run fetch:facilities` | Ambil fasilitas OSM lewat Overpass dan hasilkan `prisma/seed/facilities.json` (dijalankan manual) |
 | `npm run check:facilities` | Periksa isi file fasilitas tanpa koneksi database |
 | `npm run reset:facilities -- --confirm` | Hapus isi tabel `facility` saja; dilarang di production |
@@ -93,9 +95,11 @@ Data fasilitas OSM diatribusikan kepada **© OpenStreetMap contributors** dan di
 
 ```
 backend/
+├── database/        # resq_dump.sql: dump PostgreSQL siap restore (struktur + data seed demo)
 ├── docs/            # Dokumentasi proyek
 ├── postman/         # Postman collection dan environment
-├── prisma/          # schema.prisma, migrations/, seed.js, seed/guides.json, seed/facilities.json
+├── prisma/          # schema.prisma, migrations/, seed.js, seed/guides.json, seed/facilities.json, seed/demo.json
+├── scripts/         # Skrip fasilitas OSM dan db-dump.js (npm run db:dump)
 ├── src/
 │   ├── app.js       # Setup Express + registrasi route
 │   ├── server.js    # Entry point
@@ -126,9 +130,76 @@ Satu pintu login dipakai user dan admin; aplikasi membaca `data.user.role` untuk
 ## Akun Demo dan Admin
 
 - **Akun admin tidak didaftarkan lewat API.** Akun `ADMIN` dibuat oleh `npm run seed` dari variabel `ADMIN_EMAIL` dan `ADMIN_PASSWORD` (opsional `ADMIN_USERNAME`, `ADMIN_FULL_NAME`, `ADMIN_PHONE`) yang Anda isi di `.env` lokal. Akun ini langsung terverifikasi.
-- Bila `SEED_DEMO_PASSWORD` diisi, seed juga membuat dua user demo (`demo_user1` dan `demo_user2`) untuk menguji pertemanan dan sesi berbagi.
+- Bila `SEED_DEMO_PASSWORD` diisi, seed juga membuat tiga user demo (`demo_user1`, `demo_user2`, `demo_user3`; email `demo.userN@example.com`) beserta data demo dari [`prisma/seed/demo.json`](prisma/seed/demo.json). Bila kosong, user demo dan seluruh data demo dilewati, dan log menyebutkannya.
 - **Tidak ada kata sandi nyata di repo ini.** Kredensial akun demo dan admin untuk penilai disampaikan di laporan atau video demo, bukan di repo. Gunakan password khusus demo.
 - Seed tidak menimpa password admin yang sudah ada kecuali `SEED_RESET_ADMIN_PASSWORD=true`.
+
+### Cakupan data seed demo
+
+Semua data fiktif dan berlokasi di Jabodetabek. Data ini relevan dengan SDG 3 (kesehatan), SDG 5 (keamanan perempuan), dan SDG 11 (kota aman).
+
+| Data | Isi |
+| --- | --- |
+| Kontak darurat | 2 per user demo. Kontak prioritas 1 memakai nomor user demo lain, sehingga SOS langsung mengirim notifikasi ke akun demo |
+| Pertemanan | 3 relasi `ACCEPTED` (1-2, 1-3, 3-2), siap untuk Safe Companion dan SOS |
+| Laporan insiden | 22 laporan; 9 kategori; status `SUBMITTED`, `IN_REVIEW`, `FORWARDED`, `RESOLVED`; anonim dan tidak anonim; waktu kejadian 0-18 hari sebelum seed dijalankan |
+| Klaster hotspots (grid 0,005°) | Tanah Abang (Jakarta Pusat): 10 laporan → `HIGH`. Blok M (Jakarta Selatan): 5 laporan → `MEDIUM`. Margonda (Depok): 2 laporan → `LOW`. Grogol, Tambora, Kemang, Tangerang, dan Bekasi: 1 laporan per titik → `LOW` |
+| Like dan komentar | 12 like dan 7 komentar pada laporan demo |
+| SOS | 6 alert `POLICE`/`MEDICAL`/`FIRE`: riwayat `RESOLVED` dan `CANCELLED`, ditambah 1 `ACTIVE` milik `demo_user3` (maksimal 1 aktif per user) |
+
+Contoh uji hotspots: `GET /api/reports/hotspots?lat=-6.2&lng=106.83&radiusKm=50`.
+
+Seed demo **idempoten dan hanya menambah**. Seed tidak memakai `deleteMany` atau `truncate`, dan baris yang sudah ada tidak diubah. Kunci pencocokan:
+
+- Laporan: user + kategori + judul + koordinat (6 desimal).
+- SOS: user + kategori + status + koordinat.
+- Komentar: laporan + penulis + isi.
+- Kontak: user + nomor atau prioritas yang sama.
+- Pertemanan: pasangan user dua arah, status apa pun.
+- Like: unique `(reportId, userId)`.
+
+SOS `ACTIVE` dilewati bila user tersebut sudah punya SOS aktif.
+
+## Database Export dan Restore
+
+[`database/resq_dump.sql`](database/resq_dump.sql) adalah dump PostgreSQL berformat SQL biasa. Isinya:
+
+- Struktur lengkap: 10 enum, 13 tabel, index, foreign key, dan tabel `_prisma_migrations`.
+- Data hasil `npx prisma migrate deploy` + `npm run seed` dengan data demo aktif: 1 admin, 3 user demo, 13 panduan, 567 fasilitas, serta data demo di atas.
+
+Password di tabel `user` hanya berupa hash bcrypt. Dump tidak berisi refresh token, secret, atau API key. Akun di dump: admin `admin@example.com`, serta `demo_user1`, `demo_user2`, dan `demo_user3`. Kata sandinya tidak ditulis di repo dan disampaikan kepada penilai lewat laporan atau video demo.
+
+> **Hanya untuk database lokal atau demo yang kosong.** Dump dibuat dengan `--clean --if-exists`, jadi restore **menghapus lalu membuat ulang** tabel ResQ di database tujuan. Jangan restore ke database Neon bersama atau produksi.
+
+**Restore** (butuh PostgreSQL client `psql`):
+
+```bash
+# 1. Buat database kosong, mis. resq_demo
+createdb resq_demo                    # atau: psql -c "CREATE DATABASE resq_demo"
+
+# 2. Restore. ON_ERROR_STOP menghentikan proses pada error pertama
+psql -v ON_ERROR_STOP=1 "postgresql://USER:PASSWORD@HOST:5432/resq_demo" -f database/resq_dump.sql
+
+# 3. Arahkan DATABASE_URL di .env ke database tersebut, lalu jalankan aplikasi
+npx prisma migrate deploy             # harus menampilkan "No pending migrations to apply."
+npm run dev
+```
+
+Tanggal di dump bersifat tetap. Endpoint hotspots secara default hanya menghitung laporan 30 hari terakhir. Bila dump sudah lebih tua dari itu, tambahkan `&days=365`, atau buat data baru dengan `npm run seed` di database kosong yang sudah dimigrasi.
+
+**Export ulang** (setelah ada migrasi baru atau perubahan seed):
+
+```bash
+# Database kosong + migrasi + seed (isi ADMIN_EMAIL, ADMIN_PASSWORD, SEED_DEMO_PASSWORD di .env)
+npx prisma migrate deploy
+npm run seed
+# Dump ke database/resq_dump.sql (DATABASE_URL dibaca dari .env dan tidak dicetak)
+npm run db:dump
+# Windows tanpa pg_dump di PATH (PowerShell):
+#   $env:PG_DUMP_PATH = "C:\Program Files\PostgreSQL\17\bin\pg_dump.exe"; npm run db:dump
+```
+
+`npm run db:dump` menjalankan `pg_dump --no-owner --no-privileges --clean --if-exists --encoding=UTF8` tanpa shell. Parameter URL khusus Prisma (mis. `?schema=public`) dibuang. Agar dump tetap bisa direstore oleh psql/PostgreSQL versi lama, skrip juga menghapus baris `SET transaction_timeout` (khusus PostgreSQL 17) dan perintah `\restrict` (khusus psql 17.6+). Sebelum commit, pastikan dump tidak memuat secret: `grep -n -i -E "api_key|secret|postgresql://" database/resq_dump.sql` harus kosong.
 
 ## Postman Collection
 
