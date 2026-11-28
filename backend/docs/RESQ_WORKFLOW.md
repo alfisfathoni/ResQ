@@ -193,7 +193,7 @@ Salin tabel ini ke `docs/WORKFLOW.md` atau ke Notion, lalu isi saat bekerja.
 | T11 | BE-A | ⬜ | | | |
 | T12 | BE-B | ⬜ | | | |
 | T13 | BE-A | 👀 | | | `npm test`: 13 tes auth/reports/SOS lulus; menunggu review/merge |
-| T14 | BE-B | ⬜ | | | |
+| T14 | BE-B | 👀 | | | Like idempoten, komentar maks 500 karakter, hapus komentar oleh penulis/ADMIN; `npm test`: 19 tes lulus; menunggu review/merge |
 | T15 | BE-A | ⬜ | | | |
 | T16 | BE-B | ⬜ | | | |
 | T17 | Bersama | ⬜ | | | |

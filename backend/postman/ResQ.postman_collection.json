@@ -1109,6 +1109,212 @@
           }
         },
         {
+          "name": "Like Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "pm.test(\"liked true\", function () { pm.expect(pm.response.json().data.liked).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "like"
+              ]
+            },
+            "description": "Like laporan `{{reportId}}`. **Idempoten**: mengirim ulang tetap 200 tanpa like ganda. `data` = `{ reportId, liked: true, likeCount }`. Laporan tidak ada / `REJECTED` milik orang lain (termasuk bagi ADMIN) → 404."
+          }
+        },
+        {
+          "name": "Unlike Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "pm.test(\"liked false\", function () { pm.expect(pm.response.json().data.liked).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "like"
+              ]
+            },
+            "description": "Batalkan like. **Idempoten**: belum pernah like tetap 200. `data` = `{ reportId, liked: false, likeCount }`."
+          }
+        },
+        {
+          "name": "Create Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 201) { pm.environment.set(\"commentId\", pm.response.json().data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "comments"
+              ]
+            },
+            "description": "Tambah komentar. `content` wajib, di-trim, tidak boleh kosong, maks 500 karakter (gagal → 422 `Validation failed.`). Respons 201 memuat `author` (field publik saja) dan `isMine: true`. Id komentar disimpan ke `commentId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Hati-hati, jalan di sini gelap saat malam.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Comments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "pm.test(\"Ada meta paginasi\", function () { pm.expect(pm.response.json().meta).to.have.property(\"totalPages\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/comments?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Daftar komentar laporan, terlama dulu, paginasi standar (`limit` maks 50). Tiap item: `id`, `reportId`, `content`, `createdAt`, `author` (`id`, `username`, `fullName`, `profilePicture`), `isMine`."
+          }
+        },
+        {
+          "name": "Delete Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) { pm.environment.set(\"commentId\", \"\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/comments/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "comments",
+                "{{commentId}}"
+              ]
+            },
+            "description": "Hapus komentar `{{commentId}}`. Hanya penulis komentar atau ADMIN; selain itu, komentar tidak ada, atau bukan milik laporan `{{reportId}}` → 404 `Comment not found.`. Setelah sukses, `commentId` dikosongkan."
+          }
+        },
+        {
           "name": "⚠️ Delete Report",
           "event": [
             {

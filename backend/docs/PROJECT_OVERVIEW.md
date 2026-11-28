@@ -108,8 +108,8 @@ backend/
 | `SharingSession` | Sesi berbagi lokasi owner -> viewer, termasuk masa berlaku dan tujuan perjalanan | Dipakai penuh (API sesi live) |
 | `SosAlert` | Peringatan SOS (kategori, status, lokasi) milik user | Dipakai penuh (`/api/sos`; satu SOS `ACTIVE` per user ditegakkan di service) |
 | `Facility` | Fasilitas publik (polisi, rumah sakit, halte, dll.) dengan koordinat | Dipakai penuh (pencarian baca `/api/facilities`) |
-| `ReportLike` | Like pada laporan insiden (unik per laporan + user) | Disiapkan, API belum ada |
-| `ReportComment` | Komentar pada laporan insiden | Disiapkan, API belum ada |
+| `ReportLike` | Like pada laporan insiden (unik per laporan + user) | Dipakai penuh (`POST/DELETE /api/reports/:id/like`, idempoten) |
+| `ReportComment` | Komentar pada laporan insiden | Dipakai penuh (`/api/reports/:id/comments`) |
 
 ## Variabel Lingkungan (`.env`)
 
