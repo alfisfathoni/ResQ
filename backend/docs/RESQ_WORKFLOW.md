@@ -192,7 +192,7 @@ Salin tabel ini ke `docs/WORKFLOW.md` atau ke Notion, lalu isi saat bekerja.
 | T10 | BE-B | ⬜ | | | |
 | T11 | BE-A | ⬜ | | | |
 | T12 | BE-B | ⬜ | | | |
-| T13 | BE-A | ⬜ | | | |
+| T13 | BE-A | 👀 | | | `npm test`: 13 tes auth/reports/SOS lulus; menunggu review/merge |
 | T14 | BE-B | ⬜ | | | |
 | T15 | BE-A | ⬜ | | | |
 | T16 | BE-B | ⬜ | | | |

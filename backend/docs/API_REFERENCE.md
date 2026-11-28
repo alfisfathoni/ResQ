@@ -775,6 +775,10 @@ Contoh item:
 }
 ```
 
+## Pengujian otomatis — T13
+
+`cd backend && npm test` menjalankan tes otomatis bawaan Node.js tanpa database atau dependensi tambahan. Cakupan minimum saat ini meliputi validasi dan autentikasi/login, aturan privasi serta akses detail laporan, dan validasi serta penyelesaian SOS. Service yang memerlukan Prisma diuji dengan mock; tes ini tidak menguji koneksi database atau perilaku layanan eksternal.
+
 ## Belum Tersedia (rencana)
 
 - **Swagger / OpenAPI interaktif** belum ada (tidak ada dependency maupun setup di `app.js`). Dokumentasi endpoint saat ini mengandalkan file ini. Lihat `PROGRESS.md` (Phase 2 — Item 3).
