@@ -2,7 +2,7 @@
 
 ## Apa Ini?
 
-**ResQ Backend** adalah REST API untuk aplikasi mobile **ResQ**, sebuah aplikasi keselamatan/darurat (emergency & safety). API menangani autentikasi pengguna, kontak darurat, feed laporan insiden beserta media, panduan keselamatan, notifikasi, pertemanan, SOS, pencarian fasilitas peta, dan sesi berbagi lokasi live.
+**ResQ Backend** adalah REST API untuk aplikasi mobile **ResQ**, sebuah aplikasi keselamatan/darurat (emergency & safety). API ini menangani autentikasi pengguna, kontak darurat, pelaporan insiden beserta media (foto/video), dan direncanakan mendukung panduan keselamatan, notifikasi, pertemanan, serta berbagi lokasi secara real-time.
 
 ## Tujuan Fungsional
 
@@ -46,7 +46,6 @@ Route  ->  Middleware  ->  Controller  ->  Service  ->  Prisma  ->  Database
   - `jwt.js` — sign/verify 4 jenis token: access, refresh, email-verification, password-reset. Keempat secret wajib ada di env (tanpa fallback).
   - `mailer.js` — Nodemailer (transport lazy) + template email verifikasi & reset.
   - `cloudinary.js` — upload buffer, delete asset, derive `public_id` dari URL.
-  - `phone.js` — `normalizePhone()` (`08…`/`628…`/`+628…` → `+628…`) dan `phoneVariants()`; dipakai SOS untuk mencocokkan kontak darurat dengan pengguna terdaftar.
   - `service-error.js` — kelas **`ServiceError` bersama** dipakai seluruh service.
   - `async-handler.js` — **`asyncHandler`** pembungkus handler async agar error diteruskan ke global error handler.
 - **Config** (`src/config/`):
@@ -55,7 +54,7 @@ Route  ->  Middleware  ->  Controller  ->  Service  ->  Prisma  ->  Database
 
 ### Middleware
 - `request-logger.middleware.js` — logging `morgan` dengan token kustom `safe-url` dan `safe-referrer` yang mengganti nilai parameter `token` menjadi `[REDACTED]` (format `dev` dan produksi).
-- `rate-limit.middleware.js` — `authLimiter`, `emailLimiter`, `refreshLimiter` (batasnya dapat diatur lewat env, lihat "Variabel Lingkungan"), `sosLimiter` (5 request / menit per user untuk `POST /api/sos`, tidak dapat diatur lewat env), dan `locationLimiter` (30 request / menit per user untuk `PUT /api/location`, diatur lewat `LOCATION_RATE_LIMIT_MAX`).
+- `rate-limit.middleware.js` — `authLimiter`, `emailLimiter`, `refreshLimiter`; batasnya dapat diatur lewat env (lihat "Variabel Lingkungan").
 - `auth.middleware.js` — verifikasi `Authorization: Bearer <token>`, isi `req.user = { id, role }`; gagal → 401.
 - `upload.middleware.js` — multer memory storage, limit 20MB, hanya `image/*` & `video/*`.
 - `role.middleware.js` — `authorize(...roles)` **sudah diimplementasikan** (cek `req.user.role`; tanpa identitas → 401, role tak diizinkan → 403) + guard `isAdmin` untuk route admin.
@@ -81,9 +80,9 @@ backend/
 │   ├── app.js                # Setup Express app + registrasi route
 │   ├── server.js             # Entry point: start server + koneksi DB
 │   ├── config/               # prisma.js, db.js, env.js (validasi env saat start)
-│   ├── controllers/          # auth, emergency-contact, report, report-media, guide, friendship, notification, sharing-session, user, sos
+│   ├── controllers/          # auth, emergency-contact, report, report-media, guide, friendship, notification, sharing-session, user
 │   ├── middleware/           # auth, role, upload, error
-│   ├── routes/               # definisi endpoint (10 router)
+│   ├── routes/               # definisi endpoint (9 router)
 │   ├── services/             # logika bisnis
 │   ├── utils/                # jwt, hash, mailer, cloudinary, response, service-error, async-handler
 │   └── validations/          # validasi input per fitur
@@ -105,18 +104,18 @@ backend/
 | `Guide` | Panduan keselamatan berkategori | Dipakai penuh (baca publik, tulis admin) |
 | `Notification` | Notifikasi ke pengguna | Dipakai penuh (dibuat via event bisnis) |
 | `Friendship` | Relasi pertemanan (PENDING/ACCEPTED/REJECTED) | Dipakai penuh |
-| `SharingSession` | Sesi berbagi lokasi owner -> viewer, termasuk masa berlaku dan tujuan perjalanan | Dipakai penuh (API sesi live) |
-| `SosAlert` | Peringatan SOS (kategori, status, lokasi) milik user | Dipakai penuh (`/api/sos`; satu SOS `ACTIVE` per user ditegakkan di service) |
-| `Facility` | Fasilitas publik (polisi, rumah sakit, halte, dll.) dengan koordinat | Dipakai penuh (pencarian baca `/api/facilities`) |
-| `ReportLike` | Like pada laporan insiden (unik per laporan + user) | Dipakai penuh (`POST/DELETE /api/reports/:id/like`, idempoten) |
-| `ReportComment` | Komentar pada laporan insiden | Dipakai penuh (`/api/reports/:id/comments`) |
+| `SharingSession` | Sesi berbagi lokasi owner -> viewer (kolom baru `expiresAt` dan tujuan perjalanan sudah ada di skema, belum dipakai API) | Dipakai penuh |
+| `SosAlert` | Peringatan SOS (kategori, status, lokasi) milik user | Disiapkan, API belum ada |
+| `Facility` | Fasilitas publik (polisi, rumah sakit, halte, dll.) dengan koordinat | Disiapkan, API belum ada |
+| `ReportLike` | Like pada laporan insiden (unik per laporan + user) | Disiapkan, API belum ada |
+| `ReportComment` | Komentar pada laporan insiden | Disiapkan, API belum ada |
 
 ## Variabel Lingkungan (`.env`)
 
 Kunci yang dibutuhkan (nilai rahasia tidak ditulis di sini). Daftar lengkap dengan komentar ada di `.env.example`; salin menjadi `.env` lalu isi.
 
 - **Server**: `PORT`, `NODE_ENV`, `APP_URL`, `TRUST_PROXY` (opsional; isi angka jumlah proxy, mis. `1`, saat di balik proxy hosting agar rate limit membaca IP klien yang benar; kosong = tidak dipercaya)
-- **Rate limit**: `AUTH_RATE_LIMIT_MAX` (20), `EMAIL_RATE_LIMIT_MAX` (5), `REFRESH_RATE_LIMIT_MAX` (100) mengatur maks request per IP per 15 menit; `LOCATION_RATE_LIMIT_MAX` (default 30) mengatur `PUT /api/location` per user per menit.
+- **Rate limit (opsional, maks request per IP per 15 menit)**: `AUTH_RATE_LIMIT_MAX` (default 20), `EMAIL_RATE_LIMIT_MAX` (default 5), `REFRESH_RATE_LIMIT_MAX` (default 100, khusus `POST /api/auth/refresh`)
 - **Demo**: `AUTO_VERIFY_EMAIL` (default `false`; jangan aktif di luar demo)
 - **Database**: `DATABASE_URL` (**wajib**; Neon PostgreSQL, wajib `sslmode=require`)
 - **JWT**: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EMAIL_VERIFICATION_SECRET`, `JWT_PASSWORD_RESET_SECRET` (**keempatnya wajib**, tanpa fallback), serta masa berlaku opsional `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `JWT_EMAIL_VERIFICATION_EXPIRES_IN`, `JWT_PASSWORD_RESET_EXPIRES_IN`

@@ -244,7 +244,7 @@ Backend sengaja tetap membalas sukses walau email gagal (supaya tidak membocorka
 - *Link di email salah* (menunjuk `localhost`): lihat butir `APP_URL` di bawah.
 
 **Error `429 Too many ...`.**
-Rate limit terlampaui. Untuk limiter auth, email, dan refresh, tunggu 15 menit atau naikkan `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, atau `REFRESH_RATE_LIMIT_MAX`, lalu redeploy. `PUT /api/location` memakai batas terpisah **per user per menit** (default 30); sesuaikan lewat `LOCATION_RATE_LIMIT_MAX`. Counter lokasi memakai memory store per proses/instance. Bila limiter berbasis IP mengembalikan 429 terlalu cepat, pastikan `TRUST_PROXY=1` terisi agar alamat IP klien dibaca dengan benar.
+Rate limit terlampaui. Tunggu 15 menit, atau naikkan batas lewat `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX` lalu redeploy. Bila `429` muncul terlalu cepat padahal baru satu pengguna yang mencoba, pastikan `TRUST_PROXY=1` terisi: tanpa itu semua pengguna dianggap satu IP (IP proxy).
 
 **Request pertama sangat lambat.**
 Itu *cold start*: layanan di paket gratis tidur saat sepi. Bangunkan sebelum demo (bagian 2.1).
