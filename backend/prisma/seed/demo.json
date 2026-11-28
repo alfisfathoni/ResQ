@@ -1,0 +1,73 @@
+{
+  "_comment": [
+    "Data demo fiktif untuk `npm run seed` (hanya dipakai bila SEED_DEMO_PASSWORD diisi).",
+    "Penulis dirujuk lewat username user demo di prisma/seed.js. Semua nomor telepon, nama, dan kejadian fiktif.",
+    "daysAgo/hoursAgo dihitung dari waktu seed dijalankan, sehingga laporan masuk jendela default hotspots (30 hari).",
+    "Klaster: Tanah Abang (sel grid 0.005 di -6.185, 106.810) 10 laporan => HIGH; Blok M (-6.245, 106.800) 5 laporan => MEDIUM; Margonda Depok (-6.370, 106.830) 2 laporan dan titik lain 1 laporan => LOW."
+  ],
+  "emergencyContacts": [
+    { "user": "demo_user1", "contactName": "Demo User 2 (teman)", "phoneNumber": "+628111000002", "priority": 1 },
+    { "user": "demo_user1", "contactName": "Ibu (demo)", "phoneNumber": "+628111000101", "priority": 2 },
+    { "user": "demo_user2", "contactName": "Demo User 1 (teman)", "phoneNumber": "+628111000001", "priority": 1 },
+    { "user": "demo_user2", "contactName": "Kakak (demo)", "phoneNumber": "+628111000102", "priority": 2 },
+    { "user": "demo_user3", "contactName": "Demo User 1 (teman)", "phoneNumber": "+628111000001", "priority": 1 },
+    { "user": "demo_user3", "contactName": "Ayah (demo)", "phoneNumber": "+628111000103", "priority": 2 }
+  ],
+  "friendships": [
+    { "requester": "demo_user1", "addressee": "demo_user2" },
+    { "requester": "demo_user1", "addressee": "demo_user3" },
+    { "requester": "demo_user3", "addressee": "demo_user2" }
+  ],
+  "reports": [
+    { "user": "demo_user1", "category": "CRIME", "title": "Copet di peron Stasiun Tanah Abang", "description": "Dompet penumpang diambil saat kereta tiba di jam sibuk sore.", "latitude": -6.1852, "longitude": 106.8104, "status": "FORWARDED", "statusNote": "Diteruskan ke Polsek Metro Tanah Abang.", "isAnonymous": false, "daysAgo": 2, "hoursAgo": 3 },
+    { "user": "demo_user2", "category": "HARASSMENT", "title": "Pelecehan verbal di jembatan penyeberangan Tanah Abang", "description": "Sekelompok orang menggoda dan mengikuti pejalan kaki perempuan di JPO.", "latitude": -6.1858, "longitude": 106.8111, "status": "IN_REVIEW", "isAnonymous": true, "daysAgo": 1, "hoursAgo": 5 },
+    { "user": "demo_user3", "category": "SUSPICIOUS", "title": "Orang mencurigakan mengamati motor parkir", "description": "Dua orang mondar-mandir memeriksa kunci motor di parkiran pasar.", "latitude": -6.1845, "longitude": 106.8095, "status": "SUBMITTED", "isAnonymous": false, "daysAgo": 0, "hoursAgo": 6 },
+    { "user": "demo_user1", "category": "ACCIDENT", "title": "Tabrakan motor dan bajaj di Jl. Jati Baru", "description": "Pengendara motor terluka ringan, lalu lintas tersendat.", "latitude": -6.1861, "longitude": 106.8118, "status": "RESOLVED", "statusNote": "Korban sudah ditangani, jalan kembali lancar.", "isAnonymous": false, "daysAgo": 9, "hoursAgo": 1 },
+    { "user": "demo_user2", "category": "CRIME", "title": "Jambret ponsel di depan Blok A Pasar Tanah Abang", "description": "Pelaku berboncengan motor menarik ponsel dari tangan korban.", "latitude": -6.1840, "longitude": 106.8090, "status": "FORWARDED", "statusNote": "Laporan diteruskan ke kepolisian setempat.", "isAnonymous": true, "daysAgo": 4, "hoursAgo": 2 },
+    { "user": "demo_user3", "category": "PUBLIC_FACILITY", "title": "Lampu JPO Tanah Abang mati", "description": "Jembatan penyeberangan gelap total pada malam hari, rawan kejahatan.", "latitude": -6.1856, "longitude": 106.8100, "status": "IN_REVIEW", "isAnonymous": false, "daysAgo": 6, "hoursAgo": 8 },
+    { "user": "demo_user1", "category": "HARASSMENT", "title": "Penumpang perempuan diikuti hingga pintu keluar stasiun", "description": "Pria tidak dikenal terus mengikuti dari peron hingga gerbang.", "latitude": -6.1849, "longitude": 106.8113, "status": "SUBMITTED", "isAnonymous": true, "daysAgo": 0, "hoursAgo": 2 },
+    { "user": "demo_user2", "category": "MEDICAL", "title": "Pedagang pingsan karena kepanasan", "description": "Pedagang lansia pingsan di trotoar, butuh bantuan medis.", "latitude": -6.1863, "longitude": 106.8097, "status": "RESOLVED", "statusNote": "Dibawa ke puskesmas terdekat.", "isAnonymous": false, "daysAgo": 12, "hoursAgo": 4 },
+    { "user": "demo_user3", "category": "CRIME", "title": "Percobaan pencurian di angkot jurusan Tanah Abang", "description": "Penumpang memergoki tangan orang lain di tasnya.", "latitude": -6.1838, "longitude": 106.8106, "status": "SUBMITTED", "isAnonymous": false, "daysAgo": 3, "hoursAgo": 7 },
+    { "user": "demo_user1", "category": "OTHER", "title": "Kerumunan padat menutup trotoar Jl. KH Mas Mansyur", "description": "Pejalan kaki terpaksa turun ke badan jalan.", "latitude": -6.1866, "longitude": 106.8086, "status": "IN_REVIEW", "isAnonymous": false, "daysAgo": 15, "hoursAgo": 0 },
+
+    { "user": "demo_user2", "category": "HARASSMENT", "title": "Catcalling di halte TransJakarta Blok M", "description": "Pengguna halte perempuan disiuli dan dikomentari berulang kali.", "latitude": -6.2446, "longitude": 106.8004, "status": "FORWARDED", "statusNote": "Diteruskan ke petugas keamanan TransJakarta.", "isAnonymous": true, "daysAgo": 1, "hoursAgo": 9 },
+    { "user": "demo_user1", "category": "SUSPICIOUS", "title": "Pria membawa senjata tajam di area Blok M Square", "description": "Terlihat menyelipkan pisau di pinggang dan berjalan ke parkiran.", "latitude": -6.2452, "longitude": 106.7996, "status": "IN_REVIEW", "isAnonymous": false, "daysAgo": 2, "hoursAgo": 1 },
+    { "user": "demo_user3", "category": "FIRE", "title": "Asap dari kios makanan di Jl. Melawai", "description": "Tabung gas bocor memicu api kecil, warga memadamkan dengan APAR.", "latitude": -6.2440, "longitude": 106.8011, "status": "RESOLVED", "statusNote": "Api padam, tidak ada korban.", "isAnonymous": false, "daysAgo": 8, "hoursAgo": 3 },
+    { "user": "demo_user2", "category": "CRIME", "title": "Pencurian helm di parkiran Blok M", "description": "Beberapa helm hilang dari motor yang diparkir sore hari.", "latitude": -6.2458, "longitude": 106.8008, "status": "SUBMITTED", "isAnonymous": false, "daysAgo": 5, "hoursAgo": 6 },
+    { "user": "demo_user1", "category": "PUBLIC_FACILITY", "title": "Trotoar berlubang dekat Terminal Blok M", "description": "Lubang besar tanpa penanda membahayakan pejalan kaki dan difabel.", "latitude": -6.2443, "longitude": 106.7991, "status": "FORWARDED", "statusNote": "Diteruskan ke Suku Dinas Bina Marga Jakarta Selatan.", "isAnonymous": false, "daysAgo": 11, "hoursAgo": 2 },
+
+    { "user": "demo_user3", "category": "ACCIDENT", "title": "Motor tergelincir di Jl. Margonda Raya", "description": "Jalan licin setelah hujan, pengendara jatuh di dekat halte UI.", "latitude": -6.3702, "longitude": 106.8310, "status": "RESOLVED", "statusNote": "Pengendara sudah dibantu warga.", "isAnonymous": false, "daysAgo": 7, "hoursAgo": 5 },
+    { "user": "demo_user2", "category": "HARASSMENT", "title": "Pelecehan di dalam angkot Margonda", "description": "Penumpang pria duduk terlalu dekat dan menyentuh penumpang lain.", "latitude": -6.3695, "longitude": 106.8302, "status": "IN_REVIEW", "isAnonymous": true, "daysAgo": 3, "hoursAgo": 4 },
+    { "user": "demo_user1", "category": "DISASTER", "title": "Genangan banjir di underpass Grogol", "description": "Air setinggi lutut, kendaraan kecil tidak bisa lewat.", "latitude": -6.1667, "longitude": 106.7900, "status": "FORWARDED", "statusNote": "Diteruskan ke BPBD DKI Jakarta.", "isAnonymous": false, "daysAgo": 4, "hoursAgo": 1 },
+    { "user": "demo_user3", "category": "FIRE", "title": "Kebakaran rumah di permukiman padat Tambora", "description": "Api membesar cepat, warga mengevakuasi diri.", "latitude": -6.1450, "longitude": 106.8050, "status": "RESOLVED", "statusNote": "Ditangani Damkar Jakarta Barat.", "isAnonymous": false, "daysAgo": 18, "hoursAgo": 2 },
+    { "user": "demo_user2", "category": "MEDICAL", "title": "Lansia sesak napas di Stasiun Tangerang", "description": "Penumpang lansia butuh oksigen, petugas stasiun membantu.", "latitude": -6.1780, "longitude": 106.6300, "status": "SUBMITTED", "isAnonymous": false, "daysAgo": 1, "hoursAgo": 0 },
+    { "user": "demo_user1", "category": "CRIME", "title": "Begal motor di Jl. Ahmad Yani Bekasi", "description": "Pengendara dihadang dua orang di jalan sepi dini hari.", "latitude": -6.2383, "longitude": 106.9956, "status": "IN_REVIEW", "isAnonymous": true, "daysAgo": 6, "hoursAgo": 3 },
+    { "user": "demo_user3", "category": "DISASTER", "title": "Pohon tumbang menutup jalan di Kemang", "description": "Pohon besar roboh setelah angin kencang, satu lajur tertutup.", "latitude": -6.2610, "longitude": 106.8130, "status": "SUBMITTED", "isAnonymous": false, "daysAgo": 0, "hoursAgo": 10 }
+  ],
+  "likes": [
+    { "report": "Copet di peron Stasiun Tanah Abang", "users": ["demo_user2", "demo_user3"] },
+    { "report": "Pelecehan verbal di jembatan penyeberangan Tanah Abang", "users": ["demo_user1", "demo_user3"] },
+    { "report": "Lampu JPO Tanah Abang mati", "users": ["demo_user1", "demo_user2"] },
+    { "report": "Catcalling di halte TransJakarta Blok M", "users": ["demo_user1", "demo_user3"] },
+    { "report": "Pria membawa senjata tajam di area Blok M Square", "users": ["demo_user2"] },
+    { "report": "Genangan banjir di underpass Grogol", "users": ["demo_user2", "demo_user3"] },
+    { "report": "Begal motor di Jl. Ahmad Yani Bekasi", "users": ["demo_user3"] }
+  ],
+  "comments": [
+    { "report": "Copet di peron Stasiun Tanah Abang", "user": "demo_user2", "content": "Saya juga pernah hampir kecopetan di peron yang sama. Hati-hati jam 5 sore." },
+    { "report": "Copet di peron Stasiun Tanah Abang", "user": "demo_user3", "content": "Sebaiknya tas dipakai di depan saat naik kereta." },
+    { "report": "Pelecehan verbal di jembatan penyeberangan Tanah Abang", "user": "demo_user1", "content": "Semoga ada petugas berjaga di JPO malam hari." },
+    { "report": "Lampu JPO Tanah Abang mati", "user": "demo_user2", "content": "Masih mati sampai semalam, tolong segera diperbaiki." },
+    { "report": "Catcalling di halte TransJakarta Blok M", "user": "demo_user3", "content": "Bisa lapor ke petugas halte, mereka biasanya cepat tanggap." },
+    { "report": "Genangan banjir di underpass Grogol", "user": "demo_user3", "content": "Lewat Jl. Kyai Tapa saja, lebih aman." },
+    { "report": "Begal motor di Jl. Ahmad Yani Bekasi", "user": "demo_user2", "content": "Terima kasih infonya, saya biasa lewat sini pulang kerja." }
+  ],
+  "sosAlerts": [
+    { "user": "demo_user1", "category": "POLICE", "status": "RESOLVED", "latitude": -6.1850, "longitude": 106.8105, "message": "Diikuti orang tidak dikenal di Tanah Abang.", "daysAgo": 10, "hoursAgo": 2, "durationMinutes": 25 },
+    { "user": "demo_user1", "category": "MEDICAL", "status": "CANCELLED", "latitude": -6.2449, "longitude": 106.8001, "message": "Tidak sengaja tertekan.", "daysAgo": 5, "hoursAgo": 1, "durationMinutes": 1 },
+    { "user": "demo_user2", "category": "MEDICAL", "status": "RESOLVED", "latitude": -6.3700, "longitude": 106.8305, "message": "Teman pingsan di Margonda, butuh ambulans.", "daysAgo": 3, "hoursAgo": 6, "durationMinutes": 40 },
+    { "user": "demo_user2", "category": "FIRE", "status": "RESOLVED", "latitude": -6.1450, "longitude": 106.8052, "message": "Kebakaran dekat rumah, Tambora.", "daysAgo": 18, "hoursAgo": 2, "durationMinutes": 60 },
+    { "user": "demo_user3", "category": "POLICE", "status": "CANCELLED", "latitude": -6.2383, "longitude": 106.9950, "message": null, "daysAgo": 6, "hoursAgo": 3, "durationMinutes": 3 },
+    { "user": "demo_user3", "category": "POLICE", "status": "ACTIVE", "latitude": -6.2612, "longitude": 106.8128, "message": "Merasa diikuti di Kemang, mohon pantau lokasi saya.", "daysAgo": 0, "hoursAgo": 0, "durationMinutes": 0 }
+  ]
+}
