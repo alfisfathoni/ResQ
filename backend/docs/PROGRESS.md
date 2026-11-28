@@ -1,6 +1,6 @@
 # ResQ Backend — Status Pengerjaan
 
-> **Terakhir diperbarui:** 2026-11-28 (F2 — skrip sumber data fasilitas OSM; sebelumnya F1 — audit T8-T10)
+> **Terakhir diperbarui:** 2026-11-29 (T13 — tes otomatis auth, reports, dan SOS; sebelumnya F2 — skrip sumber data fasilitas OSM)
 > **Sumber kebenaran:** HANYA kode — seluruh `src/` (app.js, routes, controllers, services, validations, middleware, utils, config), `prisma/schema.prisma`, dan seluruh migrasi Prisma. Dokumentasi lama TIDAK dijadikan acuan.
 > **Metode:** Setiap file di `src/` dibaca baris per baris. Jika dokumen lama bertentangan dengan kode, kode yang menang dan dokumen diperbarui mengikuti kode.
 > **Aturan:** Setiap kali menyelesaikan atau mengubah fitur, perbarui tabel di bawah ini. Status yang jujur lebih berguna daripada status yang optimis.
@@ -25,7 +25,7 @@ Infrastruktur lintas-sistem & keamanan:
 - **Role middleware** (`authorize`, `isAdmin`) sudah diimplementasikan dan dipakai di route admin Guide.
 - **Notification business integration**: event pertemanan & sharing session membuat notifikasi secara best-effort.
 
-Yang **masih tersisa**: **API Documentation interaktif (Swagger/OpenAPI)** dan **automated testing** belum ada.
+Yang **masih tersisa**: **API Documentation interaktif (Swagger/OpenAPI)** belum ada.
 
 Legenda status:
 - ✅ **Selesai** — terimplementasi penuh (route, controller, service, validasi) dan diverifikasi dari kode.
@@ -54,6 +54,7 @@ Legenda status:
 | Turn 10 (T10) — 2.1 | Fasilitas: `GET /api/facilities` (Haversine, `$queryRaw`) + `GET /api/facilities/:id` + seed awal 77 fasilitas Jabodetabek | ✅ |
 | F1 — Audit T8-T10 | Perbaikan `REJECTED`, limiter lokasi, jarak 2 desimal, bentuk/hitungan laporan, privasi profil, Postman, dan dokumentasi | ✅ (termasuk verifikasi PostgreSQL read-only Task 6b) |
 | F2 — Sumber data fasilitas OSM | Skrip fetch per jenis dengan retry dan `--bbox`; batas `POLICE` 80 / `HOSPITAL` 80 / `CLINIC` 100 / `FIRE_STATION` 50 / `BUS_STOP` 200 / `TRAIN_STATION` 80; `CLINIC`: `amenity=clinic`, `healthcare=clinic/centre`; checker target 8 per jenis/80 total; seed additive-only mencocokkan nama+jenis+koordinat bulat 6 desimal; atribusi dan panduan OSM | ✅ (kode & skrip; dataset belum diganti) |
+| T13 — Tes otomatis minimal (auth, reports, SOS) | Node.js built-in test runner (`npm test`); tes validator/middleware auth dan login, privasi/akses report, validasi dan resolusi SOS menggunakan mock Prisma; tidak membutuhkan database atau dependensi baru | ✅ (13 tes lokal lulus) |
 | Phase 2 — Item 3 | API Documentation (Swagger/OpenAPI) | ⬜ |
 
 ## Status Per Fitur
@@ -87,7 +88,7 @@ Legenda status:
 | **Prisma** | ✅ | Singleton client + verifikasi `SELECT 1` saat start. Skema + migrasi `init`. |
 | **API Reference (markdown)** | ✅ | `docs/API_REFERENCE.md` mencakup seluruh 9 modul (diverifikasi ulang terhadap route/controller/validasi). |
 | **Swagger / OpenAPI** | ⬜ | Belum ada dependency maupun setup di `app.js`. = Phase 2 Item 3. |
-| **Testing** | ⬜ | Belum ada framework test, file test, atau script `test` di `package.json`. |
+| **Testing** | ✅ (T13) | `npm test` memakai `node:test`; 13 tes auth, reports, dan SOS lulus. Service diuji dengan mock; tidak ada koneksi atau operasi database. |
 | **Documentation** | ✅ | Folder `docs/` diaudit ulang & disinkronkan dengan kode pada tanggal di atas. |
 | **R-1.1 Migrasi skema** | ✅ | Migrasi tunggal `resq_extend_schema`: model baru `SosAlert`, `Facility`, `ReportLike`, `ReportComment`; field baru di `User`, `SharingSession`, `IncidentReport`; enum baru dan nilai enum tambahan. `SosAlert` kini punya API (R-1.3), `Facility` punya API baca (R-2.1); `ReportLike`, `ReportComment` **belum memiliki API**. |
 | **Feed publik laporan (T8 / R-1.4)** | ✅ | `GET /api/reports` = feed publik terbaru dulu; filter `category`, empat status publik (tanpa `REJECTED`), `days`, `lat`+`lng`+`radiusKm` (default 5, maks 50), `sort` (`latest`/`distance`). Feed dan detail mengecualikan `REJECTED` milik orang lain; `/mine` tetap memuat laporan sendiri. Filter jarak via `$queryRaw` ter-bind. Item: media pertama, anonimitas author, `isMine`, hitungan relasi, dan jarak 2 desimal. Bentuk `/mine` sama dengan feed. Verifikasi read-only PostgreSQL F1 Task 6b: `EXPLAIN` feed jarak (baris dan `COUNT`), fasilitas, serta select Prisma feed, `/mine`, dan detail semuanya OK. Nilai hasil pada data nyata dan `_count`/`likes` pada laporan yang memiliki relasi belum diverifikasi. |
