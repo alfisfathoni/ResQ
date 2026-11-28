@@ -16,6 +16,7 @@ REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backen
 | Media | Multer (memori) + Cloudinary |
 | Email | Nodemailer (SMTP) |
 | Keamanan dan log | helmet, express-rate-limit, morgan |
+| Dokumentasi API | OpenAPI 3.0 + swagger-ui-express (`/api-docs`) |
 
 ## Prasyarat
 
@@ -55,6 +56,8 @@ npm run dev
 ```
 
 Server berjalan di `http://localhost:3000` (atau `PORT` di `.env`). Cek dengan `GET /`: respons `{ "success": true, "message": "ResQ Backend API is running" }`.
+
+**Dokumentasi API interaktif (Swagger UI):** buka [`http://localhost:3000/api-docs`](http://localhost:3000/api-docs) di browser. Login lewat `POST /api/auth/login` dengan *Try it out*, salin `data.accessToken`, klik **Authorize**, lalu endpoint terproteksi bisa langsung dicoba. Spesifikasi OpenAPI 3.0 mentah tersedia di `/api-docs.json` (bisa diimpor ke Postman/Insomnia). Keduanya tidak butuh token.
 
 ### Isi `.env`
 
@@ -229,6 +232,7 @@ Catatan:
 | File | Isi |
 | --- | --- |
 | [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) | Daftar endpoint, payload, aturan validasi, status code |
+| `/api-docs` (server berjalan) | Swagger UI interaktif; spesifikasi di [`src/docs/openapi.js`](src/docs/openapi.js), JSON di `/api-docs.json` |
 | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | Tujuan, arsitektur, entitas database, variabel lingkungan |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Status pengerjaan per fitur dan per tugas roadmap |
 | [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) | Aturan penulisan kode dan pola yang dipakai |
