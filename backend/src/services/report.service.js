@@ -3,15 +3,17 @@
 // Business logic for the Incident Report module. Mirrors the auth/emergency
 // contact service pattern, including a ServiceError carrying an HTTP status.
 //
-// Read access is public to every authenticated user (the feed and the detail
-// endpoint). Write access (PUT/DELETE) stays owner-only and answers 404 for
-// reports owned by someone else. The author's identity is hidden on
-// anonymous reports for everyone except the owner.
+// Read access is available to authenticated users, except REJECTED reports are
+// visible only to their owner. Write access (PUT/DELETE) stays owner-only and
+// answers 404 for reports owned by someone else. The author's identity is
+// hidden on anonymous reports for everyone except the owner.
 
 const { Prisma } = require("@prisma/client");
 const prisma = require("../config/prisma");
 const { ServiceError } = require("../utils/service-error");
-const { boundingBoxConditions, haversineKmSql } = require("../utils/geo");
+const { boundingBoxConditions, haversineKmSql, roundDistanceKm } = require("../utils/geo");
+
+const HIDDEN_STATUS = "REJECTED";
 
 const REPORT_FIELDS = {
   id: true,
@@ -43,17 +45,21 @@ const MEDIA_FIELDS = {
   createdAt: true,
 };
 
-// Shape used by the feed and the detail endpoint: report + author + the
-// oldest media item (the "cover").
-const PUBLIC_REPORT_SELECT = {
-  ...REPORT_FIELDS,
-  user: { select: AUTHOR_FIELDS },
-  media: {
-    select: MEDIA_FIELDS,
-    orderBy: { createdAt: "asc" },
-    take: 1,
-  },
-};
+// Shape used by feed, detail, and /mine: report + author + oldest media item
+// (the "cover") + counts and whether this viewer liked the report.
+function buildPublicReportSelect(viewerId) {
+  return {
+    ...REPORT_FIELDS,
+    user: { select: AUTHOR_FIELDS },
+    media: {
+      select: MEDIA_FIELDS,
+      orderBy: { createdAt: "asc" },
+      take: 1,
+    },
+    _count: { select: { likes: true, comments: true } },
+    likes: { where: { userId: viewerId }, select: { id: true }, take: 1 },
+  };
+}
 
 /**
  * Convert a report's Decimal latitude/longitude to plain numbers so the JSON
@@ -71,10 +77,9 @@ function serializeReport(report) {
 }
 
 /**
- * Turn a report loaded with PUBLIC_REPORT_SELECT into the public shape:
+ * Turn a report loaded with buildPublicReportSelect() into the public shape:
  * `author` (null when anonymous and the viewer is not the owner), `media`
- * (first item or null), and placeholder social fields until likes/comments
- * get their API (roadmap 3.1).
+ * (first item or null), viewer ownership, and social counts from relations.
  *
  * userId is dropped for anonymous reports viewed by others, otherwise it
  * would reveal the author.
@@ -85,21 +90,22 @@ function serializeReport(report) {
  * @returns {object}
  */
 function toPublicReport(report, viewerId, distanceKm) {
-  const { user, media, ...rest } = serializeReport(report);
-  const isOwner = report.userId === viewerId;
-  const hideAuthor = report.isAnonymous && !isOwner;
+  const { user, media, _count, likes, ...rest } = serializeReport(report);
+  const isMine = report.userId === viewerId;
+  const hideAuthor = report.isAnonymous && !isMine;
 
   const result = {
     ...rest,
     userId: hideAuthor ? null : rest.userId,
     author: hideAuthor ? null : user,
     media: media && media.length > 0 ? media[0] : null,
-    likeCount: 0,
-    commentCount: 0,
-    likedByMe: false,
+    isMine,
+    likeCount: _count?.likes ?? 0,
+    commentCount: _count?.comments ?? 0,
+    likedByMe: Array.isArray(likes) && likes.length > 0,
   };
   if (distanceKm !== undefined) {
-    result.distanceKm = Math.round(distanceKm * 1000) / 1000;
+    result.distanceKm = roundDistanceKm(distanceKm);
   }
   return result;
 }
@@ -151,6 +157,7 @@ async function findNearbyReportIds(filters, { skip, take }) {
 
   // Bounding box on the indexed DECIMAL(10,7) coordinates (see utils/geo.js).
   const conditions = boundingBoxConditions(latCol, lngCol, lat, lng, radiusKm);
+  conditions.push(Prisma.sql`r."status" <> CAST(${HIDDEN_STATUS} AS "report_status")`);
   if (category) {
     conditions.push(Prisma.sql`r."category" = CAST(${category} AS "incident_category")`);
   }
@@ -221,7 +228,7 @@ async function getFeed(viewerId, filters = {}, pagination = {}) {
 
     const found = await prisma.incidentReport.findMany({
       where: { id: { in: rows.map((row) => row.id) } },
-      select: PUBLIC_REPORT_SELECT,
+      select: buildPublicReportSelect(viewerId),
     });
     const byId = new Map(found.map((report) => [report.id, report]));
 
@@ -234,7 +241,10 @@ async function getFeed(viewerId, filters = {}, pagination = {}) {
 
   const where = {
     ...(filters.category ? { category: filters.category } : {}),
-    ...(filters.status ? { status: filters.status } : {}),
+    status: {
+      not: HIDDEN_STATUS,
+      ...(filters.status ? { equals: filters.status } : {}),
+    },
     ...(since ? { createdAt: { gte: since } } : {}),
   };
 
@@ -242,7 +252,7 @@ async function getFeed(viewerId, filters = {}, pagination = {}) {
     prisma.incidentReport.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-      select: PUBLIC_REPORT_SELECT,
+      select: buildPublicReportSelect(viewerId),
       skip,
       take,
     }),
@@ -256,8 +266,8 @@ async function getFeed(viewerId, filters = {}, pagination = {}) {
 }
 
 /**
- * List the authenticated user's own reports, newest first (the former
- * behavior of GET /api/reports).
+ * List the authenticated user's own reports in the same public item shape as
+ * the feed, newest first. Own REJECTED reports remain visible here.
  * @param {string} userId
  * @param {object} [pagination={}] - Normalized pagination options { skip, take }.
  * @returns {Promise<{ reports: object[], total: number }>}
@@ -270,7 +280,7 @@ async function getMyReports(userId, pagination = {}) {
     prisma.incidentReport.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      select: REPORT_FIELDS,
+      select: buildPublicReportSelect(userId),
       ...(typeof skip === "number" ? { skip } : {}),
       ...(typeof take === "number" ? { take } : {}),
     }),
@@ -278,14 +288,15 @@ async function getMyReports(userId, pagination = {}) {
   ]);
 
   return {
-    reports: reports.map(serializeReport),
+    reports: reports.map((report) => toPublicReport(report, userId)),
     total,
   };
 }
 
 /**
- * Get one report. Any authenticated user may read it; the author is hidden on
- * anonymous reports unless the viewer is the owner.
+ * Get one report. Any authenticated user may read it unless it is REJECTED
+ * and belongs to someone else; the author is hidden on anonymous reports
+ * unless the viewer is the owner.
  * @param {string} viewerId
  * @param {string} reportId
  * @returns {Promise<object>}
@@ -293,10 +304,10 @@ async function getMyReports(userId, pagination = {}) {
 async function getReportById(viewerId, reportId) {
   const report = await prisma.incidentReport.findUnique({
     where: { id: reportId },
-    select: PUBLIC_REPORT_SELECT,
+    select: buildPublicReportSelect(viewerId),
   });
 
-  if (!report) {
+  if (!report || (report.status === HIDDEN_STATUS && report.userId !== viewerId)) {
     throw new ServiceError("Incident report not found.", 404);
   }
 

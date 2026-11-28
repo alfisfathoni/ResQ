@@ -16,9 +16,13 @@ const INCIDENT_CATEGORIES = [
   "PUBLIC_FACILITY",
 ];
 
-// Valid ReportStatus enum values (must match prisma/schema.prisma exactly).
-// Only used to filter the feed: users cannot set a status themselves.
+// Complete ReportStatus enum (must match prisma/schema.prisma exactly).
+// Kept for callers that need the full enum; not used for feed filters.
 const REPORT_STATUSES = ["SUBMITTED", "IN_REVIEW", "FORWARDED", "RESOLVED", "REJECTED"];
+
+// REJECTED reports are visible only to their owner, so the public feed cannot
+// filter for that status.
+const FEED_STATUSES = ["SUBMITTED", "IN_REVIEW", "FORWARDED", "RESOLVED"];
 
 // Feed sort orders. `distance` needs lat/lng.
 const FEED_SORTS = ["latest", "distance"];
@@ -264,8 +268,8 @@ function validateFeedQuery(query = {}) {
   }
 
   if (has("status")) {
-    if (!REPORT_STATUSES.includes(query.status)) {
-      errors.status = `Status must be one of: ${REPORT_STATUSES.join(", ")}.`;
+    if (!FEED_STATUSES.includes(query.status)) {
+      errors.status = `Status must be one of: ${FEED_STATUSES.join(", ")}.`;
     } else {
       data.status = query.status;
     }
@@ -333,6 +337,7 @@ function validateFeedQuery(query = {}) {
 module.exports = {
   INCIDENT_CATEGORIES,
   REPORT_STATUSES,
+  FEED_STATUSES,
   validateCreateReport,
   validateUpdateReport,
   validateFeedQuery,

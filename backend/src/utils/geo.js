@@ -80,10 +80,21 @@ function haversineKmSql(latCol, lngCol, lat, lng) {
     )))`;
 }
 
+/**
+ * Round a distance to two decimal places for API output only. Do not use this
+ * for radius filtering or sorting, which must keep the full precision.
+ * @param {number} value
+ * @returns {number}
+ */
+function roundDistanceKm(value) {
+  return Math.round(value * 100) / 100;
+}
+
 module.exports = {
   EARTH_RADIUS_KM,
   KM_PER_DEGREE_LAT,
   boundingBox,
   boundingBoxConditions,
   haversineKmSql,
+  roundDistanceKm,
 };

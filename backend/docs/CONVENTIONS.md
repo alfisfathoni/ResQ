@@ -50,7 +50,7 @@ Dokumen ini menjaga konsistensi gaya kode saat berganti kontributor atau AI Agen
 ### Kepemilikan data (ownership)
 - Data selalu diambil lalu dicek `record.userId === req.user.id`.
 - Jika tidak ada **atau** milik user lain → **404** yang sama (jangan bedakan, agar tidak membocorkan keberadaan data).
-- **Pengecualian laporan insiden (R-1.4):** baca laporan bersifat **publik** untuk semua user terautentikasi (feed `GET /api/reports` dan `GET /api/reports/:id`). Untuk laporan, aturan "data milik user lain → 404" **hanya berlaku pada `PUT` dan `DELETE /api/reports/:id`**. Laporan milik sendiri tersedia di `GET /api/reports/mine`.
+- **Pengecualian laporan insiden (R-1.4):** baca laporan bersifat **publik** untuk semua user terautentikasi (feed `GET /api/reports` dan `GET /api/reports/:id`), kecuali laporan berstatus `REJECTED`: hanya pemilik yang dapat membacanya; selain pemilik mendapat 404, termasuk ADMIN. Feed tidak menerima filter `REJECTED`. Untuk laporan lain, aturan "data milik user lain → 404" **hanya berlaku pada `PUT` dan `DELETE /api/reports/:id`**. Laporan milik sendiri tersedia di `GET /api/reports/mine`.
 - Pada laporan `isAnonymous = true`, `author` (dan `userId`) di-`null`-kan di feed dan detail, kecuali untuk pemiliknya. Objek `author` memakai whitelist `id, username, fullName, profilePicture`; jangan pernah menyertakan email, telepon, atau lokasi user.
 
 ### Status code yang konsisten

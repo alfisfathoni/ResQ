@@ -1,6 +1,6 @@
 # ResQ Backend
 
-REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backend ini melayani autentikasi, kontak darurat, laporan insiden beserta foto/video, panduan keselamatan, pertemanan, notifikasi, sesi berbagi lokasi, dan SOS. **Modul SOS sudah tersedia** (`/api/sos`: `POST /` memicu SOS, `GET /active`, `GET /` riwayat, dan `PATCH /:id/resolve`; notifikasi ke teman dan ke kontak darurat yang akunnya terdaftar dan terverifikasi). Fitur lanjutan lain (peta fasilitas, lokasi live, feed publik laporan, endpoint admin) sedang dikerjakan bertahap; lihat [`docs/PROGRESS.md`](docs/PROGRESS.md) untuk status terkini.
+REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backend ini melayani autentikasi, kontak darurat, laporan insiden beserta foto/video, panduan keselamatan, pertemanan, notifikasi, sesi berbagi lokasi, fasilitas peta, feed laporan publik, dan SOS. **SOS, peta fasilitas, lokasi live, dan feed publik laporan sudah tersedia**; endpoint admin masih dikerjakan bertahap. Lihat [`docs/PROGRESS.md`](docs/PROGRESS.md) untuk status terkini.
 
 **SDG yang ditargetkan:** SDG 3 (Kehidupan Sehat dan Sejahtera), SDG 5 (Kesetaraan Gender), dan SDG 11 (Kota dan Permukiman yang Berkelanjutan).
 
@@ -67,7 +67,7 @@ Nilai tidak pernah ditulis di repo. Template lengkap beserta komentar ada di [`.
 | Hashing | `BCRYPT_SALT_ROUNDS` | Opsional (default 10) |
 | Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_REPORT_FOLDER` | Dibutuhkan untuk upload media laporan |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Dibutuhkan untuk email verifikasi dan reset password |
-| Rate limit | `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX` | Opsional. Naikkan bila banyak perangkat berbagi satu Wi-Fi |
+| Rate limit | `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX`, `LOCATION_RATE_LIMIT_MAX` | Opsional. Tiga batas pertama per IP per 15 menit; lokasi per user per menit (default 30) |
 | Demo | `AUTO_VERIFY_EMAIL` | Default `false`. `true` = akun baru langsung terverifikasi. Hanya untuk dev/demo saat SMTP mati |
 | Seed | `ADMIN_*`, `SEED_*` | Hanya dibaca oleh `npm run seed` (lihat bagian Akun Demo dan Admin) |
 
@@ -80,7 +80,14 @@ Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementa
 | `npm run dev` | Server development dengan nodemon (tidak menjalankan migrasi) |
 | `npm start` | Produksi: `prisma migrate deploy` lalu `node src/server.js` |
 | `npm run seed` | Seed idempoten: akun admin, panduan, fasilitas Jabodetabek, user demo (opsional) |
+| `npm run fetch:facilities` | Ambil fasilitas OSM lewat Overpass dan hasilkan `prisma/seed/facilities.json` (dijalankan manual) |
+| `npm run check:facilities` | Periksa isi file fasilitas tanpa koneksi database |
+| `npm run reset:facilities -- --confirm` | Hapus isi tabel `facility` saja; dilarang di production |
 | `postinstall` | Otomatis dijalankan setelah `npm install`: `prisma generate` |
+
+## Data Fasilitas dan Atribusi
+
+Data fasilitas OSM diatribusikan kepada **© OpenStreetMap contributors** dan dilisensikan di bawah ODbL. File seed yang ada tidak diperbarui otomatis. Prosedur pengambilan, pemeriksaan, verifikasi titik pada peta, dan penggantian data tabel `facility` dijelaskan di [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md). Jalankan reset hanya setelah memeriksa data dan memahami bahwa operasi itu menghapus semua baris fasilitas.
 
 ## Struktur Folder
 
@@ -127,6 +134,7 @@ Satu pintu login dipakai user dan admin; aplikasi membaca `data.user.role` untuk
 
 File ada di folder [`postman/`](postman/):
 - `ResQ.postman_collection.json`: seluruh endpoint, dikelompokkan per modul, beserta test otomatis.
+- Collection mencakup folder `Location` dan `Facilities`, feed/`My Reports`, serta lokasi sesi berbagi.
 - `ResQ.postman_environment.json`: variabel environment (nilai awal kosong, kecuali `baseUrl`).
 
 Cara memakai:

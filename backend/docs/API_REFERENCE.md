@@ -49,6 +49,7 @@ Semua respons melewati helper `utils/response.js`.
 - Field `data` **selalu ada** pada respons sukses (bernilai `null` jika tidak ada payload).
 - Seluruh listing endpoint mendukung query parameters `page` (default: 1) dan `limit` (default: 10, batas maksimal: 50).
 - Endpoint autentikasi publik dilindungi oleh rate limiting per IP (`express-rate-limit`, jendela 15 menit); melebihi kuota menghasilkan status **429**. Default: register, login, forgot/reset password maks **20** (`AUTH_RATE_LIMIT_MAX`); `resend-verification` maks **5** (`EMAIL_RATE_LIMIT_MAX`); `refresh` maks **100** (`REFRESH_RATE_LIMIT_MAX`). Semua dapat diatur lewat env.
+- `PUT /api/location` dibatasi **30 request per menit per user** (bukan per IP), default dapat diubah lewat `LOCATION_RATE_LIMIT_MAX`. Counter memakai memory store per proses; bila aplikasi berjalan di beberapa instance, batas berlaku per instance. Melebihi batas menjawab **429** lewat `sendError`.
 - Header HTTP diamankan secara terpusat menggunakan middleware `helmet`.
 - Log request HTTP dicatat menggunakan `morgan` (`dev` format pada development).
 - Field `errors` berisi map `{ namaField: pesan }` saat validasi gagal; `null` untuk error umum.
@@ -95,7 +96,7 @@ Payload & aturan validasi:
 - `identifier` — email **atau** username (juga menerima `email`/`username` sebagai alias). Wajib.
 - `password` — wajib.
 - Sukses: **200**, `data` = `{ accessToken, refreshToken, user }`.
-- `user` memuat field **`role`** (`USER` atau `ADMIN`). Satu pintu login untuk user dan admin: FE membaca `data.user.role` untuk memilih halaman awal. Field `password` tidak pernah ikut. Contoh (dipersingkat):
+- `user` memuat field **`role`** (`USER` atau `ADMIN`). Satu pintu login untuk user dan admin: FE membaca `data.user.role` untuk memilih halaman awal. Field `password`, `lastLatitude`, dan `lastLongitude` tidak pernah ikut; lokasi live hanya tersedia bagi viewer sesi berbagi yang berhak. Contoh (dipersingkat):
   ```json
   {
     "success": true,
@@ -140,7 +141,8 @@ Mengirim ulang email verifikasi untuk akun yang belum terverifikasi.
   - Klien API (`Accept: application/json`, atau wildcard `*/*` seperti default Postman) → **JSON** standar (`sendSuccess`/`sendError`) seperti sebelumnya.
 
 ### GET `/profile` — butuh auth
-- Sukses: **200**, `data` = profil terkini (dibaca dari DB, bukan dari token). Memuat field **`role`** (`USER` atau `ADMIN`) dan tidak pernah memuat `password`. `PUT /profile` mengembalikan bentuk yang sama.
+- Sukses: **200**, `data` = profil terkini (dibaca dari DB, bukan dari token). Memuat field **`role`** (`USER` atau `ADMIN`) dan tidak pernah memuat `password`, `lastLatitude`, atau `lastLongitude`. `PUT /profile` mengembalikan bentuk yang sama. Lokasi live hanya dikembalikan lewat sesi berbagi kepada viewer yang berhak.
+- Contoh ringkas `data`: `{ "id": "...", "fullName": "...", "username": "...", "email": "...", "phoneNumber": "...", "profilePicture": null, "role": "USER", "isVerified": true }`.
 
 ### PUT `/profile` — butuh auth
 Update parsial, minimal satu field:
@@ -232,21 +234,24 @@ Tiap item feed:
   "createdAt": "...", "updatedAt": "...",
   "author": { "id": "...", "username": "...", "fullName": "...", "profilePicture": null },
   "media": { "id": "...", "mediaUrl": "...", "mediaType": "IMAGE", "createdAt": "..." },
+  "isMine": false,
   "likeCount": 0, "commentCount": 0, "likedByMe": false,
-  "distanceKm": 1.234
+  "distanceKm": 1.23
 }
 ```
 - `media` — media **pertama** (terlama) laporan, atau `null`. Daftar lengkap lewat `/api/reports/:reportId/media` (masih owner-only).
 - `author` dan `userId` — `null` bila `isAnonymous = true` dan peminta **bukan** pemilik.
-- `likeCount`, `commentCount`, `likedByMe` — **placeholder** (selalu `0`, `0`, `false`) sampai API like & komentar tersedia (roadmap 3.1).
-- `distanceKm` — hanya ada bila `lat`/`lng` dikirim (km, 3 desimal).
+- `isMine` — `true` bila laporan dimiliki pembaca. Dihitung sebelum `userId` disamarkan untuk laporan anonim.
+- `likeCount`, `commentCount`, `likedByMe` — berasal dari relasi like dan komentar; saat belum ada data nilainya `0`, `0`, `false`.
+- `distanceKm` — hanya ada bila `lat`/`lng` dikirim (km, 2 desimal); filter dan urutan tetap memakai jarak presisi penuh.
+- Laporan `REJECTED` tidak muncul di feed maupun `meta.total`. Filter feed menerima `SUBMITTED`, `IN_REVIEW`, `FORWARDED`, `RESOLVED`; `status=REJECTED` menghasilkan **422** dengan `errors.status`.
 
 ### GET `/mine`
-- Perilaku lama `GET /`: hanya laporan milik user, terbaru dulu, paginasi `page`/`limit`. Item berisi field laporan (`id, userId, category, title, description, latitude, longitude, status, statusNote, isAnonymous, createdAt, updatedAt`) tanpa `author`/`media`.
+- Hanya laporan milik user, terbaru dulu, paginasi `page`/`limit`. Item memakai bentuk yang sama dengan feed, termasuk `author`, `media`, hitungan sosial, dan `isMine: true`; tidak memuat `distanceKm`. Laporan `REJECTED` milik sendiri tetap tampil.
 
 ### GET `/:id`
-- Semua user terautentikasi boleh membaca. Tidak ada → **404**.
-- Bentuk respons sama dengan item feed (tanpa `distanceKm`). `author`/`userId` di-`null`-kan bila `isAnonymous = true`, **kecuali** peminta adalah pemilik.
+- Semua user terautentikasi boleh membaca laporan selain `REJECTED`. Tidak ada atau `REJECTED` milik user lain → **404** `"Incident report not found."`, termasuk untuk ADMIN. Pemilik tetap dapat membaca `REJECTED` miliknya.
+- Bentuk respons sama dengan item feed (tanpa `distanceKm`), termasuk `isMine` dan hitungan sosial. `author`/`userId` di-`null`-kan bila `isAnonymous = true`, **kecuali** peminta adalah pemilik.
 
 ---
 
@@ -426,7 +431,7 @@ Aturan:
 ### Panduan untuk FE
 - Owner: `POST /api/sharing-sessions` → kirim `PUT /api/location` berkala (mis. tiap 10-15 detik) selama sesi aktif → `PATCH /api/sharing-sessions/:id/stop` (dengan `{ "arrived": true }` bila sampai tujuan). **409** dari `PUT /api/location` berarti sesi sudah berhenti/kedaluwarsa: hentikan pengiriman lokasi.
 - Viewer: polling `GET /api/sharing-sessions/active` (semua sesi + `ownerLocation` dalam satu panggilan) atau `GET /api/sharing-sessions/:id/location` untuk satu sesi. **409** berarti sesi berakhir.
-- `PUT /api/location` tidak memakai rate limit khusus (berbeda dari `POST /api/sos`).
+- `PUT /api/location` dibatasi 30 request per menit per user (default; env `LOCATION_RATE_LIMIT_MAX`). Melebihi batas → **429** lewat `sendError`. Counter berada di memory store per proses/instance.
 
 ---
 
@@ -543,7 +548,7 @@ Query:
 
 Perilaku:
 - Hanya fasilitas dengan jarak ≤ `radiusKm` yang dikembalikan, diurut `distanceKm` naik (seri: `id`), maksimal `limit` item. Tidak ada paginasi `page`; respons memakai `sendSuccess` (tanpa `meta`).
-- Jarak dihitung dengan rumus Haversine (radius bumi 6371 km) dalam kilometer, sebagai **number** tanpa pembulatan. Implementasi: `$queryRaw` dengan bounding box di `WHERE` (memakai index `[latitude, longitude]`) dan Haversine di `SELECT`; semua nilai berupa parameter ter-bind.
+- Jarak dihitung dengan rumus Haversine (radius bumi 6371 km) dalam kilometer. `distanceKm` pada respons berupa **number dengan 2 desimal**; filter dan urutan tetap memakai jarak presisi penuh. Implementasi: `$queryRaw` dengan bounding box di `WHERE` (memakai index `[latitude, longitude]`) dan Haversine di `SELECT`; semua nilai berupa parameter ter-bind.
 - Hasil kosong → **200** dengan `data: []`.
 
 Contoh respons:
@@ -563,7 +568,7 @@ Contoh respons:
       "longitude": 106.8306,
       "createdAt": "2026-11-12T03:00:00.000Z",
       "updatedAt": "2026-11-12T03:00:00.000Z",
-      "distanceKm": 0.412
+      "distanceKm": 0.41
     }
   ]
 }
@@ -573,7 +578,7 @@ Contoh respons:
 - **200**, `data` = objek fasilitas (bentuk sama seperti di atas, **tanpa** `distanceKm`). Koordinat berupa **number**.
 - Tidak ada → **404** `"Facility not found."`.
 
-Data awal: `npm run seed` mengisi 77 fasilitas Jabodetabek dari `prisma/seed/facilities.json` (lihat `PROGRESS.md`, R-2.1).
+`npm run seed` membaca fasilitas dari `prisma/seed/facilities.json` secara idempoten. File yang saat ini ada masih berisi 77 entri lama berkoordinat perkiraan; dataset OSM belum menggantikannya sampai manusia mengikuti prosedur fetch, check, verifikasi peta, reset khusus tabel `facility`, dan seed di `docs/DATA_SOURCES.md`. Data OSM diatribusikan kepada **© OpenStreetMap contributors** (ODbL).
 
 ---
 

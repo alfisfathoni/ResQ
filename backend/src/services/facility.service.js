@@ -14,6 +14,7 @@ const { Prisma } = require("@prisma/client");
 const prisma = require("../config/prisma");
 const { ServiceError } = require("../utils/service-error");
 const { boundingBoxConditions, haversineKmSql } = require("../utils/geo");
+const { roundDistanceKm } = require("../utils/geo");
 
 const FACILITY_FIELDS = {
   id: true,
@@ -41,7 +42,7 @@ function serializeFacility(facility) {
     longitude: facility.longitude === null ? null : Number(facility.longitude),
   };
   if (facility.distanceKm !== undefined) {
-    result.distanceKm = Number(facility.distanceKm);
+    result.distanceKm = roundDistanceKm(Number(facility.distanceKm));
   }
   return result;
 }

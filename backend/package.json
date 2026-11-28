@@ -11,7 +11,10 @@
     "postinstall": "prisma generate",
     "start": "prisma migrate deploy && node src/server.js",
     "dev": "nodemon src/server.js",
-    "seed": "node prisma/seed.js"
+    "seed": "node prisma/seed.js",
+    "fetch:facilities": "node scripts/fetch-facilities-osm.js",
+    "check:facilities": "node scripts/check-facilities.js",
+    "reset:facilities": "node scripts/reset-facilities.js"
   },
   "keywords": [
     "resq",

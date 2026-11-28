@@ -25,7 +25,8 @@ const {
 // Fields of a user that may be returned to the client (includes `role`, which
 // the mobile app uses after login to choose the user or admin home screen).
 // Single source of truth shared by toPublicUser(), getProfile(), and
-// updateProfile(). The password hash is deliberately absent.
+// updateProfile(). Live coordinates are deliberately excluded; only active
+// sharing-session viewers may read them. The password hash is also absent.
 const PUBLIC_USER_SELECT = {
   id: true,
   fullName: true,
@@ -35,8 +36,6 @@ const PUBLIC_USER_SELECT = {
   profilePicture: true,
   role: true,
   isVerified: true,
-  lastLatitude: true,
-  lastLongitude: true,
   createdAt: true,
   updatedAt: true,
 };

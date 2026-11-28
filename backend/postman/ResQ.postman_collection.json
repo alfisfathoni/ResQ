@@ -844,7 +844,7 @@
     },
     {
       "name": "Reports",
-      "description": "CRUD laporan insiden milik user di `/api/reports`. Semua butuh Bearer `{{accessToken}}`. Laporan milik user lain atau tidak ada selalu **404**.",
+      "description": "Endpoint laporan di `/api/reports`. Feed dan detail dapat dibaca semua user terautentikasi; pembuatan, perubahan, penghapusan, dan media tetap owner-only. Laporan berstatus `REJECTED` hanya terlihat oleh pemilik.",
       "item": [
         {
           "name": "Create Report",
@@ -887,10 +887,10 @@
                 "reports"
               ]
             },
-            "description": "Buat laporan. `category` salah satu: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER`; `title` wajib maks 255; `description` opsional; `latitude` -90..90 dan `longitude` -180..180 wajib. Sukses **201** dan `id` disimpan ke `reportId`.",
+            "description": "Buat laporan. `category` salah satu dari 9 nilai: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY`; `isAnonymous` opsional (default false). `title` wajib maks 255; `description` opsional; `latitude` -90..90 dan `longitude` -180..180 wajib. Sukses **201** dan `id` disimpan ke `reportId`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"category\": \"ACCIDENT\",\n  \"title\": \"Laporan contoh\",\n  \"description\": \"Deskripsi contoh (opsional).\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+              "raw": "{\n  \"category\": \"HARASSMENT\",\n  \"title\": \"Laporan contoh\",\n  \"description\": \"Deskripsi contoh (opsional).\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"isAnonymous\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -900,7 +900,89 @@
           }
         },
         {
-          "name": "List Reports",
+          "name": "Feed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  pm.test(\"Feed tidak mengandung status REJECTED\", function () { pm.expect(json.data.every(function (r) { return r.status !== \"REJECTED\"; })).to.eql(true); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports?page=1&limit=10&category=HARASSMENT&days=7&lat=-6.2088&lng=106.8456&radiusKm=5&sort=latest&status=SUBMITTED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "category",
+                  "value": "HARASSMENT",
+                  "disabled": true
+                },
+                {
+                  "key": "days",
+                  "value": "7",
+                  "disabled": true
+                },
+                {
+                  "key": "lat",
+                  "value": "-6.2088",
+                  "disabled": true
+                },
+                {
+                  "key": "lng",
+                  "value": "106.8456",
+                  "disabled": true
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "latest",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "SUBMITTED",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Feed publik laporan terbaru. Parameter `lat` dan `lng` harus dikirim bersama; `distanceKm` ditampilkan dengan 2 desimal, sedangkan urutan/filter memakai jarak presisi penuh. Filter `status` menerima `SUBMITTED`, `IN_REVIEW`, `FORWARDED`, `RESOLVED`; `REJECTED` menghasilkan 422. Feed tidak mengembalikan laporan `REJECTED`. Item memuat `isMine` dan hitungan sosial."
+          }
+        },
+        {
+          "name": "My Reports",
           "event": [
             {
               "listen": "test",
@@ -920,28 +1002,27 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/reports?page=1&limit=10",
+              "raw": "{{baseUrl}}/api/reports/mine?page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "reports"
+                "reports",
+                "mine"
               ],
               "query": [
                 {
                   "key": "page",
-                  "value": "1",
-                  "description": "Nomor halaman (default 1)"
+                  "value": "1"
                 },
                 {
                   "key": "limit",
-                  "value": "10",
-                  "description": "Jumlah item per halaman (default 10, maks 50)"
+                  "value": "10"
                 }
               ]
             },
-            "description": "Daftar laporan **milik user**, terbaru dulu. Paginasi `page`/`limit`."
+            "description": "Laporan milik user yang sedang login, terbaru dulu. Item memakai bentuk publik yang sama dengan Feed (termasuk `author`, `media`, hitungan sosial, dan `isMine: true`). Laporan `REJECTED` milik sendiri tetap tampil."
           }
         },
         {
@@ -975,7 +1056,7 @@
                 "{{reportId}}"
               ]
             },
-            "description": "Detail satu laporan. Koordinat dikembalikan sebagai number."
+            "description": "Detail laporan. Item memuat `isMine` dan hitungan sosial; untuk laporan `REJECTED`, hanya pemilik yang mendapat 200, user lain termasuk ADMIN mendapat 404. Koordinat dikembalikan sebagai number."
           }
         },
         {
@@ -2018,10 +2099,10 @@
                 "sharing-sessions"
               ]
             },
-            "description": "Mulai sesi ke semua teman `ACCEPTED`. Body boleh `{}` (harus objek JSON, selain itu **422**). Sukses **201**: `data` = array baris sesi; `id` baris pertama disimpan ke `sessionId`. Sudah punya sesi aktif **409**; belum punya teman `ACCEPTED` **400**.",
+            "description": "Mulai sesi berbagi lokasi. Tanpa `viewerIds`, sesi dibuat untuk semua teman berstatus `ACCEPTED`. Untuk membatasi penerima, tambahkan `\"viewerIds\": [\"{{viewerId}}\"]` ke body; isi `viewerId` di environment dengan id teman `ACCEPTED`. Sukses **201**; `id` baris sesi pertama disimpan ke `sessionId`. Sudah punya sesi aktif **409**; belum punya teman `ACCEPTED` **400**.",
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"durationMinutes\": 120,\n  \"destination\": {\n    \"name\": \"Rumah\",\n    \"latitude\": -6.2088,\n    \"longitude\": 106.8456\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2111,6 +2192,41 @@
           }
         },
         {
+          "name": "Get Session Location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sharing-sessions/{{sessionId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sharing-sessions",
+                "{{sessionId}}",
+                "location"
+              ]
+            },
+            "description": "Baca lokasi owner untuk sesi yang menyertakan user ini sebagai viewer. Sesi tidak aktif/kedaluwarsa atau user bukan viewer menghasilkan **404/409** sesuai keadaan sesi."
+          }
+        },
+        {
           "name": "Stop Session",
           "event": [
             {
@@ -2129,7 +2245,13 @@
           ],
           "request": {
             "method": "PATCH",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/sharing-sessions/{{sessionId}}/stop",
               "host": [
@@ -2142,7 +2264,167 @@
                 "stop"
               ]
             },
-            "description": "Hentikan sesi (hanya owner); seluruh grup sesi dinonaktifkan. Bukan owner atau tidak ada **404**; sudah berhenti **409**."
+            "description": "Hentikan sesi (hanya owner); seluruh grup sesi dinonaktifkan. `arrived: true` menandai owner telah tiba dan memicu notifikasi. Bukan owner atau tidak ada **404**; sudah berhenti **409**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"arrived\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Location",
+      "description": "Update lokasi live ketika sesi berbagi aktif. Memerlukan autentikasi; dibatasi 30 request per menit per user secara default (`LOCATION_RATE_LIMIT_MAX`).",
+      "item": [
+        {
+          "name": "Update Location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "location"
+              ]
+            },
+            "description": "Kirim lokasi user yang sedang login. Harus ada sesi berbagi aktif (409 bila tidak); melewati batas rate limit menjawab 429.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Facilities",
+      "description": "Pencarian fasilitas keselamatan publik terdekat dan detail fasilitas.",
+      "item": [
+        {
+          "name": "Nearby Facilities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) { var json = pm.response.json(); if (json.data && json.data[0] && json.data[0].id) pm.environment.set(\"facilityId\", json.data[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities?lat=-6.2088&lng=106.8456&radiusKm=5&limit=30&type=POLICE,HOSPITAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-6.2088"
+                },
+                {
+                  "key": "lng",
+                  "value": "106.8456"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5"
+                },
+                {
+                  "key": "limit",
+                  "value": "30"
+                },
+                {
+                  "key": "type",
+                  "value": "POLICE,HOSPITAL",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Cari fasilitas dalam radius, terdekat dulu. `distanceKm` dikembalikan dengan 2 desimal. `type` opsional; parameter contoh dinonaktifkan. Test menyimpan id hasil pertama ke `facilityId`."
+          }
+        },
+        {
+          "name": "Get Facility",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities/{{facilityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities",
+                "{{facilityId}}"
+              ]
+            },
+            "description": "Detail fasilitas berdasarkan `facilityId`; respons tidak memuat `distanceKm`."
           }
         }
       ]
