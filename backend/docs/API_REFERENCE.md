@@ -582,6 +582,98 @@ Contoh respons:
 
 ---
 
+## Admin: SOS dan Statistik — `/api/admin`
+
+Endpoint di bagian ini hanya dapat dipakai admin. Login tetap melalui `POST /api/auth/login`; FE menggunakan `data.user.role` untuk memilih tampilan admin, tetapi server selalu memeriksa Bearer access token dan role. Semua route memasang `authenticate` lalu `isAdmin`.
+
+| Method | Path | Sukses | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/api/admin/sos` | 200 | Daftar semua SOS, terbaru dulu; paginasi `page` dan `limit` |
+| GET | `/api/admin/sos/:id` | 200 | Detail SOS, pemilik, dan kontak darurat pemilik |
+| PATCH | `/api/admin/sos/:id/resolve` | 200 | Tandai SOS aktif sebagai `RESOLVED` atau `CANCELLED` |
+| GET | `/api/admin/stats` | 200 | Ringkasan jumlah user, laporan, SOS, dan fasilitas |
+
+Tanpa token atau token tidak valid → **401**. Token milik user biasa → **403**. Nilai filter/body tidak valid → **422**. SOS tidak ditemukan → **404**.
+
+### GET `/api/admin/sos`
+
+Query opsional:
+- `status`: `ACTIVE`, `RESOLVED`, atau `CANCELLED`.
+- `category`: `POLICE`, `MEDICAL`, atau `FIRE`.
+- `page` dan `limit`: parameter paginasi standar (default 1 dan 10; limit maksimum 50).
+
+Filter status dan kategori dapat dipakai bersamaan. Nilai status atau kategori di luar enum menghasilkan **422**. Respons memakai `meta` pagination. Setiap item berisi field SOS dengan koordinat numerik dan user terbatas pada `id`, `fullName`, `username`, serta `phoneNumber`; tidak ada password, hash, atau token.
+
+### GET `/api/admin/sos/:id`
+
+Selain field SOS dan user di atas, detail menyertakan `user.emergencyContacts` yang berisi `contactName`, `phoneNumber`, dan `priority`, diurutkan berdasarkan `priority` naik. SOS yang tidak ada menghasilkan **404**.
+
+Contoh objek SOS pada daftar maupun detail:
+```json
+{
+  "id": "<sos-id>",
+  "category": "MEDICAL",
+  "status": "ACTIVE",
+  "latitude": -6.2,
+  "longitude": 106.8,
+  "message": null,
+  "createdAt": "<timestamp>",
+  "resolvedAt": null,
+  "user": {
+    "id": "<user-id>",
+    "fullName": "Contoh Pengguna",
+    "username": "contoh",
+    "phoneNumber": "+628000000000"
+  }
+}
+```
+
+Pada detail, objek `user` juga memuat:
+```json
+"emergencyContacts": [
+  { "contactName": "Kontak Contoh", "phoneNumber": "+628000000001", "priority": 1 }
+]
+```
+
+### PATCH `/api/admin/sos/:id/resolve`
+
+Body JSON opsional:
+```json
+{ "status": "RESOLVED" }
+```
+
+Jika `status` tidak dikirim, default-nya `RESOLVED`. Nilai yang diterima hanya `RESOLVED` atau `CANCELLED`; nilai lain menghasilkan **422**. Hanya SOS `ACTIVE` yang dapat diubah; SOS yang sudah selesai/dibatalkan menghasilkan **409**. Berhasil mengisi `resolvedAt` dan mengirim notifikasi `SYSTEM` best-effort kepada pemilik: “SOS Anda telah ditandai selesai oleh admin”. Kegagalan notifikasi tidak membatalkan perubahan status.
+
+### GET `/api/admin/stats`
+
+Mengembalikan satu objek statistik. User dihitung hanya dengan `role = USER`; verified juga hanya menghitung user biasa. `newLast7Days`, `reports.last24h`, `reports.last7Days`, dan `sos.last24h` dihitung dari `createdAt`. Setiap enum selalu muncul sebagai kunci dengan nilai `0` bila belum ada data.
+
+Contoh bentuk respons (nilai contoh nol):
+```json
+{
+  "status": "success",
+  "success": true,
+  "message": "Admin dashboard statistics retrieved successfully.",
+  "data": {
+    "users": { "total": 0, "verified": 0, "newLast7Days": 0 },
+    "reports": {
+      "total": 0, "last24h": 0, "last7Days": 0,
+      "byStatus": { "SUBMITTED": 0, "IN_REVIEW": 0, "FORWARDED": 0, "RESOLVED": 0, "REJECTED": 0 },
+      "byCategory": { "CRIME": 0, "ACCIDENT": 0, "FIRE": 0, "MEDICAL": 0, "DISASTER": 0, "SUSPICIOUS": 0, "OTHER": 0, "HARASSMENT": 0, "PUBLIC_FACILITY": 0 }
+    },
+    "sos": {
+      "total": 0, "active": 0, "last24h": 0,
+      "byStatus": { "ACTIVE": 0, "RESOLVED": 0, "CANCELLED": 0 },
+      "byCategory": { "POLICE": 0, "MEDICAL": 0, "FIRE": 0 }
+    },
+    "facilities": {
+      "total": 0,
+      "byType": { "POLICE": 0, "HOSPITAL": 0, "CLINIC": 0, "FIRE_STATION": 0, "BUS_STOP": 0, "TRAIN_STATION": 0 }
+    }
+  }
+}
+```
+
 ## Belum Tersedia (rencana)
 
 - **Swagger / OpenAPI interaktif** belum ada (tidak ada dependency maupun setup di `app.js`). Dokumentasi endpoint saat ini mengandalkan file ini. Lihat `PROGRESS.md` (Phase 2 — Item 3).
