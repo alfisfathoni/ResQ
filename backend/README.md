@@ -1,6 +1,6 @@
 # ResQ Backend
 
-REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backend ini melayani autentikasi, kontak darurat, laporan insiden beserta foto/video, panduan keselamatan, pertemanan, notifikasi, dan sesi berbagi lokasi. Fitur lanjutan (SOS, peta fasilitas, lokasi live, feed publik laporan, endpoint admin) sedang dikerjakan bertahap; lihat [`docs/PROGRESS.md`](docs/PROGRESS.md) untuk status terkini.
+REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backend ini melayani autentikasi, kontak darurat, laporan insiden beserta foto/video, panduan keselamatan, pertemanan, notifikasi, sesi berbagi lokasi, fasilitas peta, feed laporan publik, dan SOS. **SOS, peta fasilitas, lokasi live, dan feed publik laporan sudah tersedia**; endpoint admin masih dikerjakan bertahap. Lihat [`docs/PROGRESS.md`](docs/PROGRESS.md) untuk status terkini.
 
 **SDG yang ditargetkan:** SDG 3 (Kehidupan Sehat dan Sejahtera), SDG 5 (Kesetaraan Gender), dan SDG 11 (Kota dan Permukiman yang Berkelanjutan).
 
@@ -67,7 +67,7 @@ Nilai tidak pernah ditulis di repo. Template lengkap beserta komentar ada di [`.
 | Hashing | `BCRYPT_SALT_ROUNDS` | Opsional (default 10) |
 | Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_REPORT_FOLDER` | Dibutuhkan untuk upload media laporan |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Dibutuhkan untuk email verifikasi dan reset password |
-| Rate limit | `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX` | Opsional. Naikkan bila banyak perangkat berbagi satu Wi-Fi |
+| Rate limit | `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX`, `LOCATION_RATE_LIMIT_MAX` | Opsional. Tiga batas pertama per IP per 15 menit; lokasi per user per menit (default 30) |
 | Demo | `AUTO_VERIFY_EMAIL` | Default `false`. `true` = akun baru langsung terverifikasi. Hanya untuk dev/demo saat SMTP mati |
 | Seed | `ADMIN_*`, `SEED_*` | Hanya dibaca oleh `npm run seed` (lihat bagian Akun Demo dan Admin) |
 
@@ -79,8 +79,15 @@ Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementa
 | --- | --- |
 | `npm run dev` | Server development dengan nodemon (tidak menjalankan migrasi) |
 | `npm start` | Produksi: `prisma migrate deploy` lalu `node src/server.js` |
-| `npm run seed` | Seed idempoten: akun admin, panduan, user demo (opsional) |
+| `npm run seed` | Seed idempoten: akun admin, panduan, fasilitas Jabodetabek, user demo (opsional) |
+| `npm run fetch:facilities` | Ambil fasilitas OSM lewat Overpass dan hasilkan `prisma/seed/facilities.json` (dijalankan manual) |
+| `npm run check:facilities` | Periksa isi file fasilitas tanpa koneksi database |
+| `npm run reset:facilities -- --confirm` | Hapus isi tabel `facility` saja; dilarang di production |
 | `postinstall` | Otomatis dijalankan setelah `npm install`: `prisma generate` |
+
+## Data Fasilitas dan Atribusi
+
+Data fasilitas OSM diatribusikan kepada **© OpenStreetMap contributors** dan dilisensikan di bawah ODbL. Fetch memakai bounding box default Jabodetabek `-6.8,106.3,-5.9,107.3`; area dapat diubah dengan `npm run fetch:facilities -- --bbox south,west,north,east`. Batas seleksi per jenis: `POLICE` 80, `HOSPITAL` 80, `CLINIC` 100, `FIRE_STATION` 50, `BUS_STOP` 200, `TRAIN_STATION` 80. Pemetaan `CLINIC` hanya memakai `amenity=clinic`, `healthcare=clinic`, dan `healthcare=centre`. Seed mencocokkan `name` + `type` + koordinat setelah pembulatan enam desimal (Decimal Prisma dikonversi ke Number), sehingga lokasi bernama sama tetap dapat ditambahkan; seed hanya menambah dan tidak menghapus. File seed tidak diperbarui otomatis. Prosedur lengkap ada di [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
 
 ## Struktur Folder
 
@@ -88,7 +95,7 @@ Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementa
 backend/
 ├── docs/            # Dokumentasi proyek
 ├── postman/         # Postman collection dan environment
-├── prisma/          # schema.prisma, migrations/, seed.js, seed/guides.json
+├── prisma/          # schema.prisma, migrations/, seed.js, seed/guides.json, seed/facilities.json
 ├── src/
 │   ├── app.js       # Setup Express + registrasi route
 │   ├── server.js    # Entry point
@@ -127,6 +134,7 @@ Satu pintu login dipakai user dan admin; aplikasi membaca `data.user.role` untuk
 
 File ada di folder [`postman/`](postman/):
 - `ResQ.postman_collection.json`: seluruh endpoint, dikelompokkan per modul, beserta test otomatis.
+- Collection mencakup folder `Location` dan `Facilities`, feed/`My Reports`, serta lokasi sesi berbagi.
 - `ResQ.postman_environment.json`: variabel environment (nilai awal kosong, kecuali `baseUrl`).
 
 Cara memakai:
@@ -142,6 +150,7 @@ Catatan:
 - Request bertanda ⚠️ bersifat **destruktif dan permanen**: **⚠️ Delete Account** (menghapus akun yang sedang login), **⚠️ Delete Report**, **⚠️ Delete Media**, dan **⚠️ Delete Guide (admin)**. Database dipakai bersama, jadi pakai hanya akun dan data uji.
 - Variabel panduan dipisah: `guideId` untuk membaca (List/Get Guide) dan `createdGuideId` untuk menulis. Create Guide menyimpan id ke `createdGuideId`, dan Update/Delete Guide hanya memakainya, sehingga panduan seed tidak ikut berubah atau terhapus.
 - **Report Media -> Upload Media** mengunggah file ke Cloudinary; pilih file di tab Body.
+- **SOS -> Trigger SOS** mengirim notifikasi ke teman dan kontak darurat yang terdaftar. Pakai akun uji dan akhiri dengan **Resolve SOS**.
 - Sebelum menjalankan folder Guides, pastikan `npm run seed` sudah dijalankan di database yang dipakai.
 
 ## Dokumentasi
