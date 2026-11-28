@@ -13,6 +13,7 @@
     "dev": "nodemon src/server.js",
     "test": "node --test",
     "seed": "node prisma/seed.js",
+    "db:dump": "node scripts/db-dump.js",
     "fetch:facilities": "node scripts/fetch-facilities-osm.js",
     "check:facilities": "node scripts/check-facilities.js",
     "reset:facilities": "node scripts/reset-facilities.js"

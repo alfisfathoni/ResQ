@@ -199,7 +199,12 @@ Baca bersifat **publik** untuk semua user terautentikasi (feed sosial); ubah/hap
 | GET | `/mine` | 200 | Laporan milik user sendiri (paginasi: `page`, `limit`), terbaru dulu |
 | GET | `/:id` | 200 | Detail satu laporan (semua user boleh baca) |
 | PUT | `/:id` | 200 | Update parsial (hanya pemilik) |
-| DELETE | `/:id` | 200 | Hapus laporan, hanya pemilik (media ikut terhapus via cascade) |
+| DELETE | `/:id` | 200 | Hapus laporan, hanya pemilik (media, like, dan komentar ikut terhapus via cascade) |
+| POST | `/:id/like` | 200 | Like laporan (idempoten) |
+| DELETE | `/:id/like` | 200 | Batalkan like (idempoten) |
+| GET | `/:id/comments` | 200 | Daftar komentar (paginasi), terlama dulu |
+| POST | `/:id/comments` | 201 | Tambah komentar |
+| DELETE | `/:id/comments/:commentId` | 200 | Hapus komentar (penulis atau ADMIN) |
 
 ### Payload POST / PUT
 - `category` — wajib saat POST, salah satu enum: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY`.
@@ -242,7 +247,7 @@ Tiap item feed:
 - `media` — media **pertama** (terlama) laporan, atau `null`. Daftar lengkap lewat `/api/reports/:reportId/media` (masih owner-only).
 - `author` dan `userId` — `null` bila `isAnonymous = true` dan peminta **bukan** pemilik.
 - `isMine` — `true` bila laporan dimiliki pembaca. Dihitung sebelum `userId` disamarkan untuk laporan anonim.
-- `likeCount`, `commentCount`, `likedByMe` — berasal dari relasi like dan komentar; saat belum ada data nilainya `0`, `0`, `false`.
+- `likeCount`, `commentCount`, `likedByMe` — dihitung langsung dari relasi like dan komentar setiap request, jadi selalu sinkron dengan endpoint like/komentar di bawah; saat belum ada data nilainya `0`, `0`, `false`.
 - `distanceKm` — hanya ada bila `lat`/`lng` dikirim (km, 2 desimal); filter dan urutan tetap memakai jarak presisi penuh.
 - Laporan `REJECTED` tidak muncul di feed maupun `meta.total`. Filter feed menerima `SUBMITTED`, `IN_REVIEW`, `FORWARDED`, `RESOLVED`; `status=REJECTED` menghasilkan **422** dengan `errors.status`.
 
@@ -252,6 +257,62 @@ Tiap item feed:
 ### GET `/:id`
 - Semua user terautentikasi boleh membaca laporan selain `REJECTED`. Tidak ada atau `REJECTED` milik user lain → **404** `"Incident report not found."`, termasuk untuk ADMIN. Pemilik tetap dapat membaca `REJECTED` miliknya.
 - Bentuk respons sama dengan item feed (tanpa `distanceKm`), termasuk `isMine` dan hitungan sosial. `author`/`userId` di-`null`-kan bila `isAnonymous = true`, **kecuali** peminta adalah pemilik.
+
+### Like dan Komentar — `/:id/like`, `/:id/comments` (R-3.1)
+
+Aturan akses untuk kelima endpoint sama dengan `GET /:id`: laporan tidak ada, atau `REJECTED` dan peminta bukan pemiliknya (termasuk ADMIN) → **404** `"Incident report not found."`. Pemilik tetap dapat berinteraksi dengan laporan `REJECTED` miliknya.
+
+#### POST `/:id/like` dan DELETE `/:id/like`
+- **Idempoten.** Like kedua kali tetap **200** (tidak 409, tidak ada baris ganda); unlike saat belum me-like juga **200**.
+- Tanpa body. `data` berisi status terbaru untuk menyinkronkan UI:
+```json
+{
+  "status": "success",
+  "success": true,
+  "message": "Incident report liked.",
+  "data": { "reportId": "...", "liked": true, "likeCount": 3 }
+}
+```
+- Unlike: `message` `"Incident report unliked."`, `data.liked` `false`.
+
+#### GET `/:id/comments`
+- Query: `page`, `limit` (paginasi standar, default 1 & 10, maks 50).
+- Urutan kronologis: `createdAt` terlama dulu (lalu `id`), cocok untuk thread komentar.
+```json
+{
+  "status": "success",
+  "success": true,
+  "message": "Comments retrieved successfully.",
+  "data": [
+    {
+      "id": "...",
+      "reportId": "...",
+      "content": "Hati-hati, jalannya gelap.",
+      "createdAt": "2026-11-29T10:00:00.000Z",
+      "author": { "id": "...", "username": "budi", "fullName": "Budi", "profilePicture": null },
+      "isMine": false
+    }
+  ],
+  "meta": { "page": 1, "limit": 10, "total": 1, "totalPages": 1 }
+}
+```
+- `author` hanya berisi `id`, `username`, `fullName`, `profilePicture` (tanpa email, nomor telepon, password, atau lokasi).
+- `isMine` — `true` bila komentar ditulis peminta (FE dapat menampilkan tombol hapus; ADMIN juga boleh menghapus semua komentar).
+- Laporan anonim: komentar yang ditulis **pemilik laporan** tampil dengan `author: null` bagi user lain, agar identitas pelapor tidak terbuka lewat komentar. Pemilik tetap melihat `author` miliknya.
+
+#### POST `/:id/comments`
+- Body: `{ "content": "..." }` — wajib string, di-trim, tidak boleh kosong, maks **500 karakter**.
+- Gagal validasi → **422**:
+```json
+{ "success": false, "message": "Validation failed.", "errors": { "content": "Content must be at most 500 characters." } }
+```
+- Sukses → **201** `"Comment created successfully."`, `data` berbentuk sama dengan item list (`isMine: true`).
+
+#### DELETE `/:id/comments/:commentId`
+- Hanya **penulis komentar** atau **ADMIN**. Pemilik laporan yang bukan penulis tidak dapat menghapus komentar orang lain.
+- Komentar tidak ada, bukan milik laporan `:id`, atau peminta tidak berhak → **404** `"Comment not found."`.
+- Sukses → **200** `"Comment deleted successfully."`, `data: null`.
+- `commentCount` pada feed/detail langsung berkurang karena dihitung dari relasi.
 
 ### GET `/hotspots` — kepadatan laporan untuk peta
 
@@ -777,9 +838,8 @@ Contoh item:
 
 ## Pengujian otomatis — T13
 
-`cd backend && npm test` menjalankan tes otomatis bawaan Node.js tanpa database atau dependensi tambahan. Cakupan minimum saat ini meliputi validasi dan autentikasi/login, aturan privasi serta akses detail laporan, dan validasi serta penyelesaian SOS. Service yang memerlukan Prisma diuji dengan mock; tes ini tidak menguji koneksi database atau perilaku layanan eksternal.
+`cd backend && npm test` menjalankan tes otomatis bawaan Node.js tanpa database atau dependensi tambahan. Cakupan minimum saat ini meliputi validasi dan autentikasi/login, aturan privasi serta akses detail laporan, like/komentar laporan (validasi komentar, idempotensi like, visibilitas `REJECTED`, otorisasi hapus komentar; T14), dan validasi serta penyelesaian SOS. Service yang memerlukan Prisma diuji dengan mock; tes ini tidak menguji koneksi database atau perilaku layanan eksternal.
 
 ## Belum Tersedia (rencana)
 
 - **Swagger / OpenAPI interaktif** belum ada (tidak ada dependency maupun setup di `app.js`). Dokumentasi endpoint saat ini mengandalkan file ini. Lihat `PROGRESS.md` (Phase 2 — Item 3).
-- `ReportLike` dan `ReportComment` sudah ada di skema dan akan mendapat API di roadmap 3.1.
