@@ -8,8 +8,9 @@ function safetyGuard(argv = process.argv.slice(2), env = process.env) {
 }
 
 async function resetFacilities() {
-  const prisma = require('../src/config/prisma');
+  let prisma;
   try {
+    prisma = require('../src/config/prisma');
     const before = await prisma.facility.count();
     process.stdout.write(`Facility rows to delete: ${before}\n`);
     const result = await prisma.facility.deleteMany();
@@ -18,14 +19,20 @@ async function resetFacilities() {
     process.stderr.write('Facility reset failed; database details were not printed.\n');
     process.exitCode = 1;
   } finally {
-    await prisma.$disconnect();
+    if (prisma) {
+      try { await prisma.$disconnect(); }
+      catch (_error) {
+        process.stderr.write('Facility reset could not close the database connection cleanly.\n');
+        process.exitCode = 1;
+      }
+    }
   }
 }
 
 async function main() {
   // Load NODE_ENV and the connection string before checking safety; no Prisma
   // client is imported and no database is contacted unless both guards pass.
-  require('dotenv').config();
+  require('dotenv').config({ quiet: true });
   const refusal = safetyGuard();
   if (refusal) {
     process.stderr.write(`${refusal}\n`);
@@ -35,5 +42,8 @@ async function main() {
   await resetFacilities();
 }
 
-if (require.main === module) main();
+if (require.main === module) main().catch(() => {
+  process.stderr.write('Facility reset failed before completing; database details were not printed.\n');
+  process.exitCode = 1;
+});
 module.exports = { safetyGuard };

@@ -6,28 +6,28 @@ const path = require('node:path');
 // Jabodetabek bounding box: south, west, north, east. It covers Jakarta,
 // Bogor/Depok, Tangerang, and Bekasi (same bounds used by the seed validator).
 const BBOX = Object.freeze({ south: -6.8, west: 106.3, north: -5.9, east: 107.3 });
-const BBOX_OVERPASS = `${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}`;
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 const USER_AGENT = 'ResQ-Backend-Facility-Importer/1.0 (OpenStreetMap Overpass import)';
 const MAX_ATTEMPTS = 3;
 const REQUEST_TIMEOUT_MS = 45000;
 const PAUSE_BETWEEN_TYPES_MS = 1200;
 const MINIMUM_TOTAL = 80;
+const GRID_CELL_DEGREES = 0.05;
 const TYPE_ORDER = ['POLICE', 'HOSPITAL', 'CLINIC', 'FIRE_STATION', 'BUS_STOP', 'TRAIN_STATION'];
 const TYPE_LIMITS = Object.freeze({
-  POLICE: 30,
-  HOSPITAL: 30,
-  CLINIC: 30,
-  FIRE_STATION: 20,
-  BUS_STOP: 80,
-  TRAIN_STATION: 35,
+  POLICE: 80,
+  HOSPITAL: 80,
+  CLINIC: 100,
+  FIRE_STATION: 50,
+  BUS_STOP: 200,
+  TRAIN_STATION: 80,
 });
 const TYPE_SELECTORS = Object.freeze({
   POLICE: ['nwr["amenity"="police"]({bbox});'],
   HOSPITAL: ['nwr["amenity"="hospital"]({bbox});', 'nwr["healthcare"="hospital"]({bbox});'],
   CLINIC: [
-    'nwr["amenity"~"^(clinic|doctors)$"]({bbox});',
-    'nwr["healthcare"~"^(clinic|centre|doctor)$"]({bbox});',
+    'nwr["amenity"="clinic"]({bbox});',
+    'nwr["healthcare"~"^(clinic|centre)$"]({bbox});',
   ],
   FIRE_STATION: ['nwr["amenity"="fire_station"]({bbox});'],
   BUS_STOP: [
@@ -43,17 +43,39 @@ const TYPE_SELECTORS = Object.freeze({
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function buildQuery(type) {
+function parseBoundingBox(argv = []) {
+  const index = argv.indexOf('--bbox');
+  if (index === -1) {
+    if (argv.length) throw new TypeError('Only the --bbox option is accepted.');
+    return BBOX;
+  }
+  const value = argv[index + 1];
+  const parts = typeof value === 'string' ? value.split(',').map(Number) : [];
+  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) {
+    throw new TypeError('Expected --bbox south,west,north,east with four numeric values.');
+  }
+  const [south, west, north, east] = parts;
+  if (south < -90 || north > 90 || west < -180 || east > 180 || south >= north || west >= east) {
+    throw new RangeError('Invalid --bbox: coordinates must be in range and south/west must be below north/east.');
+  }
+  if (argv.some((arg, argIndex) => argIndex !== index && argIndex !== index + 1)) {
+    throw new TypeError('Only the --bbox option is accepted.');
+  }
+  return Object.freeze({ south, west, north, east });
+}
+
+function buildQuery(type, bbox = BBOX) {
   const selectors = TYPE_SELECTORS[type];
   if (!selectors) throw new TypeError(`Unsupported FacilityType: ${type}`);
-  return `[out:json][timeout:40];(${selectors.map((s) => s.replaceAll('{bbox}', BBOX_OVERPASS)).join('')});out center tags;`;
+  const bboxText = `${bbox.south},${bbox.west},${bbox.north},${bbox.east}`;
+  return `[out:json][timeout:40];(${selectors.map((s) => s.replaceAll('{bbox}', bboxText)).join('')});out center tags;`;
 }
 
 function classifyElement(element) {
   const tags = element?.tags || {};
   if (tags.amenity === 'police') return 'POLICE';
   if (tags.amenity === 'hospital' || tags.healthcare === 'hospital') return 'HOSPITAL';
-  if (tags.amenity === 'clinic' || tags.amenity === 'doctors' || ['clinic', 'centre', 'doctor'].includes(tags.healthcare)) return 'CLINIC';
+  if (tags.amenity === 'clinic' || ['clinic', 'centre'].includes(tags.healthcare)) return 'CLINIC';
   if (tags.amenity === 'fire_station') return 'FIRE_STATION';
   if (tags.highway === 'bus_stop' || (tags.public_transport === 'platform' && tags.bus === 'yes')) return 'BUS_STOP';
   if (
@@ -72,10 +94,10 @@ function coordinatesForElement(element) {
   return null;
 }
 
-function inBounds(latitude, longitude) {
+function inBounds(latitude, longitude, bbox = BBOX) {
   return Number.isFinite(latitude) && Number.isFinite(longitude) &&
-    latitude >= BBOX.south && latitude <= BBOX.north &&
-    longitude >= BBOX.west && longitude <= BBOX.east;
+    latitude >= bbox.south && latitude <= bbox.north &&
+    longitude >= bbox.west && longitude <= bbox.east;
 }
 
 function optionalAddress(tags) {
@@ -87,14 +109,14 @@ function optionalAddress(tags) {
   return parts.length ? parts.join(', ') : undefined;
 }
 
-function mapElement(element, expectedType = classifyElement(element)) {
+function mapElement(element, expectedType = classifyElement(element), bbox = BBOX) {
   const tags = element?.tags || {};
   const name = typeof tags.name === 'string' ? tags.name.trim() : (typeof tags['name:en'] === 'string' ? tags['name:en'].trim() : '');
   const coords = coordinatesForElement(element);
   if (!name || !expectedType || classifyElement(element) !== expectedType || !coords) return null;
   const latitude = Number(Number(coords.latitude).toFixed(6));
   const longitude = Number(Number(coords.longitude).toFixed(6));
-  if (!inBounds(latitude, longitude)) return null;
+  if (!inBounds(latitude, longitude, bbox)) return null;
 
   const facility = { name, type: expectedType };
   const address = optionalAddress(tags);
@@ -118,6 +140,23 @@ function compareFacilities(a, b) {
   const nameDelta = compareText(a.name, b.name);
   if (nameDelta) return nameDelta;
   return compareText(`${a.latitude},${a.longitude}`, `${b.latitude},${b.longitude}`);
+}
+
+function compareOsmElements(a, b) {
+  const aName = typeof a?.tags?.name === 'string' ? a.tags.name : (a?.tags?.['name:en'] || '');
+  const bName = typeof b?.tags?.name === 'string' ? b.tags.name : (b?.tags?.['name:en'] || '');
+  const nameDelta = compareText(aName, bName);
+  if (nameDelta) return nameDelta;
+  const aId = String(a?.id ?? '');
+  const bId = String(b?.id ?? '');
+  if (/^\d+$/.test(aId) && /^\d+$/.test(bId)) {
+    const idDelta = BigInt(aId) < BigInt(bId) ? -1 : BigInt(aId) > BigInt(bId) ? 1 : 0;
+    if (idDelta) return idDelta;
+  } else {
+    const idDelta = compareText(aId, bId);
+    if (idDelta) return idDelta;
+  }
+  return compareText(a?.type || '', b?.type || '');
 }
 
 function distanceMeters(a, b) {
@@ -144,13 +183,41 @@ function deduplicateFacilities(records) {
   return output.sort(compareFacilities);
 }
 
-function selectTypeElements(elements, type, limit = TYPE_LIMITS[type]) {
-  const mapped = elements.map((element) => mapElement(element, type)).filter(Boolean);
-  return deduplicateFacilities(mapped).slice(0, limit);
+function selectSpatiallyDistributed(records, limit, bbox = BBOX) {
+  if (records.length <= limit) return records;
+  const cells = new Map();
+  for (const record of records) {
+    const row = Math.floor((record.latitude - bbox.south) / GRID_CELL_DEGREES);
+    const column = Math.floor((record.longitude - bbox.west) / GRID_CELL_DEGREES);
+    const key = `${row},${column}`;
+    if (!cells.has(key)) cells.set(key, { row, column, records: [] });
+    cells.get(key).records.push(record);
+  }
+  const orderedCells = [...cells.values()].sort((a, b) => a.row - b.row || a.column - b.column);
+  for (const cell of orderedCells) cell.records.sort(compareFacilities);
+
+  const selected = [];
+  for (let depth = 0; selected.length < limit; depth += 1) {
+    let foundAtDepth = false;
+    for (const cell of orderedCells) {
+      if (cell.records[depth]) {
+        selected.push(cell.records[depth]);
+        foundAtDepth = true;
+        if (selected.length === limit) break;
+      }
+    }
+    if (!foundAtDepth) break;
+  }
+  return selected.sort(compareFacilities);
 }
 
-async function fetchOverpass(type, fetchImpl = fetch, wait = sleep) {
-  const query = buildQuery(type);
+function selectTypeElements(elements, type, limit = TYPE_LIMITS[type], bbox = BBOX) {
+  const mapped = [...elements].sort(compareOsmElements).map((element) => mapElement(element, type, bbox)).filter(Boolean);
+  return selectSpatiallyDistributed(deduplicateFacilities(mapped), limit, bbox);
+}
+
+async function fetchOverpass(type, fetchImpl = fetch, wait = sleep, bbox = BBOX) {
+  const query = buildQuery(type, bbox);
   let lastError;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const controller = new AbortController();
@@ -185,17 +252,25 @@ async function fetchOverpass(type, fetchImpl = fetch, wait = sleep) {
   throw new Error(`Overpass request for ${type} failed after ${MAX_ATTEMPTS} attempts (${lastError?.name || 'Error'}).`);
 }
 
-async function collectFacilities({ fetchImpl = fetch, wait = sleep } = {}) {
+async function collectFacilities({ fetchImpl = fetch, wait = sleep, bbox = BBOX } = {}) {
   const all = [];
+  const failures = [];
   for (let index = 0; index < TYPE_ORDER.length; index += 1) {
     const type = TYPE_ORDER[index];
-    const elements = await fetchOverpass(type, fetchImpl, wait);
-    all.push(...selectTypeElements(elements, type, TYPE_LIMITS[type]));
+    try {
+      const elements = await fetchOverpass(type, fetchImpl, wait, bbox);
+      all.push(...selectTypeElements(elements, type, TYPE_LIMITS[type], bbox));
+    } catch (error) {
+      failures.push({ type, message: error.message });
+    }
     if (index < TYPE_ORDER.length - 1) await wait(PAUSE_BETWEEN_TYPES_MS);
   }
   const records = deduplicateFacilities(all);
   const counts = Object.fromEntries(TYPE_ORDER.map((type) => [type, records.filter((item) => item.type === type).length]));
   const missingTypes = TYPE_ORDER.filter((type) => counts[type] === 0);
+  if (failures.length) {
+    throw new Error(`Overpass failed for ${failures.map(({ type }) => type).join(', ')}. Other types returned ${records.length} facilities; no file was written.`);
+  }
   if (records.length < MINIMUM_TOTAL || missingTypes.length) {
     throw new Error(`OSM result is incomplete: ${records.length} facilities; missing types: ${missingTypes.join(', ') || 'none'}. Seed file was not changed.`);
   }
@@ -203,7 +278,8 @@ async function collectFacilities({ fetchImpl = fetch, wait = sleep } = {}) {
 }
 
 async function main() {
-  const { records, counts } = await collectFacilities();
+  const bbox = parseBoundingBox(process.argv.slice(2));
+  const { records, counts } = await collectFacilities({ bbox });
   const output = path.join(__dirname, '..', 'prisma', 'seed', 'facilities.json');
   fs.writeFileSync(output, `${JSON.stringify(records, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify({ total: records.length, counts, output: 'prisma/seed/facilities.json' }, null, 2)}\n`);
@@ -218,6 +294,7 @@ if (require.main === module) {
 
 module.exports = {
   BBOX,
+  GRID_CELL_DEGREES,
   TYPE_LIMITS,
   TYPE_ORDER,
   buildQuery,
@@ -226,5 +303,9 @@ module.exports = {
   deduplicateFacilities,
   distanceMeters,
   mapElement,
+  inBounds,
+  parseBoundingBox,
+  selectSpatiallyDistributed,
   selectTypeElements,
+  collectFacilities,
 };

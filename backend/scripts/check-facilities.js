@@ -7,6 +7,7 @@ const FACILITIES_PATH = path.join(__dirname, '..', 'prisma', 'seed', 'facilities
 const BBOX = Object.freeze({ south: -6.8, west: 106.3, north: -5.9, east: 107.3 });
 const TYPES = ['POLICE', 'HOSPITAL', 'CLINIC', 'FIRE_STATION', 'BUS_STOP', 'TRAIN_STATION'];
 const MINIMUM_TOTAL = 80;
+const MINIMUM_PER_TYPE = 8;
 
 function distanceMeters(a, b) {
   const radians = (degrees) => degrees * Math.PI / 180;
@@ -40,9 +41,12 @@ function checkFacilities(records, source = JSON.stringify(records)) {
   const violations = {
     minimumTotal: records.length < MINIMUM_TOTAL ? 1 : 0,
     missingTypes: 0,
+    belowMinimumPerType: 0,
+    invalidItems: 0,
     emptyNames: 0,
     invalidTypes: 0,
     invalidCoordinates: 0,
+    outsideCoordinateRange: 0,
     outsideBoundingBox: 0,
     duplicateNameAndType: 0,
     nearbyDuplicates: 0,
@@ -51,6 +55,10 @@ function checkFacilities(records, source = JSON.stringify(records)) {
   const validPoints = [];
 
   for (const item of records) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      violations.invalidItems += 1;
+      continue;
+    }
     if (typeof item.name !== 'string' || !item.name.trim()) violations.emptyNames += 1;
     if (!TYPES.includes(item.type)) violations.invalidTypes += 1;
     else counts[item.type] += 1;
@@ -58,6 +66,9 @@ function checkFacilities(records, source = JSON.stringify(records)) {
     if (typeof item.latitude !== 'number' || typeof item.longitude !== 'number' || !Number.isFinite(item.latitude) || !Number.isFinite(item.longitude)) {
       violations.invalidCoordinates += 1;
     } else {
+      if (item.latitude < -90 || item.latitude > 90 || item.longitude < -180 || item.longitude > 180) {
+        violations.outsideCoordinateRange += 1;
+      }
       if (!inBounds(item.latitude, item.longitude)) violations.outsideBoundingBox += 1;
       validPoints.push(item);
     }
@@ -70,6 +81,7 @@ function checkFacilities(records, source = JSON.stringify(records)) {
   }
 
   violations.missingTypes = TYPES.filter((type) => counts[type] === 0).length;
+  violations.belowMinimumPerType = TYPES.filter((type) => counts[type] < MINIMUM_PER_TYPE).length;
   for (let i = 0; i < validPoints.length; i += 1) {
     for (let j = i + 1; j < validPoints.length; j += 1) {
       const a = validPoints[i], b = validPoints[j];
@@ -80,6 +92,13 @@ function checkFacilities(records, source = JSON.stringify(records)) {
   return {
     total: records.length,
     counts,
+    typeTargets: Object.fromEntries(TYPES.map((type) => [type, {
+      count: counts[type],
+      minimum: MINIMUM_PER_TYPE,
+      meetsMinimum: counts[type] >= MINIMUM_PER_TYPE,
+    }])),
+    minimumTotal: MINIMUM_TOTAL,
+    minimumPerType: MINIMUM_PER_TYPE,
     boundingBox: BBOX,
     precisionDistributionDecimalPlaces: precisionDistribution(source),
     violations,
@@ -104,4 +123,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { BBOX, TYPES, checkFacilities, distanceMeters, inBounds, precisionDistribution };
+module.exports = { BBOX, MINIMUM_PER_TYPE, MINIMUM_TOTAL, TYPES, checkFacilities, distanceMeters, inBounds, precisionDistribution };

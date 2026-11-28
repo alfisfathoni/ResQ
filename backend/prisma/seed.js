@@ -12,8 +12,8 @@
 //   2. Safety guides from prisma/seed/guides.json (created only if missing,
 //      matched by title + category so admin edits are never overwritten).
 //   3. Public-safety facilities (Jabodetabek) from prisma/seed/facilities.json
-//      (created only if missing, matched by name + type so admin edits are
-//      never overwritten).
+//      (created only if missing, matched by name + type + coordinates rounded
+//      to six decimals so distinct locations with the same name are retained).
 //   4. Two demo users, only when SEED_DEMO_PASSWORD is set.
 //
 // Output is a summary only. Passwords and hashes are never printed.
@@ -306,11 +306,7 @@ function loadFacilities() {
     ) {
       throw new SeedError(`${label}: latitude/longitude must be numbers inside Jabodetabek.`);
     }
-    const key = `${item.type}::${name}`;
-    if (seen.has(key)) throw new SeedError(`${label}: duplicate name + type.`);
-    seen.add(key);
-
-    return {
+    const facility = {
       name,
       type: item.type,
       address: optionalString(item.address, 1000, label, "address"),
@@ -318,24 +314,41 @@ function loadFacilities() {
       latitude,
       longitude,
     };
+    const key = facilityMatchKey(facility);
+    if (seen.has(key)) throw new SeedError(`${label}: duplicate name + type + rounded coordinates.`);
+    seen.add(key);
+    return facility;
   });
 }
 
 /**
- * Create facilities that do not exist yet (matched by name + type).
+ * Build the facility identity used to make additive seeding idempotent.
+ * Database Decimal values are converted to Number before six-decimal rounding.
+ */
+function facilityMatchKey(facility) {
+  const latitude = Number(Number(facility.latitude).toFixed(6));
+  const longitude = Number(Number(facility.longitude).toFixed(6));
+  return `${facility.type}::${facility.name}::${latitude.toFixed(6)}::${longitude.toFixed(6)}`;
+}
+
+function findMissingFacilities(facilities, existing) {
+  const existingKeys = new Set(existing.map((facility) => facilityMatchKey(facility)));
+  return facilities.filter((facility) => !existingKeys.has(facilityMatchKey(facility)));
+}
+
+/**
+ * Create facilities that do not exist yet (matched by name + type + rounded coordinates).
  * Existing facilities are never modified, so admin edits are preserved.
  * @returns {Promise<{ created: number, skipped: number }>}
  */
 async function seedFacilities() {
   const facilities = loadFacilities();
 
-  const existing = await prisma.facility.findMany({
+  const existing = facilities.length === 0 ? [] : await prisma.facility.findMany({
     where: { OR: facilities.map(({ name, type }) => ({ name, type })) },
-    select: { name: true, type: true },
+    select: { name: true, type: true, latitude: true, longitude: true },
   });
-  const existingKeys = new Set(existing.map((f) => `${f.type}::${f.name}`));
-
-  const missing = facilities.filter((f) => !existingKeys.has(`${f.type}::${f.name}`));
+  const missing = findMissingFacilities(facilities, existing);
   if (missing.length > 0) {
     await prisma.facility.createMany({ data: missing });
   }

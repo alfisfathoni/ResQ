@@ -87,7 +87,7 @@ Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementa
 
 ## Data Fasilitas dan Atribusi
 
-Data fasilitas OSM diatribusikan kepada **© OpenStreetMap contributors** dan dilisensikan di bawah ODbL. File seed yang ada tidak diperbarui otomatis. Prosedur pengambilan, pemeriksaan, verifikasi titik pada peta, dan penggantian data tabel `facility` dijelaskan di [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md). Jalankan reset hanya setelah memeriksa data dan memahami bahwa operasi itu menghapus semua baris fasilitas.
+Data fasilitas OSM diatribusikan kepada **© OpenStreetMap contributors** dan dilisensikan di bawah ODbL. Fetch memakai bounding box default Jabodetabek `-6.8,106.3,-5.9,107.3`; area dapat diubah dengan `npm run fetch:facilities -- --bbox south,west,north,east`. Batas seleksi per jenis: `POLICE` 80, `HOSPITAL` 80, `CLINIC` 100, `FIRE_STATION` 50, `BUS_STOP` 200, `TRAIN_STATION` 80. Pemetaan `CLINIC` hanya memakai `amenity=clinic`, `healthcare=clinic`, dan `healthcare=centre`. Seed mencocokkan `name` + `type` + koordinat setelah pembulatan enam desimal (Decimal Prisma dikonversi ke Number), sehingga lokasi bernama sama tetap dapat ditambahkan; seed hanya menambah dan tidak menghapus. File seed tidak diperbarui otomatis. Prosedur lengkap ada di [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
 
 ## Struktur Folder
 

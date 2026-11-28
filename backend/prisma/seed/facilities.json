@@ -1,84 +1,3674 @@
 [
-  { "name": "RSUPN Dr. Cipto Mangunkusumo", "type": "HOSPITAL", "address": "Jl. Diponegoro No.71, Kenari, Senen, Jakarta Pusat", "phone": null, "latitude": -6.1963, "longitude": 106.8477 },
-  { "name": "RSPAD Gatot Soebroto", "type": "HOSPITAL", "address": "Jl. Abdul Rahman Saleh No.24, Senen, Jakarta Pusat", "phone": null, "latitude": -6.1755, "longitude": 106.8366 },
-  { "name": "RSUD Tarakan", "type": "HOSPITAL", "address": "Jl. Kyai Caringin No.7, Cideng, Gambir, Jakarta Pusat", "phone": null, "latitude": -6.1717, "longitude": 106.8106 },
-  { "name": "RSUP Fatmawati", "type": "HOSPITAL", "address": "Jl. RS Fatmawati Raya, Cilandak, Jakarta Selatan", "phone": null, "latitude": -6.2925, "longitude": 106.7930 },
-  { "name": "RS Pondok Indah", "type": "HOSPITAL", "address": "Jl. Metro Duta Kav. UE, Pondok Indah, Jakarta Selatan", "phone": null, "latitude": -6.2838, "longitude": 106.7816 },
-  { "name": "RSUD Pasar Minggu", "type": "HOSPITAL", "address": "Jl. TB Simatupang No.1, Ragunan, Pasar Minggu, Jakarta Selatan", "phone": null, "latitude": -6.2943, "longitude": 106.8199 },
-  { "name": "RSUP Persahabatan", "type": "HOSPITAL", "address": "Jl. Persahabatan Raya No.1, Rawamangun, Jakarta Timur", "phone": null, "latitude": -6.2063, "longitude": 106.8862 },
-  { "name": "RSUD Budhi Asih", "type": "HOSPITAL", "address": "Jl. Dewi Sartika, Cawang, Kramat Jati, Jakarta Timur", "phone": null, "latitude": -6.2512, "longitude": 106.8621 },
-  { "name": "RS Bhayangkara Tk. I Pusdokkes Polri", "type": "HOSPITAL", "address": "Jl. Raya Jakarta-Bogor, Kramat Jati, Jakarta Timur", "phone": null, "latitude": -6.2690, "longitude": 106.8665 },
-  { "name": "RS Jantung dan Pembuluh Darah Harapan Kita", "type": "HOSPITAL", "address": "Jl. Letjen S. Parman Kav.87, Slipi, Jakarta Barat", "phone": null, "latitude": -6.1855, "longitude": 106.7973 },
-  { "name": "RSUD Cengkareng", "type": "HOSPITAL", "address": "Jl. Bumi Cengkareng Indah No.1, Cengkareng, Jakarta Barat", "phone": null, "latitude": -6.1386, "longitude": 106.7334 },
-  { "name": "RSUD Koja", "type": "HOSPITAL", "address": "Jl. Deli No.4, Koja, Jakarta Utara", "phone": null, "latitude": -6.1146, "longitude": 106.9086 },
-  { "name": "RS Universitas Indonesia", "type": "HOSPITAL", "address": "Jl. Prof. Dr. Bahder Djohan, Kampus UI, Depok", "phone": null, "latitude": -6.3712, "longitude": 106.8292 },
-  { "name": "RSUD Kota Bogor", "type": "HOSPITAL", "address": "Jl. Dr. Sumeru No.120, Bogor Barat, Kota Bogor", "phone": null, "latitude": -6.5783, "longitude": 106.7834 },
-  { "name": "RSUD Kabupaten Tangerang", "type": "HOSPITAL", "address": "Jl. Ahmad Yani No.9, Sukaasih, Kota Tangerang", "phone": null, "latitude": -6.1793, "longitude": 106.6305 },
-  { "name": "RS Siloam Lippo Village", "type": "HOSPITAL", "address": "Jl. Siloam No.6, Lippo Karawaci, Kabupaten Tangerang", "phone": null, "latitude": -6.2251, "longitude": 106.5996 },
-  { "name": "RSUD dr. Chasbullah Abdulmadjid Kota Bekasi", "type": "HOSPITAL", "address": "Jl. Pramuka No.55, Bekasi Selatan, Kota Bekasi", "phone": null, "latitude": -6.2484, "longitude": 106.9935 },
-
-  { "name": "Puskesmas Kecamatan Menteng", "type": "CLINIC", "address": "Menteng, Jakarta Pusat", "phone": null, "latitude": -6.1990, "longitude": 106.8406 },
-  { "name": "Puskesmas Kecamatan Tanah Abang", "type": "CLINIC", "address": "Jl. KH Mas Mansyur, Tanah Abang, Jakarta Pusat", "phone": null, "latitude": -6.2036, "longitude": 106.8152 },
-  { "name": "Puskesmas Kecamatan Kemayoran", "type": "CLINIC", "address": "Kemayoran, Jakarta Pusat", "phone": null, "latitude": -6.1643, "longitude": 106.8440 },
-  { "name": "Puskesmas Kecamatan Kebayoran Baru", "type": "CLINIC", "address": "Kebayoran Baru, Jakarta Selatan", "phone": null, "latitude": -6.2420, "longitude": 106.7905 },
-  { "name": "Puskesmas Kecamatan Tebet", "type": "CLINIC", "address": "Jl. Prof. Dr. Soepomo, Tebet, Jakarta Selatan", "phone": null, "latitude": -6.2290, "longitude": 106.8530 },
-  { "name": "Puskesmas Kecamatan Cakung", "type": "CLINIC", "address": "Cakung, Jakarta Timur", "phone": null, "latitude": -6.1840, "longitude": 106.9420 },
-  { "name": "Puskesmas Kecamatan Grogol Petamburan", "type": "CLINIC", "address": "Grogol Petamburan, Jakarta Barat", "phone": null, "latitude": -6.1630, "longitude": 106.7930 },
-  { "name": "Puskesmas Pancoran Mas", "type": "CLINIC", "address": "Pancoran Mas, Kota Depok", "phone": null, "latitude": -6.3990, "longitude": 106.8180 },
-  { "name": "Puskesmas Bogor Tengah", "type": "CLINIC", "address": "Bogor Tengah, Kota Bogor", "phone": null, "latitude": -6.5970, "longitude": 106.7980 },
-  { "name": "Puskesmas Bekasi Jaya", "type": "CLINIC", "address": "Bekasi Timur, Kota Bekasi", "phone": null, "latitude": -6.2370, "longitude": 107.0090 },
-
-  { "name": "Polda Metro Jaya", "type": "POLICE", "address": "Jl. Jend. Sudirman Kav.55, Senayan, Jakarta Selatan", "phone": null, "latitude": -6.2214, "longitude": 106.8105 },
-  { "name": "Polres Metro Jakarta Pusat", "type": "POLICE", "address": "Jl. Kramat Raya No.61, Senen, Jakarta Pusat", "phone": null, "latitude": -6.1868, "longitude": 106.8441 },
-  { "name": "Polres Metro Jakarta Selatan", "type": "POLICE", "address": "Jl. Wijaya II, Kebayoran Baru, Jakarta Selatan", "phone": null, "latitude": -6.2440, "longitude": 106.8005 },
-  { "name": "Polres Metro Jakarta Barat", "type": "POLICE", "address": "Jl. Letjen S. Parman, Tomang, Jakarta Barat", "phone": null, "latitude": -6.1770, "longitude": 106.7970 },
-  { "name": "Polres Metro Jakarta Timur", "type": "POLICE", "address": "Jl. Matraman Raya, Jatinegara, Jakarta Timur", "phone": null, "latitude": -6.2120, "longitude": 106.8650 },
-  { "name": "Polres Metro Jakarta Utara", "type": "POLICE", "address": "Jl. Yos Sudarso, Tanjung Priok, Jakarta Utara", "phone": null, "latitude": -6.1180, "longitude": 106.8890 },
-  { "name": "Polsek Metro Menteng", "type": "POLICE", "address": "Menteng, Jakarta Pusat", "phone": null, "latitude": -6.1960, "longitude": 106.8370 },
-  { "name": "Polsek Metro Kebayoran Baru", "type": "POLICE", "address": "Kebayoran Baru, Jakarta Selatan", "phone": null, "latitude": -6.2430, "longitude": 106.7990 },
-  { "name": "Polres Metro Depok", "type": "POLICE", "address": "Jl. Margonda Raya, Pancoran Mas, Kota Depok", "phone": null, "latitude": -6.3960, "longitude": 106.8220 },
-  { "name": "Polresta Bogor Kota", "type": "POLICE", "address": "Jl. Kapten Muslihat, Bogor Tengah, Kota Bogor", "phone": null, "latitude": -6.5950, "longitude": 106.7930 },
-  { "name": "Polres Metro Tangerang Kota", "type": "POLICE", "address": "Jl. Daan Mogot, Kota Tangerang", "phone": null, "latitude": -6.1770, "longitude": 106.6330 },
-  { "name": "Polres Metro Bekasi Kota", "type": "POLICE", "address": "Jl. Pramuka, Bekasi Selatan, Kota Bekasi", "phone": null, "latitude": -6.2450, "longitude": 106.9920 },
-
-  { "name": "Dinas Penanggulangan Kebakaran dan Penyelamatan DKI Jakarta", "type": "FIRE_STATION", "address": "Jl. KH Zainul Arifin, Petojo Utara, Gambir, Jakarta Pusat", "phone": null, "latitude": -6.1640, "longitude": 106.8130 },
-  { "name": "Pos Pemadam Kebakaran Menteng", "type": "FIRE_STATION", "address": "Menteng, Jakarta Pusat", "phone": null, "latitude": -6.1950, "longitude": 106.8330 },
-  { "name": "Sudin Gulkarmat Jakarta Selatan", "type": "FIRE_STATION", "address": "Kebayoran Baru, Jakarta Selatan", "phone": null, "latitude": -6.2480, "longitude": 106.7980 },
-  { "name": "Sudin Gulkarmat Jakarta Timur", "type": "FIRE_STATION", "address": "Jakarta Timur", "phone": null, "latitude": -6.2110, "longitude": 106.9100 },
-  { "name": "Sudin Gulkarmat Jakarta Barat", "type": "FIRE_STATION", "address": "Jakarta Barat", "phone": null, "latitude": -6.1610, "longitude": 106.7600 },
-  { "name": "Sudin Gulkarmat Jakarta Utara", "type": "FIRE_STATION", "address": "Jakarta Utara", "phone": null, "latitude": -6.1260, "longitude": 106.8800 },
-  { "name": "Damkar Kota Depok", "type": "FIRE_STATION", "address": "Jl. Margonda Raya, Kota Depok", "phone": null, "latitude": -6.3930, "longitude": 106.8230 },
-  { "name": "Damkar Kota Bogor", "type": "FIRE_STATION", "address": "Kota Bogor", "phone": null, "latitude": -6.5880, "longitude": 106.8010 },
-  { "name": "Damkar Kota Tangerang", "type": "FIRE_STATION", "address": "Kota Tangerang", "phone": null, "latitude": -6.1800, "longitude": 106.6310 },
-  { "name": "Damkar Kota Bekasi", "type": "FIRE_STATION", "address": "Kota Bekasi", "phone": null, "latitude": -6.2390, "longitude": 106.9980 },
-
-  { "name": "Stasiun Gambir", "type": "TRAIN_STATION", "address": "Jl. Medan Merdeka Timur, Gambir, Jakarta Pusat", "phone": null, "latitude": -6.1767, "longitude": 106.8306 },
-  { "name": "Stasiun Jakarta Kota", "type": "TRAIN_STATION", "address": "Jl. Lada, Pinangsia, Taman Sari, Jakarta Barat", "phone": null, "latitude": -6.1376, "longitude": 106.8146 },
-  { "name": "Stasiun Pasar Senen", "type": "TRAIN_STATION", "address": "Jl. Stasiun Senen, Senen, Jakarta Pusat", "phone": null, "latitude": -6.1745, "longitude": 106.8448 },
-  { "name": "Stasiun Tanah Abang", "type": "TRAIN_STATION", "address": "Jl. Jatibaru Raya, Tanah Abang, Jakarta Pusat", "phone": null, "latitude": -6.1857, "longitude": 106.8108 },
-  { "name": "Stasiun Sudirman", "type": "TRAIN_STATION", "address": "Jl. Kendal, Dukuh Atas, Menteng, Jakarta Pusat", "phone": null, "latitude": -6.2023, "longitude": 106.8233 },
-  { "name": "Stasiun Manggarai", "type": "TRAIN_STATION", "address": "Jl. Manggarai Utara, Tebet, Jakarta Selatan", "phone": null, "latitude": -6.2100, "longitude": 106.8502 },
-  { "name": "Stasiun Tebet", "type": "TRAIN_STATION", "address": "Tebet, Jakarta Selatan", "phone": null, "latitude": -6.2263, "longitude": 106.8583 },
-  { "name": "Stasiun Cawang", "type": "TRAIN_STATION", "address": "Cawang, Jakarta Timur", "phone": null, "latitude": -6.2427, "longitude": 106.8589 },
-  { "name": "Stasiun Jatinegara", "type": "TRAIN_STATION", "address": "Jl. Raya Bekasi Barat, Jatinegara, Jakarta Timur", "phone": null, "latitude": -6.2150, "longitude": 106.8705 },
-  { "name": "Stasiun Duri", "type": "TRAIN_STATION", "address": "Duri Pulo, Gambir, Jakarta Pusat", "phone": null, "latitude": -6.1564, "longitude": 106.8011 },
-  { "name": "Stasiun Universitas Indonesia", "type": "TRAIN_STATION", "address": "Kampus UI, Beji, Kota Depok", "phone": null, "latitude": -6.3609, "longitude": 106.8317 },
-  { "name": "Stasiun Depok Baru", "type": "TRAIN_STATION", "address": "Jl. Margonda Raya, Pancoran Mas, Kota Depok", "phone": null, "latitude": -6.3913, "longitude": 106.8217 },
-  { "name": "Stasiun Bogor", "type": "TRAIN_STATION", "address": "Jl. Nyi Raja Permas, Bogor Tengah, Kota Bogor", "phone": null, "latitude": -6.5955, "longitude": 106.7905 },
-  { "name": "Stasiun Bekasi", "type": "TRAIN_STATION", "address": "Jl. Ir. H. Juanda, Bekasi Timur, Kota Bekasi", "phone": null, "latitude": -6.2361, "longitude": 106.9993 },
-  { "name": "Stasiun Tangerang", "type": "TRAIN_STATION", "address": "Jl. Ki Samaun, Kota Tangerang", "phone": null, "latitude": -6.1768, "longitude": 106.6328 },
-  { "name": "Stasiun Serpong", "type": "TRAIN_STATION", "address": "Serpong, Kota Tangerang Selatan", "phone": null, "latitude": -6.3204, "longitude": 106.6656 },
-
-  { "name": "Halte TransJakarta Bundaran HI", "type": "BUS_STOP", "address": "Jl. M.H. Thamrin, Menteng, Jakarta Pusat", "phone": null, "latitude": -6.1935, "longitude": 106.8230 },
-  { "name": "Halte TransJakarta Dukuh Atas", "type": "BUS_STOP", "address": "Jl. Jend. Sudirman, Dukuh Atas, Jakarta Pusat", "phone": null, "latitude": -6.2037, "longitude": 106.8224 },
-  { "name": "Halte TransJakarta Harmoni", "type": "BUS_STOP", "address": "Jl. Gajah Mada, Gambir, Jakarta Pusat", "phone": null, "latitude": -6.1653, "longitude": 106.8205 },
-  { "name": "Halte TransJakarta Senen", "type": "BUS_STOP", "address": "Jl. Senen Raya, Senen, Jakarta Pusat", "phone": null, "latitude": -6.1766, "longitude": 106.8417 },
-  { "name": "Halte TransJakarta Blok M", "type": "BUS_STOP", "address": "Terminal Blok M, Kebayoran Baru, Jakarta Selatan", "phone": null, "latitude": -6.2443, "longitude": 106.8001 },
-  { "name": "Halte TransJakarta Ragunan", "type": "BUS_STOP", "address": "Ragunan, Pasar Minggu, Jakarta Selatan", "phone": null, "latitude": -6.3054, "longitude": 106.8205 },
-  { "name": "Halte TransJakarta Kampung Melayu", "type": "BUS_STOP", "address": "Kampung Melayu, Jatinegara, Jakarta Timur", "phone": null, "latitude": -6.2253, "longitude": 106.8676 },
-  { "name": "Halte TransJakarta Pulogadung", "type": "BUS_STOP", "address": "Pulogadung, Jakarta Timur", "phone": null, "latitude": -6.1832, "longitude": 106.9095 },
-  { "name": "Halte TransJakarta Grogol", "type": "BUS_STOP", "address": "Grogol Petamburan, Jakarta Barat", "phone": null, "latitude": -6.1663, "longitude": 106.7896 },
-  { "name": "Halte TransJakarta Kalideres", "type": "BUS_STOP", "address": "Kalideres, Jakarta Barat", "phone": null, "latitude": -6.1532, "longitude": 106.7059 },
-  { "name": "Terminal Kampung Rambutan", "type": "BUS_STOP", "address": "Jl. Lingkar Luar Selatan, Ciracas, Jakarta Timur", "phone": null, "latitude": -6.3090, "longitude": 106.8826 },
-  { "name": "Terminal Baranangsiang", "type": "BUS_STOP", "address": "Jl. Raya Pajajaran, Bogor Timur, Kota Bogor", "phone": null, "latitude": -6.6022, "longitude": 106.8065 }
+  {
+    "name": "Kantor Polisi",
+    "type": "POLICE",
+    "address": "Jalan Cirendeu Raya",
+    "latitude": -6.313864,
+    "longitude": 106.769759
+  },
+  {
+    "name": "Kantor Polisi Sektor Cikini",
+    "type": "POLICE",
+    "address": "Jalan Cikini Raya",
+    "latitude": -6.19191,
+    "longitude": 106.838678
+  },
+  {
+    "name": "Kantor Polisi Sektor Kampung Bali",
+    "type": "POLICE",
+    "address": "Jalan Kampung Bali XXV No 100",
+    "latitude": -6.186017,
+    "longitude": 106.818317
+  },
+  {
+    "name": "Kantor Polisi Sektor Metro Tanah Abang",
+    "type": "POLICE",
+    "address": "Jalan Penjernihan I No 8",
+    "latitude": -6.200658,
+    "longitude": 106.809687
+  },
+  {
+    "name": "Kantor Polisi Sektoral Pesanggrahan",
+    "type": "POLICE",
+    "address": "Jalan Bintaro Utara No. 1",
+    "latitude": -6.26521,
+    "longitude": 106.757243
+  },
+  {
+    "name": "Kantor Polisi Sub Sektor Pengumben",
+    "type": "POLICE",
+    "address": "Jalan Panjang Sukabumi Selatan",
+    "latitude": -6.217057,
+    "longitude": 106.769792
+  },
+  {
+    "name": "Kantor Polisi Sub Sektor Pondok Indah",
+    "type": "POLICE",
+    "address": "Jalan Metro Pondok Indah",
+    "latitude": -6.273355,
+    "longitude": 106.782362
+  },
+  {
+    "name": "Kantor Polisi Sub. Sektor Gelora",
+    "type": "POLICE",
+    "address": "Jalan Tentara Pelajar",
+    "latitude": -6.209566,
+    "longitude": 106.796768
+  },
+  {
+    "name": "Kantor Polisi Sub. Sektor Menteng Dalam",
+    "type": "POLICE",
+    "address": "Jalan Rasamala III No.3",
+    "latitude": -6.235074,
+    "longitude": 106.836538
+  },
+  {
+    "name": "Kantor Polisi Subsektor Kebon Baru",
+    "type": "POLICE",
+    "address": "Jalan Asem Baris Raya",
+    "latitude": -6.242463,
+    "longitude": 106.862253
+  },
+  {
+    "name": "Kantor Polisi SubSektor Tebet Timur",
+    "type": "POLICE",
+    "address": "Jalan Tebet Raya No. 96",
+    "latitude": -6.227094,
+    "longitude": 106.858201
+  },
+  {
+    "name": "Kantor Polisi Tamansari",
+    "type": "POLICE",
+    "latitude": -6.150971,
+    "longitude": 106.82322
+  },
+  {
+    "name": "Kantor Polisi Thamrin City",
+    "type": "POLICE",
+    "address": "Jalan Avenue I",
+    "latitude": -6.196713,
+    "longitude": 106.815988
+  },
+  {
+    "name": "Kantor Polsubsektor Jelambar III",
+    "type": "POLICE",
+    "address": "Jalan Jelambar Madya",
+    "latitude": -6.156764,
+    "longitude": 106.783948
+  },
+  {
+    "name": "Kepolisian Daerah Metro Jaya Direktorat Sabhara Unit Satwa K-9",
+    "type": "POLICE",
+    "address": "Jalan Ks. Tubun III No 1",
+    "latitude": -6.195332,
+    "longitude": 106.804645
+  },
+  {
+    "name": "Kepolisian Negara RI",
+    "type": "POLICE",
+    "address": "Jalan Ks Tubun No.129",
+    "latitude": -6.196104,
+    "longitude": 106.804267
+  },
+  {
+    "name": "Kepolisian Negara RI Sektor Pancoran",
+    "type": "POLICE",
+    "address": "Jalan Buncit Raya Nomor 124",
+    "latitude": -6.263877,
+    "longitude": 106.830222
+  },
+  {
+    "name": "Komisi Kepolisisan Nasional",
+    "type": "POLICE",
+    "address": "Jalan Tirtayasa VII Komplek PTIK Kebayoran Baru",
+    "latitude": -6.24349,
+    "longitude": 106.806805
+  },
+  {
+    "name": "Lantas",
+    "type": "POLICE",
+    "latitude": -6.224733,
+    "longitude": 106.827946
+  },
+  {
+    "name": "Mabes Polri",
+    "type": "POLICE",
+    "latitude": -6.23937,
+    "longitude": 106.801586
+  },
+  {
+    "name": "Markas Besar Kepolisian Negara RI",
+    "type": "POLICE",
+    "address": "Jalan MT Haryono",
+    "latitude": -6.243934,
+    "longitude": 106.855072
+  },
+  {
+    "name": "Markas Besar Kepolisian Republik Indonesia",
+    "type": "POLICE",
+    "address": "Jalan Trunojoyo",
+    "latitude": -6.238833,
+    "longitude": 106.802393
+  },
+  {
+    "name": "National Traffic Management Centre POLRI",
+    "type": "POLICE",
+    "address": "Jalan MT. Haryono",
+    "latitude": -6.244639,
+    "longitude": 106.855832
+  },
+  {
+    "name": "Pejaten Timur",
+    "type": "POLICE",
+    "latitude": -6.281581,
+    "longitude": 106.844945
+  },
+  {
+    "name": "Pol Sub Sektor Cempaka Mas",
+    "type": "POLICE",
+    "address": "Jalan Let Jend Suprapto",
+    "latitude": -6.165986,
+    "longitude": 106.8783
+  },
+  {
+    "name": "POL SUBSEKTOR Cipinang Indah",
+    "type": "POLICE",
+    "address": "Jalan Cipinang Indah",
+    "latitude": -6.237405,
+    "longitude": 106.89282
+  },
+  {
+    "name": "POL SUBSEKTOR Kartini",
+    "type": "POLICE",
+    "address": "Jalan Laotze Raya",
+    "latitude": -6.157779,
+    "longitude": 106.833655
+  },
+  {
+    "name": "Polda Metro Jaya",
+    "type": "POLICE",
+    "address": "Jalan Jendral Sudirman",
+    "latitude": -6.223095,
+    "longitude": 106.812423
+  },
+  {
+    "name": "Police substation",
+    "type": "POLICE",
+    "latitude": -6.195595,
+    "longitude": 106.823076
+  },
+  {
+    "name": "Polisi",
+    "type": "POLICE",
+    "latitude": -6.21879,
+    "longitude": 106.811565
+  },
+  {
+    "name": "Polisi Lalu Lintas",
+    "type": "POLICE",
+    "latitude": -6.162939,
+    "longitude": 106.840362
+  },
+  {
+    "name": "Polisi Sektor Kramat Jati",
+    "type": "POLICE",
+    "address": "Jalan Merpati",
+    "phone": "+62 87798145",
+    "latitude": -6.290101,
+    "longitude": 106.869084
+  },
+  {
+    "name": "Polisi Sub Sektor Cipayung",
+    "type": "POLICE",
+    "address": "Jalan Bambu Apus Raya",
+    "latitude": -6.314374,
+    "longitude": 106.894128
+  },
+  {
+    "name": "Polisi Sub Sektor Jelambar IV",
+    "type": "POLICE",
+    "address": "Jalan Wijaya",
+    "latitude": -6.150832,
+    "longitude": 106.779833
+  },
+  {
+    "name": "Polisi Sub Sektor Pesing Wijaya Kusuma",
+    "type": "POLICE",
+    "address": "Jalan Daan Mogot",
+    "latitude": -6.158589,
+    "longitude": 106.768927
+  },
+  {
+    "name": "Polisi Subsektor Cililitan",
+    "type": "POLICE",
+    "address": "Jl. Cililitan Besar",
+    "latitude": -6.263533,
+    "longitude": 106.866134
+  },
+  {
+    "name": "Polisi SubSektor Cipete Selatan",
+    "type": "POLICE",
+    "address": "Jalan Gaharu I",
+    "latitude": -6.279219,
+    "longitude": 106.806937
+  },
+  {
+    "name": "Polisi Subsektor Sunter Jaya",
+    "type": "POLICE",
+    "address": "Jalan Sunter Kemayoran",
+    "latitude": -6.15423,
+    "longitude": 106.861361
+  },
+  {
+    "name": "Polres Jakarta Barat Polsek Kebon Jeruk",
+    "type": "POLICE",
+    "address": "Jalan Kebon Jeruk Raya",
+    "latitude": -6.198974,
+    "longitude": 106.764896
+  },
+  {
+    "name": "Polres Metro Jakarta Barat",
+    "type": "POLICE",
+    "latitude": -6.159476,
+    "longitude": 106.768021
+  },
+  {
+    "name": "Polres Metro Jakarta Selatan",
+    "type": "POLICE",
+    "address": "Jalan Wijaya II",
+    "latitude": -6.253375,
+    "longitude": 106.798569
+  },
+  {
+    "name": "Polres Metropolitan Jakarta Barat",
+    "type": "POLICE",
+    "address": "Jalan Letjen S. Parman No.31",
+    "latitude": -6.194969,
+    "longitude": 106.798087
+  },
+  {
+    "name": "Polres Metropolitan Jakarta Selatan",
+    "type": "POLICE",
+    "address": "Jalan Kyai Maja",
+    "latitude": -6.241499,
+    "longitude": 106.789417
+  },
+  {
+    "name": "Polres Metropolitan Jakarta Timur",
+    "type": "POLICE",
+    "address": "Jalan Matraman Raya No. 224",
+    "latitude": -6.214555,
+    "longitude": 106.862923
+  },
+  {
+    "name": "Polri Resor Pondok Labu",
+    "type": "POLICE",
+    "address": "Jalan Margasatwa Raya",
+    "latitude": -6.312502,
+    "longitude": 106.795529
+  },
+  {
+    "name": "Polsek Cempaka Putih Barat",
+    "type": "POLICE",
+    "address": "Jalan Cempaka Putih Barat II Nomer XX",
+    "latitude": -6.184592,
+    "longitude": 106.870708
+  },
+  {
+    "name": "Polsek Cempaka Putih Pol Subsektor Rawasari",
+    "type": "POLICE",
+    "address": "Jalan Percetakan Negara IX",
+    "latitude": -6.191395,
+    "longitude": 106.863576
+  },
+  {
+    "name": "Polsek Cempaka Putih Subsektor Ahmad Yani",
+    "type": "POLICE",
+    "address": "Jalan Jenderal Ahmad Yani",
+    "latitude": -6.183542,
+    "longitude": 106.875241
+  },
+  {
+    "name": "Polsek Cilandak",
+    "type": "POLICE",
+    "address": "Jalan Caringin Utara No.1",
+    "latitude": -6.283219,
+    "longitude": 106.793187
+  },
+  {
+    "name": "Polsek Cipayung",
+    "type": "POLICE",
+    "address": "1 Jalan Mabes Hankam",
+    "latitude": -6.308748,
+    "longitude": 106.89979
+  },
+  {
+    "name": "Polsek Ciputat",
+    "type": "POLICE",
+    "address": "Jalan Ir. Haji Juanda",
+    "latitude": -6.310769,
+    "longitude": 106.755127
+  },
+  {
+    "name": "Polsek Ciracas",
+    "type": "POLICE",
+    "address": "Jalan Raya Bogor",
+    "latitude": -6.290255,
+    "longitude": 106.871813
+  },
+  {
+    "name": "Polsek Jatinegara",
+    "type": "POLICE",
+    "address": "Jalan Otto Iskandardinata Raya",
+    "latitude": -6.243752,
+    "longitude": 106.868235
+  },
+  {
+    "name": "Polsek Kebayoran Lama",
+    "type": "POLICE",
+    "address": "Jalan Ciputat Raya",
+    "latitude": -6.249885,
+    "longitude": 106.778399
+  },
+  {
+    "name": "Polsek Kebon Jeruk",
+    "type": "POLICE",
+    "address": "Jalan Kedoya Raya",
+    "latitude": -6.167883,
+    "longitude": 106.763175
+  },
+  {
+    "name": "Polsek Kemayoran Polres Metro Jakarta Pusat",
+    "type": "POLICE",
+    "address": "Jalan Landasan Pacu Selatan Ruas A.5 No. 01",
+    "latitude": -6.159174,
+    "longitude": 106.853219
+  },
+  {
+    "name": "Polsek Makasar",
+    "type": "POLICE",
+    "address": "Jalan Raya Pondok Gede Jakarta Timur 13560",
+    "phone": "+622187782579",
+    "latitude": -6.291166,
+    "longitude": 106.884515
+  },
+  {
+    "name": "Polsek Matraman",
+    "type": "POLICE",
+    "address": "Jalan Matraman Raya",
+    "latitude": -6.199357,
+    "longitude": 106.854425
+  },
+  {
+    "name": "Polsek Metro Mampang Prapatan",
+    "type": "POLICE",
+    "address": "Jalan Kapten P Tendean",
+    "latitude": -6.240608,
+    "longitude": 106.826686
+  },
+  {
+    "name": "POLSEK Palmerah",
+    "type": "POLICE",
+    "address": "Jalan Palmerah Barat III",
+    "latitude": -6.20733,
+    "longitude": 106.789503
+  },
+  {
+    "name": "Polsek Palmerah Polsektor Kemanggisan",
+    "type": "POLICE",
+    "address": "Jalan Arjuna Selatan No.21",
+    "latitude": -6.184005,
+    "longitude": 106.792012
+  },
+  {
+    "name": "Polsek Pasar Minggu",
+    "type": "POLICE",
+    "address": "Jalan Raya Ragunan No. 1 Pasar Minggu",
+    "latitude": -6.285792,
+    "longitude": 106.842092
+  },
+  {
+    "name": "Polsek Pulo Gadung",
+    "type": "POLICE",
+    "address": "Jalan Bekasi Timur",
+    "latitude": -6.210331,
+    "longitude": 106.890917
+  },
+  {
+    "name": "Polsek Tamansari",
+    "type": "POLICE",
+    "latitude": -6.15963,
+    "longitude": 106.818766
+  },
+  {
+    "name": "Polsek Tambora Pol Sub Ketapang",
+    "type": "POLICE",
+    "address": "Jalan Hanura Nomer 1",
+    "latitude": -6.160404,
+    "longitude": 106.812691
+  },
+  {
+    "name": "Polsek Tanjung Duren",
+    "type": "POLICE",
+    "address": "Jalan Tanjung Duren Raya",
+    "latitude": -6.173992,
+    "longitude": 106.78936
+  },
+  {
+    "name": "POLSUB Sektor Bendungan Jago",
+    "type": "POLICE",
+    "address": "Jalan Bendungan Jago No.12",
+    "latitude": -6.159577,
+    "longitude": 106.855135
+  },
+  {
+    "name": "Polsub Sektor Karang Tengah",
+    "type": "POLICE",
+    "address": "Jalan Bona Indah Raya I",
+    "latitude": -6.300625,
+    "longitude": 106.782198
+  },
+  {
+    "name": "Polsub Sektor Kebon Sereh",
+    "type": "POLICE",
+    "address": "Jalan Jend. Ahmad Yani",
+    "latitude": -6.204172,
+    "longitude": 106.873241
+  },
+  {
+    "name": "Polsub Sektor Kota Baru",
+    "type": "POLICE",
+    "address": "Jalan Angkasa",
+    "latitude": -6.157108,
+    "longitude": 106.845354
+  },
+  {
+    "name": "Polsub Sektor Tomang",
+    "type": "POLICE",
+    "address": "Jalan Kyai Tapa",
+    "latitude": -6.166577,
+    "longitude": 106.798509
+  },
+  {
+    "name": "Polsubsektor Citraland",
+    "type": "POLICE",
+    "address": "Jalan Letjen S Parman",
+    "latitude": -6.167391,
+    "longitude": 106.787489
+  },
+  {
+    "name": "PolSubsektor Gedong Sektor Pasar Rebo",
+    "type": "POLICE",
+    "address": "Jalan Trikora Raya",
+    "latitude": -6.305174,
+    "longitude": 106.865308
+  },
+  {
+    "name": "Polsubsektor Permata Hijau",
+    "type": "POLICE",
+    "address": "Jalan Biduri Blok I",
+    "latitude": -6.215108,
+    "longitude": 106.779841
+  },
+  {
+    "name": "Polsubsektor Petojo",
+    "type": "POLICE",
+    "latitude": -6.165079,
+    "longitude": 106.813095
+  },
+  {
+    "name": "Pos Polisi Bandara",
+    "type": "POLICE",
+    "address": "Jl. Bandara Halim",
+    "latitude": -6.26325,
+    "longitude": 106.886668
+  },
+  {
+    "name": "Pos Polisi Blok M",
+    "type": "POLICE",
+    "latitude": -6.243859,
+    "longitude": 106.799374
+  },
+  {
+    "name": "Pos Polisi Bukit Duri",
+    "type": "POLICE",
+    "address": "JALAN BUKITDURI PANGKALAN",
+    "latitude": -6.216727,
+    "longitude": 106.862806
+  },
+  {
+    "name": "Pos Satpam",
+    "type": "POLICE",
+    "latitude": -6.285536,
+    "longitude": 106.832648
+  },
+  {
+    "name": "Sekolah Polisi Wanita",
+    "type": "POLICE",
+    "latitude": -6.287764,
+    "longitude": 106.768991
+  },
+  {
+    "name": "Bidakara Medical Center",
+    "type": "HOSPITAL",
+    "address": "Jalan Tabanas",
+    "latitude": -6.240161,
+    "longitude": 106.841168
+  },
+  {
+    "name": "Dentalogic Fatmawati",
+    "type": "HOSPITAL",
+    "address": "32 Ruko Soho Botany Hills, Cilandak, Jakarta Selatan, 12430",
+    "latitude": -6.29983,
+    "longitude": 106.795961
+  },
+  {
+    "name": "Dentista",
+    "type": "HOSPITAL",
+    "address": "8A Jalan Sebret, DKI Jakarta, 12550",
+    "latitude": -6.285495,
+    "longitude": 106.833556
+  },
+  {
+    "name": "Dermaster Pakubuwono",
+    "type": "HOSPITAL",
+    "address": "Jalan Kyai Maja, South Jakarta, 12130",
+    "latitude": -6.240603,
+    "longitude": 106.787919
+  },
+  {
+    "name": "Emergency",
+    "type": "HOSPITAL",
+    "address": "25 Jalan Budi Kemuliaan, 10110",
+    "phone": "+62213501012",
+    "latitude": -6.180435,
+    "longitude": 106.81813
+  },
+  {
+    "name": "Garuda Sentra Medika",
+    "type": "HOSPITAL",
+    "address": "Blok B15 Kav 1 Jalan Angkasa Raya, Kemayoran, Jakarta Pusat, 10610",
+    "phone": "+622142883359",
+    "latitude": -6.157289,
+    "longitude": 106.841424
+  },
+  {
+    "name": "Gedung A & B Rumah Sakit Pusat Otak Nasional Prof. Dr. dr. Mahar Mardjono Jakarta",
+    "type": "HOSPITAL",
+    "address": "Jalan MT Haryono",
+    "latitude": -6.246636,
+    "longitude": 106.870421
+  },
+  {
+    "name": "Gedung Anggrek",
+    "type": "HOSPITAL",
+    "address": "Jalan Persahabatan No.1",
+    "latitude": -6.202911,
+    "longitude": 106.884985
+  },
+  {
+    "name": "Kartini Hospital",
+    "type": "HOSPITAL",
+    "address": "Jalan Ciledug Raya No. 94-96, Cipulir, Kebayoran Lama, RT.10, RT.13/RW.6, Cipulir, Kebayoran Lama, South Jakarta City, Jakarta 12230",
+    "latitude": -6.238343,
+    "longitude": 106.769776
+  },
+  {
+    "name": "Klinik Mata Nusantara",
+    "type": "HOSPITAL",
+    "address": "Jalan TB Simatupang",
+    "latitude": -6.291712,
+    "longitude": 106.782528
+  },
+  {
+    "name": "Klinik SouthernUK",
+    "type": "HOSPITAL",
+    "address": "22 Jalan Kelapa Tunggal, DKI Jakarta, 13120",
+    "latitude": -6.207876,
+    "longitude": 106.867539
+  },
+  {
+    "name": "Klinik Utama Airlangga",
+    "type": "HOSPITAL",
+    "address": "26 Jalan Raya Tengah, Pasar Rebo, Jakarta Timur, 13760",
+    "latitude": -6.301643,
+    "longitude": 106.859062
+  },
+  {
+    "name": "Lamina Hospital",
+    "type": "HOSPITAL",
+    "latitude": -6.284324,
+    "longitude": 106.827048
+  },
+  {
+    "name": "Mayapada Hospital",
+    "type": "HOSPITAL",
+    "latitude": -6.298107,
+    "longitude": 106.785983
+  },
+  {
+    "name": "MELANGE KOREA Aesthetic Clinic",
+    "type": "HOSPITAL",
+    "address": "Jalan Podomoro Avenue, Tanjung Duren Selatan, Tanjung Duren Selatan, West Jakarta, 11470",
+    "phone": "+62 21 50207246",
+    "latitude": -6.177292,
+    "longitude": 106.789594
+  },
+  {
+    "name": "Ocean Dental Tebet",
+    "type": "HOSPITAL",
+    "address": "57 Jalan Tebet Raya, Tebet, South Jakarta, 12820",
+    "latitude": -6.228288,
+    "longitude": 106.855462
+  },
+  {
+    "name": "Plong Cireundeu Totok Punggung",
+    "type": "HOSPITAL",
+    "address": "1 Jalan Cirendeu Raya, Kecamatan Cilandak, Tangerang Selatan, 15419",
+    "latitude": -6.304544,
+    "longitude": 106.773869
+  },
+  {
+    "name": "Plong Kramat Jati",
+    "type": "HOSPITAL",
+    "address": "23 Jalan Raya Inpres, Kramat Jati, Jakarta Timur",
+    "latitude": -6.288994,
+    "longitude": 106.869359
+  },
+  {
+    "name": "Primaya Evasari Hospital",
+    "type": "HOSPITAL",
+    "address": "Jalan Rawamangun No 47 Pramuka Jakarta Pusat",
+    "latitude": -6.193552,
+    "longitude": 106.859756
+  },
+  {
+    "name": "Puskesmas Kecamatan Pesanggrahan",
+    "type": "HOSPITAL",
+    "address": "RT.001/008 No.1 Jalan Palem VIII, DKI Jakarta",
+    "latitude": -6.223747,
+    "longitude": 106.759989
+  },
+  {
+    "name": "Puskesmas Kecamatan Senen Kramat Baru",
+    "type": "HOSPITAL",
+    "address": "4B Jalan Kramat Baru, Kramat, 10450",
+    "latitude": -6.182334,
+    "longitude": 106.844228
+  },
+  {
+    "name": "RS Abdi Waluyo Physiotherapy",
+    "type": "HOSPITAL",
+    "latitude": -6.188914,
+    "longitude": 106.828595
+  },
+  {
+    "name": "RS ADHYAKSA",
+    "type": "HOSPITAL",
+    "latitude": -6.307832,
+    "longitude": 106.892731
+  },
+  {
+    "name": "RS AGUNG",
+    "type": "HOSPITAL",
+    "latitude": -6.209179,
+    "longitude": 106.846358
+  },
+  {
+    "name": "RS ANGGREK MAS",
+    "type": "HOSPITAL",
+    "latitude": -6.203031,
+    "longitude": 106.772684
+  },
+  {
+    "name": "RS Angkatan Udara Dr. Esnawan Antariksa",
+    "type": "HOSPITAL",
+    "address": "Jalan Merpati Nomor 2 Halim Perdanakusuma Jakarta 13610",
+    "latitude": -6.257487,
+    "longitude": 106.892195
+  },
+  {
+    "name": "RS Bhakti Mulia",
+    "type": "HOSPITAL",
+    "address": "Jalan Aipda Ks Tubun No.32",
+    "latitude": -6.199579,
+    "longitude": 106.800618
+  },
+  {
+    "name": "RS BHAYANGKARA RADEN SAID SUKANTO",
+    "type": "HOSPITAL",
+    "latitude": -6.269609,
+    "longitude": 106.871115
+  },
+  {
+    "name": "RS BRAWIJAYA SAHARJO",
+    "type": "HOSPITAL",
+    "latitude": -6.22457,
+    "longitude": 106.848033
+  },
+  {
+    "name": "RS DHARMA NUGRAHA",
+    "type": "HOSPITAL",
+    "latitude": -6.196008,
+    "longitude": 106.886398
+  },
+  {
+    "name": "RS DR. SUTOYO PUSREHAB KEMHAN",
+    "type": "HOSPITAL",
+    "latitude": -6.2674,
+    "longitude": 106.766623
+  },
+  {
+    "name": "RS EMC PULOMAS",
+    "type": "HOSPITAL",
+    "latitude": -6.180238,
+    "longitude": 106.883743
+  },
+  {
+    "name": "RS GANDARIA",
+    "type": "HOSPITAL",
+    "latitude": -6.243927,
+    "longitude": 106.790744
+  },
+  {
+    "name": "RS Grha Kedoya",
+    "type": "HOSPITAL",
+    "address": "Jalan Arteri Panjang 26",
+    "latitude": -6.168127,
+    "longitude": 106.764857
+  },
+  {
+    "name": "RS Haji",
+    "type": "HOSPITAL",
+    "address": "Jalan Raya Pondok Gede",
+    "latitude": -6.289838,
+    "longitude": 106.889175
+  },
+  {
+    "name": "RS HARAPAN BUNDA",
+    "type": "HOSPITAL",
+    "latitude": -6.302951,
+    "longitude": 106.868021
+  },
+  {
+    "name": "RS HARAPAN KARTINI",
+    "type": "HOSPITAL",
+    "latitude": -6.2861,
+    "longitude": 106.815937
+  },
+  {
+    "name": "RS Hermina Jatinegara",
+    "type": "HOSPITAL",
+    "address": "Jalan Jatinegara Barat No. 126",
+    "latitude": -6.221237,
+    "longitude": 106.864714
+  },
+  {
+    "name": "RS HERMINA KEMAYORAN",
+    "type": "HOSPITAL",
+    "latitude": -6.154224,
+    "longitude": 106.845684
+  },
+  {
+    "name": "RS ISLAM JAKARTA CEMPAKA PUTIH",
+    "type": "HOSPITAL",
+    "latitude": -6.170655,
+    "longitude": 106.870822
+  },
+  {
+    "name": "RS JAKARTA MEDICAL CENTER",
+    "type": "HOSPITAL",
+    "latitude": -6.271321,
+    "longitude": 106.83021
+  },
+  {
+    "name": "RS Jantung Jakarta",
+    "type": "HOSPITAL",
+    "address": "Jalan Matraman Raya No. 23, Jakarta Timur, Jakarta",
+    "latitude": -6.20018,
+    "longitude": 106.855388
+  },
+  {
+    "name": "RS K",
+    "type": "HOSPITAL",
+    "latitude": -6.202035,
+    "longitude": 106.846871
+  },
+  {
+    "name": "RS KESDAM JAYA CIJANTUNG",
+    "type": "HOSPITAL",
+    "latitude": -6.307369,
+    "longitude": 106.858944
+  },
+  {
+    "name": "RS Khusus THT- Bedah Ciranjang",
+    "type": "HOSPITAL",
+    "address": "Jalan Ciranjang",
+    "latitude": -6.236712,
+    "longitude": 106.811307
+  },
+  {
+    "name": "RS KRAMAT 128",
+    "type": "HOSPITAL",
+    "latitude": -6.185611,
+    "longitude": 106.843966
+  },
+  {
+    "name": "RS MANUELA",
+    "type": "HOSPITAL",
+    "latitude": -6.150441,
+    "longitude": 106.825941
+  },
+  {
+    "name": "RS MARINIR CILANDAK",
+    "type": "HOSPITAL",
+    "latitude": -6.304841,
+    "longitude": 106.810618
+  },
+  {
+    "name": "RS MEDIKA PERMATA HIJAU",
+    "type": "HOSPITAL",
+    "latitude": -6.218171,
+    "longitude": 106.778025
+  },
+  {
+    "name": "RS MEDISTRA",
+    "type": "HOSPITAL",
+    "latitude": -6.239835,
+    "longitude": 106.83366
+  },
+  {
+    "name": "RS MITRA KELUARGA KELAPA GADING",
+    "type": "HOSPITAL",
+    "latitude": -6.151814,
+    "longitude": 106.89704
+  },
+  {
+    "name": "RS MITRA KELUARGA KEMAYORAN",
+    "type": "HOSPITAL",
+    "latitude": -6.152112,
+    "longitude": 106.858596
+  },
+  {
+    "name": "RS Muhammadiyah Taman Puring",
+    "type": "HOSPITAL",
+    "address": "Jalan Gandaria 1 No.1, RT.7/RW.2, Kramat Pela, Kec. Kby. Baru, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12130",
+    "latitude": -6.241567,
+    "longitude": 106.78716
+  },
+  {
+    "name": "RS Patria IKKT",
+    "type": "HOSPITAL",
+    "address": "Jalan Cendrawasih No.1 RT/RW 05/01",
+    "latitude": -6.197305,
+    "longitude": 106.79262
+  },
+  {
+    "name": "RS Pertamina Tanjung Duren",
+    "type": "HOSPITAL",
+    "address": "Jalan Tanjung Duren Dalam III",
+    "latitude": -6.182898,
+    "longitude": 106.790769
+  },
+  {
+    "name": "RS Petukangan",
+    "type": "HOSPITAL",
+    "latitude": -6.236852,
+    "longitude": 106.751724
+  },
+  {
+    "name": "RS PONDOK INDAH",
+    "type": "HOSPITAL",
+    "latitude": -6.283841,
+    "longitude": 106.781593
+  },
+  {
+    "name": "RS Premier Jatinegara",
+    "type": "HOSPITAL",
+    "address": "Jalan Jatinegara Timur",
+    "latitude": -6.221691,
+    "longitude": 106.868837
+  },
+  {
+    "name": "RS Prikasih",
+    "type": "HOSPITAL",
+    "latitude": -6.314421,
+    "longitude": 106.794171
+  },
+  {
+    "name": "RS PUSDIKKES",
+    "type": "HOSPITAL",
+    "latitude": -6.276816,
+    "longitude": 106.86947
+  },
+  {
+    "name": "RS Sanatorium Dharmawangsa",
+    "type": "HOSPITAL",
+    "address": "Jalan Dharmawangsa Raya No. 13",
+    "latitude": -6.255032,
+    "longitude": 106.802801
+  },
+  {
+    "name": "RS SETIA MITRA",
+    "type": "HOSPITAL",
+    "latitude": -6.281258,
+    "longitude": 106.795823
+  },
+  {
+    "name": "RS Siaga Raya",
+    "type": "HOSPITAL",
+    "address": "Jalan Siaga Raya",
+    "latitude": -6.272904,
+    "longitude": 106.839095
+  },
+  {
+    "name": "RS SILOAM ASRI",
+    "type": "HOSPITAL",
+    "latitude": -6.254542,
+    "longitude": 106.832333
+  },
+  {
+    "name": "RS SILOAM KEBON JERUK",
+    "type": "HOSPITAL",
+    "latitude": -6.190839,
+    "longitude": 106.763723
+  },
+  {
+    "name": "RS SILOAM TB SIMATUPANG",
+    "type": "HOSPITAL",
+    "latitude": -6.292246,
+    "longitude": 106.784372
+  },
+  {
+    "name": "RS TEBET",
+    "type": "HOSPITAL",
+    "latitude": -6.242741,
+    "longitude": 106.850165
+  },
+  {
+    "name": "RS TRIA DIPA",
+    "type": "HOSPITAL",
+    "latitude": -6.250886,
+    "longitude": 106.841948
+  },
+  {
+    "name": "RS Ukrida Duri Kepa",
+    "type": "HOSPITAL",
+    "latitude": -6.18517,
+    "longitude": 106.780806
+  },
+  {
+    "name": "RS YARSI JAKARTA",
+    "type": "HOSPITAL",
+    "latitude": -6.16984,
+    "longitude": 106.869049
+  },
+  {
+    "name": "RSIA Kemang",
+    "type": "HOSPITAL",
+    "address": "Jalan Ampera Raya",
+    "latitude": -6.286161,
+    "longitude": 106.819296
+  },
+  {
+    "name": "RSU ROYAL TARUMA",
+    "type": "HOSPITAL",
+    "latitude": -6.166535,
+    "longitude": 106.785231
+  },
+  {
+    "name": "RSU SUMBER WARAS",
+    "type": "HOSPITAL",
+    "latitude": -6.168662,
+    "longitude": 106.797626
+  },
+  {
+    "name": "RSUD JAGAKARSA",
+    "type": "HOSPITAL",
+    "latitude": -6.316176,
+    "longitude": 106.811363
+  },
+  {
+    "name": "RSUD Kecamatan Kemayoran",
+    "type": "HOSPITAL",
+    "address": "Jalan Serdang Baru No.1",
+    "latitude": -6.156677,
+    "longitude": 106.863781
+  },
+  {
+    "name": "Rumah Sakit Ibu dan Anak Aries",
+    "type": "HOSPITAL",
+    "address": "Jalan Tanah Sereal VII",
+    "latitude": -6.157632,
+    "longitude": 106.809999
+  },
+  {
+    "name": "Rumah Sakit Ibu dan Anak Ibnu Sina",
+    "type": "HOSPITAL",
+    "latitude": -6.160403,
+    "longitude": 106.796069
+  },
+  {
+    "name": "Rumah Sakit Jiwa Dr Soeharto Heerdjan",
+    "type": "HOSPITAL",
+    "address": "Jalan Prof Dr Latumenten",
+    "latitude": -6.162845,
+    "longitude": 106.788506
+  },
+  {
+    "name": "Rumah Sakit Pelita Harapan",
+    "type": "HOSPITAL",
+    "latitude": -6.169822,
+    "longitude": 106.78371
+  },
+  {
+    "name": "Rumah Sakit Sumber Waras",
+    "type": "HOSPITAL",
+    "address": "Jalan Kyai Tapa No. 1, Grogol",
+    "latitude": -6.167872,
+    "longitude": 106.797985
+  },
+  {
+    "name": "Afiat Medical Center",
+    "type": "CLINIC",
+    "address": "Jalan Dukuh V No 100",
+    "latitude": -6.29366,
+    "longitude": 106.878541
+  },
+  {
+    "name": "Al Ikhlas Medical Center",
+    "type": "CLINIC",
+    "latitude": -6.278923,
+    "longitude": 106.799949
+  },
+  {
+    "name": "ALC Medical Clinic",
+    "type": "CLINIC",
+    "latitude": -6.236439,
+    "longitude": 106.797781
+  },
+  {
+    "name": "An-Nur Medical Centre",
+    "type": "CLINIC",
+    "address": "Jl. K.H. Abdullag Syafe'i No.12, Tebet",
+    "latitude": -6.225615,
+    "longitude": 106.856105
+  },
+  {
+    "name": "Apotek dan Klinik KK",
+    "type": "CLINIC",
+    "address": "431A Jalan Tanjung Duren Timur VI, Grogol Petamburan, Jakarta Barat, 11470",
+    "latitude": -6.182337,
+    "longitude": 106.783755
+  },
+  {
+    "name": "Apotek Sultan",
+    "type": "CLINIC",
+    "address": "13740",
+    "latitude": -6.317972,
+    "longitude": 106.878348
+  },
+  {
+    "name": "Assadah Medical Center",
+    "type": "CLINIC",
+    "latitude": -6.233277,
+    "longitude": 106.856724
+  },
+  {
+    "name": "Azzahra Medical Centre",
+    "type": "CLINIC",
+    "address": "Jalan Dewi Sartika No 352, Cawang, Kramatjati",
+    "latitude": -6.247188,
+    "longitude": 106.867494
+  },
+  {
+    "name": "Bakthir Medical Centre",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "latitude": -6.267194,
+    "longitude": 106.860478
+  },
+  {
+    "name": "Balai Kesehatan Masyarakat TNI AL Pangkalan Jati",
+    "type": "CLINIC",
+    "address": "Komplek Hankam",
+    "latitude": -6.313037,
+    "longitude": 106.783833
+  },
+  {
+    "name": "Balai Pengobatan",
+    "type": "CLINIC",
+    "latitude": -6.299109,
+    "longitude": 106.839976
+  },
+  {
+    "name": "Balai Pengobatan Umum Bina Publik",
+    "type": "CLINIC",
+    "address": "Jalan Pete IV",
+    "latitude": -6.256087,
+    "longitude": 106.794718
+  },
+  {
+    "name": "Balai Pengobatan Umum Yayasan Al-Fatah Berdikari",
+    "type": "CLINIC",
+    "address": "Jalan Tanah Merdeka X RT 07 RW 06 Rambutan, Ciracas, Jakarta Timur",
+    "latitude": -6.315016,
+    "longitude": 106.880594
+  },
+  {
+    "name": "Balkesmas STIK-PTIK",
+    "type": "CLINIC",
+    "address": "Jalan Tirtayasa VII",
+    "latitude": -6.243606,
+    "longitude": 106.80718
+  },
+  {
+    "name": "Berkah",
+    "type": "CLINIC",
+    "phone": "+622156943838",
+    "latitude": -6.154855,
+    "longitude": 106.788124
+  },
+  {
+    "name": "Bhakti Medika Sejahtera",
+    "type": "CLINIC",
+    "latitude": -6.19223,
+    "longitude": 106.854885
+  },
+  {
+    "name": "Bidan Laurenza",
+    "type": "CLINIC",
+    "latitude": -6.242205,
+    "longitude": 106.895448
+  },
+  {
+    "name": "Bidan Lenti",
+    "type": "CLINIC",
+    "latitude": -6.250495,
+    "longitude": 106.870708
+  },
+  {
+    "name": "Bidan Lina",
+    "type": "CLINIC",
+    "latitude": -6.240814,
+    "longitude": 106.889373
+  },
+  {
+    "name": "Bidan Neni",
+    "type": "CLINIC",
+    "latitude": -6.241075,
+    "longitude": 106.892509
+  },
+  {
+    "name": "Bio Medika",
+    "type": "CLINIC",
+    "address": "Jalan Gandaria I",
+    "latitude": -6.249418,
+    "longitude": 106.791314
+  },
+  {
+    "name": "Biomedica",
+    "type": "CLINIC",
+    "latitude": -6.189229,
+    "longitude": 106.770396
+  },
+  {
+    "name": "Carla Skin Clinic",
+    "type": "CLINIC",
+    "address": "Ruko Inkopal Kelapa Gading",
+    "latitude": -6.153841,
+    "longitude": 106.893329
+  },
+  {
+    "name": "Cendana",
+    "type": "CLINIC",
+    "address": "26B Jalan Jelambar Baru Raya, DKI Jakarta",
+    "phone": "+62215643067",
+    "latitude": -6.155008,
+    "longitude": 106.791919
+  },
+  {
+    "name": "CHC Clinic",
+    "type": "CLINIC",
+    "address": "No.17 - 19, RT.15/RW.7 MNC Tower, Jl. Kebon Sirih, Central Jakarta, 11840",
+    "latitude": -6.184631,
+    "longitude": 106.831707
+  },
+  {
+    "name": "Ciputra Medical Center",
+    "type": "CLINIC",
+    "latitude": -6.224496,
+    "longitude": 106.823843
+  },
+  {
+    "name": "Cito Laboratorium",
+    "type": "CLINIC",
+    "address": "4 Jalan Cendrawasih",
+    "latitude": -6.256478,
+    "longitude": 106.778005
+  },
+  {
+    "name": "Citra",
+    "type": "CLINIC",
+    "phone": "+622156888464",
+    "latitude": -6.188048,
+    "longitude": 106.806802
+  },
+  {
+    "name": "Clinic Diagnostic Naratama",
+    "type": "CLINIC",
+    "latitude": -6.299684,
+    "longitude": 106.839858
+  },
+  {
+    "name": "Dinas Kesehatan Lantamal III Balai Pengobatan Gandaria",
+    "type": "CLINIC",
+    "address": "Jalan KRI Ajak",
+    "latitude": -6.254858,
+    "longitude": 106.792315
+  },
+  {
+    "name": "Dinas Penerangan TNI AD Medical Center Kartika",
+    "type": "CLINIC",
+    "address": "Jalan Abdulrahman Saleh I No. 48",
+    "latitude": -6.178162,
+    "longitude": 106.838812
+  },
+  {
+    "name": "E-Labs Telkomedia",
+    "type": "CLINIC",
+    "address": "Jalan Perikanan No,17A, DKI Jakarta",
+    "latitude": -6.191409,
+    "longitude": 106.855338
+  },
+  {
+    "name": "Erha Clinic Kemanggisan",
+    "type": "CLINIC",
+    "address": "No.50 Jalan Kemanggisan Utama Raya, Palmerah, West Jakarta, 11420",
+    "latitude": -6.189923,
+    "longitude": 106.790988
+  },
+  {
+    "name": "Essenskin Dermatovenereology",
+    "type": "CLINIC",
+    "latitude": -6.277687,
+    "longitude": 106.804474
+  },
+  {
+    "name": "FLTP BPJS Bakti Timah",
+    "type": "CLINIC",
+    "latitude": -6.191691,
+    "longitude": 106.805712
+  },
+  {
+    "name": "Gedung Medical Center",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "latitude": -6.292192,
+    "longitude": 106.773209
+  },
+  {
+    "name": "Graha Tirta",
+    "type": "CLINIC",
+    "latitude": -6.173873,
+    "longitude": 106.820889
+  },
+  {
+    "name": "Imanuel",
+    "type": "CLINIC",
+    "latitude": -6.15506,
+    "longitude": 106.790932
+  },
+  {
+    "name": "Immanuel",
+    "type": "CLINIC",
+    "latitude": -6.160233,
+    "longitude": 106.817619
+  },
+  {
+    "name": "Jakarta Derma Clinic",
+    "type": "CLINIC",
+    "address": "Jalan Boulevard Raya 12",
+    "phone": "+62 21 2957 8538",
+    "latitude": -6.171657,
+    "longitude": 106.898703
+  },
+  {
+    "name": "Jakarta Skin Center",
+    "type": "CLINIC",
+    "address": "Jalan Radio Dalam Raya",
+    "latitude": -6.252947,
+    "longitude": 106.790942
+  },
+  {
+    "name": "Kemayoran",
+    "type": "CLINIC",
+    "phone": "+622122420342",
+    "latitude": -6.162684,
+    "longitude": 106.843027
+  },
+  {
+    "name": "Kinara Klinik",
+    "type": "CLINIC",
+    "address": "Jalan Kali Baru Timur III",
+    "latitude": -6.171664,
+    "longitude": 106.850202
+  },
+  {
+    "name": "Klinik Aditya",
+    "type": "CLINIC",
+    "address": "Jalan Adityawarman I",
+    "latitude": -6.242704,
+    "longitude": 106.803157
+  },
+  {
+    "name": "Klinik Afiyah",
+    "type": "CLINIC",
+    "latitude": -6.27221,
+    "longitude": 106.751587
+  },
+  {
+    "name": "Klinik Aji Waras",
+    "type": "CLINIC",
+    "address": "Jalan Cilandak KKo",
+    "latitude": -6.297725,
+    "longitude": 106.815468
+  },
+  {
+    "name": "Klinik Amanda",
+    "type": "CLINIC",
+    "address": "Jalan Srengseng Raya",
+    "latitude": -6.208774,
+    "longitude": 106.758724
+  },
+  {
+    "name": "Klinik Anggrek",
+    "type": "CLINIC",
+    "address": "Jalan Kerajinan I Dalam",
+    "latitude": -6.154281,
+    "longitude": 106.813679
+  },
+  {
+    "name": "Klinik Asri Husada",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "latitude": -6.292973,
+    "longitude": 106.871698
+  },
+  {
+    "name": "Klinik Athifa",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "latitude": -6.279599,
+    "longitude": 106.834867
+  },
+  {
+    "name": "Klinik Bersalin",
+    "type": "CLINIC",
+    "latitude": -6.216701,
+    "longitude": 106.85513
+  },
+  {
+    "name": "Klinik Bima Sakti",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "latitude": -6.271044,
+    "longitude": 106.844511
+  },
+  {
+    "name": "Klinik Bintaro Asri",
+    "type": "CLINIC",
+    "address": "Jalan V.C Veteran Raya",
+    "latitude": -6.277533,
+    "longitude": 106.761946
+  },
+  {
+    "name": "Klinik Bio Life",
+    "type": "CLINIC",
+    "address": "Jalan Raya Pos Pengumben",
+    "latitude": -6.217109,
+    "longitude": 106.761648
+  },
+  {
+    "name": "Klinik Budhi Pratama",
+    "type": "CLINIC",
+    "address": "Jalan Raya tengah No.26",
+    "latitude": -6.301463,
+    "longitude": 106.859042
+  },
+  {
+    "name": "Klinik Cempaka",
+    "type": "CLINIC",
+    "address": "Jalan Sunter Kemayoran No. 6",
+    "latitude": -6.155587,
+    "longitude": 106.863841
+  },
+  {
+    "name": "Klinik Cendana",
+    "type": "CLINIC",
+    "address": "Jalan Tavip IX Nomer 10",
+    "latitude": -6.158057,
+    "longitude": 106.809256
+  },
+  {
+    "name": "Klinik Cikajang",
+    "type": "CLINIC",
+    "address": "Jalan Cikajang",
+    "latitude": -6.239386,
+    "longitude": 106.810772
+  },
+  {
+    "name": "Klinik Cipete",
+    "type": "CLINIC",
+    "address": "Jalan Cipete Raya",
+    "latitude": -6.277743,
+    "longitude": 106.803786
+  },
+  {
+    "name": "Klinik Cipinang",
+    "type": "CLINIC",
+    "address": "Jalan Raya Bekasi Timur No. 206",
+    "latitude": -6.210493,
+    "longitude": 106.892416
+  },
+  {
+    "name": "Klinik Cipta",
+    "type": "CLINIC",
+    "latitude": -6.155291,
+    "longitude": 106.768331
+  },
+  {
+    "name": "Klinik Citra",
+    "type": "CLINIC",
+    "address": "Jalan Kebayoran Lama No 33",
+    "latitude": -6.213329,
+    "longitude": 106.778759
+  },
+  {
+    "name": "Klinik Citra Medika",
+    "type": "CLINIC",
+    "address": "Jalan KH. Mas Mansyur",
+    "phone": "+622182562485",
+    "latitude": -6.194304,
+    "longitude": 106.814245
+  },
+  {
+    "name": "Klinik Daar Shifa",
+    "type": "CLINIC",
+    "address": "Jalan KH. Mas Mansyur No.47",
+    "latitude": -6.195461,
+    "longitude": 106.814842
+  },
+  {
+    "name": "Klinik dan Lab Biomedica",
+    "type": "CLINIC",
+    "latitude": -6.165291,
+    "longitude": 106.762439
+  },
+  {
+    "name": "Klinik dan Laboratorium Biotest",
+    "type": "CLINIC",
+    "latitude": -6.244335,
+    "longitude": 106.80977
+  },
+  {
+    "name": "Klinik dan Rumah Bersalin Tjakra",
+    "type": "CLINIC",
+    "address": "Jalan Masjid Al-Ishlah",
+    "latitude": -6.319851,
+    "longitude": 106.865794
+  },
+  {
+    "name": "Klinik Denta Medika",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "phone": "+62217973710",
+    "latitude": -6.252773,
+    "longitude": 106.842943
+  },
+  {
+    "name": "Klinik Dermaglam",
+    "type": "CLINIC",
+    "address": "Taman Alfa Indah Joglo",
+    "latitude": -6.223045,
+    "longitude": 106.755265
+  },
+  {
+    "name": "Klinik dermaster Crystal",
+    "type": "CLINIC",
+    "latitude": -6.202211,
+    "longitude": 106.824122
+  },
+  {
+    "name": "Klinik Dharma Bhakti Medika",
+    "type": "CLINIC",
+    "address": "Jalan Cireundeu Raya",
+    "latitude": -6.312358,
+    "longitude": 106.770528
+  },
+  {
+    "name": "Klinik Dhil Medika",
+    "type": "CLINIC",
+    "address": "Jalan Taman Sunter Indah",
+    "latitude": -6.151199,
+    "longitude": 106.876029
+  },
+  {
+    "name": "Klinik Diasozo",
+    "type": "CLINIC",
+    "address": "Jalan Praja III",
+    "latitude": -6.250817,
+    "longitude": 106.779438
+  },
+  {
+    "name": "Klinik Dokter Keluarga",
+    "type": "CLINIC",
+    "address": "Jalan Centex",
+    "latitude": -6.31866,
+    "longitude": 106.877642
+  },
+  {
+    "name": "Klinik Dokter Kita",
+    "type": "CLINIC",
+    "address": "Jalan Cilandak KKo No. 1A Ragunan",
+    "latitude": -6.307715,
+    "longitude": 106.814033
+  },
+  {
+    "name": "Klinik Dokter Pili",
+    "type": "CLINIC",
+    "address": "Jalan Praja Dalam E",
+    "latitude": -6.253134,
+    "longitude": 106.783423
+  },
+  {
+    "name": "Klinik Dr. Mekka",
+    "type": "CLINIC",
+    "address": "Jalan Kali Baru Timur III No.110",
+    "latitude": -6.17204,
+    "longitude": 106.851456
+  },
+  {
+    "name": "Klinik Elyna",
+    "type": "CLINIC",
+    "address": "Jalan Jati",
+    "latitude": -6.311716,
+    "longitude": 106.861286
+  },
+  {
+    "name": "Klinik Fakhira",
+    "type": "CLINIC",
+    "address": "Jalan Masjid Al Barkah No. 34",
+    "latitude": -6.221088,
+    "longitude": 106.849525
+  },
+  {
+    "name": "Klinik Familia",
+    "type": "CLINIC",
+    "address": "Jalan Tanah Sereal XIII Nomer 11A",
+    "latitude": -6.15499,
+    "longitude": 106.809023
+  },
+  {
+    "name": "Klinik Firdausy",
+    "type": "CLINIC",
+    "latitude": -6.216556,
+    "longitude": 106.855547
+  },
+  {
+    "name": "Klinik Gigi dan Apotek Tumbur",
+    "type": "CLINIC",
+    "address": "Jalan Pahlawan Raya",
+    "latitude": -6.29732,
+    "longitude": 106.761175
+  },
+  {
+    "name": "Klinik Graha Medika",
+    "type": "CLINIC",
+    "address": "Jalan Z No 60",
+    "latitude": -6.218863,
+    "longitude": 106.770173
+  },
+  {
+    "name": "Klinik Herbal Bahasa Alam",
+    "type": "CLINIC",
+    "address": "Komplek Pelita Air Service No 1",
+    "latitude": -6.276283,
+    "longitude": 106.867633
+  },
+  {
+    "name": "Klinik Hong Natura Medika",
+    "type": "CLINIC",
+    "address": "451A Jalan Tanjung Duren Utara IV, Grogol Petamburan, Jakarta Barat, 11470",
+    "phone": "+622123097090",
+    "latitude": -6.17194,
+    "longitude": 106.782849
+  },
+  {
+    "name": "Klinik Husada Mulia",
+    "type": "CLINIC",
+    "latitude": -6.154808,
+    "longitude": 106.798117
+  },
+  {
+    "name": "Klinik Iltizaam",
+    "type": "CLINIC",
+    "address": "Jalan Amil Raya",
+    "latitude": -6.274,
+    "longitude": 106.83413
+  },
+  {
+    "name": "Klinik Kedoya",
+    "type": "CLINIC",
+    "address": "Jalan Kedoya Raya B4",
+    "latitude": -6.161573,
+    "longitude": 106.767004
+  },
+  {
+    "name": "Klinik Lotus",
+    "type": "CLINIC",
+    "address": "Jalan K.H Moh. Mansyur Nomer 126D",
+    "latitude": -6.15761,
+    "longitude": 106.808411
+  },
+  {
+    "name": "Klinik Makmur Jaya",
+    "type": "CLINIC",
+    "address": "Jalan Wr Supratman",
+    "latitude": -6.304442,
+    "longitude": 106.756737
+  },
+  {
+    "name": "Klinik Mata JEC @Tambora",
+    "type": "CLINIC",
+    "phone": "+622129221000",
+    "latitude": -6.162563,
+    "longitude": 106.807983
+  },
+  {
+    "name": "Klinik Medikatama",
+    "type": "CLINIC",
+    "address": "Jalan Cireundeu Raya",
+    "latitude": -6.306682,
+    "longitude": 106.772415
+  },
+  {
+    "name": "Klinik MH. Thamrin",
+    "type": "CLINIC",
+    "address": "Jalan",
+    "latitude": -6.162163,
+    "longitude": 106.854408
+  },
+  {
+    "name": "Klinik Mutiara Hati",
+    "type": "CLINIC",
+    "address": "Jalan Sumur Batu",
+    "latitude": -6.166165,
+    "longitude": 106.867008
+  },
+  {
+    "name": "Klinik Pondok Karya",
+    "type": "CLINIC",
+    "address": "Jalan Komplek Polri Pondok Karya",
+    "latitude": -6.24222,
+    "longitude": 106.821894
+  },
+  {
+    "name": "Klinik pratama Aisyah",
+    "type": "CLINIC",
+    "address": "Jalan Kebahagiaan No.9",
+    "latitude": -6.154604,
+    "longitude": 106.81687
+  },
+  {
+    "name": "Klinik Pratama Paskalis",
+    "type": "CLINIC",
+    "address": "Jalan Ranjau",
+    "latitude": -6.161378,
+    "longitude": 106.872393
+  },
+  {
+    "name": "Klinik Pratama Sunter Medical Center",
+    "type": "CLINIC",
+    "address": "Jalan Sunter Kemayoran",
+    "latitude": -6.157048,
+    "longitude": 106.866676
+  },
+  {
+    "name": "Klinik Taman Kota",
+    "type": "CLINIC",
+    "address": "Jalan Taman Kota",
+    "latitude": -6.159474,
+    "longitude": 106.757024
+  },
+  {
+    "name": "Posyandu Ade Irma Suryani",
+    "type": "CLINIC",
+    "address": "DKI Jakarta",
+    "latitude": -6.156214,
+    "longitude": 106.867361
+  },
+  {
+    "name": "Dinas Kebakaran DKI Jakarta",
+    "type": "FIRE_STATION",
+    "address": "Jalan Raya Tanjung Barat",
+    "latitude": -6.289977,
+    "longitude": 106.843279
+  },
+  {
+    "name": "Dinas Pemadam Kebakaran BPBD DKI Jakarta",
+    "type": "FIRE_STATION",
+    "address": "Jalan D.I. Panjaitan",
+    "latitude": -6.228017,
+    "longitude": 106.874883
+  },
+  {
+    "name": "Dinas Pemadam Kebakaran DKI Jakarta Jagakarsa",
+    "type": "FIRE_STATION",
+    "latitude": -6.31551,
+    "longitude": 106.811393
+  },
+  {
+    "name": "Dinas Pemadam Kebakaran Posko Rambutan",
+    "type": "FIRE_STATION",
+    "address": "Jalan Toga Asri II",
+    "latitude": -6.289957,
+    "longitude": 106.871953
+  },
+  {
+    "name": "Dinas Penanggulangan Kebakaran dan Penyelamatan Propinsi DKI Jakarta",
+    "type": "FIRE_STATION",
+    "address": "DKI Jakarta",
+    "latitude": -6.253698,
+    "longitude": 106.85118
+  },
+  {
+    "name": "Dinas Penanggulangan Kebakaran Pos Tanah Kusir",
+    "type": "FIRE_STATION",
+    "address": "Jalan Ciputat Raya",
+    "latitude": -6.250026,
+    "longitude": 106.777928
+  },
+  {
+    "name": "Jembatan Besi",
+    "type": "FIRE_STATION",
+    "latitude": -6.151437,
+    "longitude": 106.794366
+  },
+  {
+    "name": "Kantor Pemadam Kebakaran",
+    "type": "FIRE_STATION",
+    "address": "Jalan Prof. Dr. Soepomo",
+    "latitude": -6.240136,
+    "longitude": 106.845912
+  },
+  {
+    "name": "Kantor Pemadam Kebakaran Kelurahan Kayu Putih",
+    "type": "FIRE_STATION",
+    "address": "Jalan Pulo Mas",
+    "latitude": -6.179576,
+    "longitude": 106.88084
+  },
+  {
+    "name": "Kantor Pemadam Kebakaran Kramat Jati",
+    "type": "FIRE_STATION",
+    "latitude": -6.2775,
+    "longitude": 106.871408
+  },
+  {
+    "name": "Kantor Pemadam Kebakaran Sektor Pasar Minggu",
+    "type": "FIRE_STATION",
+    "latitude": -6.284293,
+    "longitude": 106.837817
+  },
+  {
+    "name": "Kantor Pemadam Kebakaran Sektor Utan Kayu Utara",
+    "type": "FIRE_STATION",
+    "address": "Jalan Pengayoman",
+    "latitude": -6.194216,
+    "longitude": 106.868963
+  },
+  {
+    "name": "Kantor Sektor Pemadam Kebakaran",
+    "type": "FIRE_STATION",
+    "address": "Jalan pemuda",
+    "latitude": -6.192863,
+    "longitude": 106.887039
+  },
+  {
+    "name": "Kantor Sektor V Cempaka Putih - Suku Dinas Penanggulangan Kebakaran & Penyelamatan",
+    "type": "FIRE_STATION",
+    "address": "Jalan Rawasari Selatan Komplek Rawa Kerbo",
+    "latitude": -6.185071,
+    "longitude": 106.873856
+  },
+  {
+    "name": "Komplek Dinas Pemadam Kebakaran DKI Jakarta",
+    "type": "FIRE_STATION",
+    "address": "Jalan KH Zainul Arifin",
+    "latitude": -6.162218,
+    "longitude": 106.808929
+  },
+  {
+    "name": "Pemadam BP4 KUA",
+    "type": "FIRE_STATION",
+    "address": "Jalan Raya Pejaten",
+    "latitude": -6.278717,
+    "longitude": 106.830442
+  },
+  {
+    "name": "Pemadam Jakarta",
+    "type": "FIRE_STATION",
+    "latitude": -6.193842,
+    "longitude": 106.805658
+  },
+  {
+    "name": "Pemadam Kebakaran Mampang Prapatan",
+    "type": "FIRE_STATION",
+    "latitude": -6.239866,
+    "longitude": 106.826709
+  },
+  {
+    "name": "Pemadam Kebakaran pos Jati Baru",
+    "type": "FIRE_STATION",
+    "phone": "+62 112",
+    "latitude": -6.182,
+    "longitude": 106.811367
+  },
+  {
+    "name": "Pos Balakar Kelurahan Palmerah",
+    "type": "FIRE_STATION",
+    "address": "Jalan Belibis Terusan",
+    "latitude": -6.202783,
+    "longitude": 106.792486
+  },
+  {
+    "name": "Pos Damkar Duta Mas",
+    "type": "FIRE_STATION",
+    "address": "Jalan Wijaya",
+    "latitude": -6.150834,
+    "longitude": 106.779969
+  },
+  {
+    "name": "Pos Damkar Pasar Baru",
+    "type": "FIRE_STATION",
+    "address": "Jalan Lautze",
+    "latitude": -6.157821,
+    "longitude": 106.834607
+  },
+  {
+    "name": "Pos Pemadam Casablanca",
+    "type": "FIRE_STATION",
+    "address": "Jalan Casablanca Raya No.33B",
+    "latitude": -6.221943,
+    "longitude": 106.845058
+  },
+  {
+    "name": "Pos Pemadam Kebakaran",
+    "type": "FIRE_STATION",
+    "address": "Jalan C",
+    "latitude": -6.20053,
+    "longitude": 106.768305
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Cipete",
+    "type": "FIRE_STATION",
+    "address": "Jalan Raya Bunga Melati",
+    "latitude": -6.269797,
+    "longitude": 106.805217
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Grogol Petamburan",
+    "type": "FIRE_STATION",
+    "address": "Jalan Perdana",
+    "latitude": -6.152807,
+    "longitude": 106.773494
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Grogol Utara",
+    "type": "FIRE_STATION",
+    "address": "Jalan Kebayoran Lama Utara",
+    "latitude": -6.213775,
+    "longitude": 106.777847
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Kebayoran Baru Sektor II",
+    "type": "FIRE_STATION",
+    "address": "Jalan Radio II",
+    "latitude": -6.248914,
+    "longitude": 106.793691
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Kebon Melati",
+    "type": "FIRE_STATION",
+    "address": "Jalan H. Awaludin IV",
+    "latitude": -6.200106,
+    "longitude": 106.814456
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Kota Bambu Selatan",
+    "type": "FIRE_STATION",
+    "address": "Jalan Ks Tubun I No.5",
+    "latitude": -6.186998,
+    "longitude": 106.809824
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Sektor Kebon Jeruk",
+    "type": "FIRE_STATION",
+    "address": "Jalan Kebon Jeruk Baru",
+    "latitude": -6.19011,
+    "longitude": 106.772654
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Sektor Pasar Rebo",
+    "type": "FIRE_STATION",
+    "address": "Jalan R.A Fadillah",
+    "latitude": -6.31794,
+    "longitude": 106.854787
+  },
+  {
+    "name": "Pos Pemadam Kebakaran Tanah Abang",
+    "type": "FIRE_STATION",
+    "address": "Jalan Fachrudin",
+    "latitude": -6.188375,
+    "longitude": 106.813551
+  },
+  {
+    "name": "Pos Pemadan Kebakaran Bendungan Hilir",
+    "type": "FIRE_STATION",
+    "address": "Jalan Penjernihan I No.29",
+    "latitude": -6.201701,
+    "longitude": 106.808735
+  },
+  {
+    "name": "Posko Dinas Pemadam Kebakaran",
+    "type": "FIRE_STATION",
+    "address": "Jalan Cakrawala",
+    "latitude": -6.262748,
+    "longitude": 106.880985
+  },
+  {
+    "name": "Sudin Kebakaran Pos Cipulir",
+    "type": "FIRE_STATION",
+    "address": "Jalan Ciledug Raya",
+    "latitude": -6.238176,
+    "longitude": 106.767773
+  },
+  {
+    "name": "Sudin Pemadam Kebakaran Sektor Kemayoran",
+    "type": "FIRE_STATION",
+    "address": "Jalan Angkasa",
+    "latitude": -6.155344,
+    "longitude": 106.842889
+  },
+  {
+    "name": "SUDIN Penanggulangan Kebakaran dan Penyelamatan Kota Jakarta Timur",
+    "type": "FIRE_STATION",
+    "latitude": -6.193253,
+    "longitude": 106.875661
+  },
+  {
+    "name": "Suku Dinas Kebakaran Kecamatan Pesanggrahan",
+    "type": "FIRE_STATION",
+    "address": "Jalan Cenek",
+    "latitude": -6.257233,
+    "longitude": 106.757263
+  },
+  {
+    "name": "Suku Dinas Kebakaran Matraman Jakarta Timur",
+    "type": "FIRE_STATION",
+    "address": "Jalan Matraman Raya No. 132",
+    "latitude": -6.20963,
+    "longitude": 106.859302
+  },
+  {
+    "name": "Suku Dinas Pemadam Kebakaran",
+    "type": "FIRE_STATION",
+    "address": "Jalan Raya Pasar Jumat",
+    "latitude": -6.288701,
+    "longitude": 106.775018
+  },
+  {
+    "name": "Suku Dinas Pemadam Kebakaran Jakarta Barat",
+    "type": "FIRE_STATION",
+    "address": "Jalan Tanjung Duren Raya",
+    "latitude": -6.17339,
+    "longitude": 106.7878
+  },
+  {
+    "name": "Suku Dinas Pemadam Kebakaran Jakarta Pusat",
+    "type": "FIRE_STATION",
+    "latitude": -6.190625,
+    "longitude": 106.838456
+  },
+  {
+    "name": "Suku Dinas Pemadam Kebakaran Serdang",
+    "type": "FIRE_STATION",
+    "address": "Jalan Lapangan Pors.",
+    "latitude": -6.162513,
+    "longitude": 106.863177
+  },
+  {
+    "name": "101 Urban Jakarta",
+    "type": "BUS_STOP",
+    "latitude": -6.157648,
+    "longitude": 106.894601
+  },
+  {
+    "name": "18 Office",
+    "type": "BUS_STOP",
+    "latitude": -6.299147,
+    "longitude": 106.832077
+  },
+  {
+    "name": "ABA",
+    "type": "BUS_STOP",
+    "latitude": -6.194084,
+    "longitude": 106.839463
+  },
+  {
+    "name": "Acacia Residence",
+    "type": "BUS_STOP",
+    "latitude": -6.263321,
+    "longitude": 106.756773
+  },
+  {
+    "name": "ACC Simatupang",
+    "type": "BUS_STOP",
+    "latitude": -6.30446,
+    "longitude": 106.8486
+  },
+  {
+    "name": "ACE Hardware Kelapa Gading",
+    "type": "BUS_STOP",
+    "latitude": -6.157064,
+    "longitude": 106.899001
+  },
+  {
+    "name": "Adhyaksa VI",
+    "type": "BUS_STOP",
+    "latitude": -6.298843,
+    "longitude": 106.777812
+  },
+  {
+    "name": "Agus Salim",
+    "type": "BUS_STOP",
+    "latitude": -6.186586,
+    "longitude": 106.825109
+  },
+  {
+    "name": "Ahmad Yani Bea Cukai 1",
+    "type": "BUS_STOP",
+    "latitude": -6.205407,
+    "longitude": 106.873979
+  },
+  {
+    "name": "Ahmad Yani Bea Cukai 2",
+    "type": "BUS_STOP",
+    "latitude": -6.205521,
+    "longitude": 106.873619
+  },
+  {
+    "name": "Ahmad Yani Pisangan Baru",
+    "type": "BUS_STOP",
+    "latitude": -6.211483,
+    "longitude": 106.873745
+  },
+  {
+    "name": "Akper Fatmawati Pondok Labu",
+    "type": "BUS_STOP",
+    "latitude": -6.313187,
+    "longitude": 106.79931
+  },
+  {
+    "name": "Akses Bawah Flyover Raya Bogor",
+    "type": "BUS_STOP",
+    "latitude": -6.307685,
+    "longitude": 106.864557
+  },
+  {
+    "name": "Akses Jembatan Ciliwung Balekambang",
+    "type": "BUS_STOP",
+    "latitude": -6.283554,
+    "longitude": 106.84945
+  },
+  {
+    "name": "Al Barkah",
+    "type": "BUS_STOP",
+    "latitude": -6.219852,
+    "longitude": 106.845772
+  },
+  {
+    "name": "Al Izhar Pondok Labu 1",
+    "type": "BUS_STOP",
+    "latitude": -6.311579,
+    "longitude": 106.790939
+  },
+  {
+    "name": "Al Jabr Islamic Scholl",
+    "type": "BUS_STOP",
+    "latitude": -6.308403,
+    "longitude": 106.803685
+  },
+  {
+    "name": "Al Mahbubiyah",
+    "type": "BUS_STOP",
+    "latitude": -6.291821,
+    "longitude": 106.812567
+  },
+  {
+    "name": "Alfurqon",
+    "type": "BUS_STOP",
+    "latitude": -6.184794,
+    "longitude": 106.84433
+  },
+  {
+    "name": "Ambasador",
+    "type": "BUS_STOP",
+    "latitude": -6.224161,
+    "longitude": 106.826653
+  },
+  {
+    "name": "Ampera 1",
+    "type": "BUS_STOP",
+    "latitude": -6.292032,
+    "longitude": 106.817818
+  },
+  {
+    "name": "Ampera 2",
+    "type": "BUS_STOP",
+    "latitude": -6.292661,
+    "longitude": 106.81579
+  },
+  {
+    "name": "Ampera 3",
+    "type": "BUS_STOP",
+    "latitude": -6.291284,
+    "longitude": 106.817098
+  },
+  {
+    "name": "Ampera Garden",
+    "type": "BUS_STOP",
+    "latitude": -6.288799,
+    "longitude": 106.818148
+  },
+  {
+    "name": "Andara Margasatwa 1",
+    "type": "BUS_STOP",
+    "latitude": -6.313471,
+    "longitude": 106.80369
+  },
+  {
+    "name": "Andara Margasatwa 3",
+    "type": "BUS_STOP",
+    "latitude": -6.312856,
+    "longitude": 106.803438
+  },
+  {
+    "name": "Andara Raya",
+    "type": "BUS_STOP",
+    "latitude": -6.314519,
+    "longitude": 106.803701
+  },
+  {
+    "name": "Angkasa",
+    "type": "BUS_STOP",
+    "latitude": -6.156714,
+    "longitude": 106.845307
+  },
+  {
+    "name": "Anjungan Jambi",
+    "type": "BUS_STOP",
+    "latitude": -6.299817,
+    "longitude": 106.892616
+  },
+  {
+    "name": "Antena II",
+    "type": "BUS_STOP",
+    "latitude": -6.25033,
+    "longitude": 106.79163
+  },
+  {
+    "name": "Apartemen Kapitol Kwitang",
+    "type": "BUS_STOP",
+    "latitude": -6.180552,
+    "longitude": 106.839166
+  },
+  {
+    "name": "Apartemen Simprug Teras",
+    "type": "BUS_STOP",
+    "latitude": -6.232152,
+    "longitude": 106.788831
+  },
+  {
+    "name": "Aries Utama",
+    "type": "BUS_STOP",
+    "latitude": -6.197385,
+    "longitude": 106.751426
+  },
+  {
+    "name": "Ariobimo Sentral",
+    "type": "BUS_STOP",
+    "latitude": -6.227245,
+    "longitude": 106.833345
+  },
+  {
+    "name": "Arion Mall",
+    "type": "BUS_STOP",
+    "latitude": -6.193672,
+    "longitude": 106.890593
+  },
+  {
+    "name": "Arsip Nasional RI 1",
+    "type": "BUS_STOP",
+    "latitude": -6.27943,
+    "longitude": 106.819899
+  },
+  {
+    "name": "Arteri",
+    "type": "BUS_STOP",
+    "latitude": -6.218391,
+    "longitude": 106.777582
+  },
+  {
+    "name": "ASEAN",
+    "type": "BUS_STOP",
+    "latitude": -6.239916,
+    "longitude": 106.799105
+  },
+  {
+    "name": "Asem",
+    "type": "BUS_STOP",
+    "latitude": -6.271487,
+    "longitude": 106.808616
+  },
+  {
+    "name": "ASMI 1",
+    "type": "BUS_STOP",
+    "latitude": -6.171689,
+    "longitude": 106.888905
+  },
+  {
+    "name": "ASMI 2",
+    "type": "BUS_STOP",
+    "latitude": -6.172146,
+    "longitude": 106.888942
+  },
+  {
+    "name": "Asrama Haji Pondok Gede",
+    "type": "BUS_STOP",
+    "latitude": -6.29051,
+    "longitude": 106.888263
+  },
+  {
+    "name": "Atrium 1",
+    "type": "BUS_STOP",
+    "latitude": -6.177478,
+    "longitude": 106.84096
+  },
+  {
+    "name": "Atrium 2",
+    "type": "BUS_STOP",
+    "latitude": -6.17689,
+    "longitude": 106.840442
+  },
+  {
+    "name": "AURI Jatibaru",
+    "type": "BUS_STOP",
+    "latitude": -6.182985,
+    "longitude": 106.81407
+  },
+  {
+    "name": "Auto 2000",
+    "type": "BUS_STOP",
+    "latitude": -6.25922,
+    "longitude": 106.78922
+  },
+  {
+    "name": "Awab Dalam",
+    "type": "BUS_STOP",
+    "latitude": -6.22487,
+    "longitude": 106.869694
+  },
+  {
+    "name": "Awaludin 2",
+    "type": "BUS_STOP",
+    "latitude": -6.199175,
+    "longitude": 106.814635
+  },
+  {
+    "name": "Azhari Islamic School 1",
+    "type": "BUS_STOP",
+    "latitude": -6.305186,
+    "longitude": 106.77789
+  },
+  {
+    "name": "Bacang Lubang Buaya",
+    "type": "BUS_STOP",
+    "latitude": -6.288945,
+    "longitude": 106.896944
+  },
+  {
+    "name": "Badan Diklat Kejaksaan RI",
+    "type": "BUS_STOP",
+    "latitude": -6.304382,
+    "longitude": 106.820944
+  },
+  {
+    "name": "Badan Penghubung Sulawesi Tengah",
+    "type": "BUS_STOP",
+    "latitude": -6.175029,
+    "longitude": 106.80734
+  },
+  {
+    "name": "Badan Restorasi Gambut RI",
+    "type": "BUS_STOP",
+    "latitude": -6.19144,
+    "longitude": 106.833229
+  },
+  {
+    "name": "Balai Kartini",
+    "type": "BUS_STOP",
+    "latitude": -6.234713,
+    "longitude": 106.824621
+  },
+  {
+    "name": "Balai Kota",
+    "type": "BUS_STOP",
+    "address": "Jalan Medan Merdeka Selatan, Central Jakarta, 10110",
+    "latitude": -6.180498,
+    "longitude": 106.826373
+  },
+  {
+    "name": "Balai Kota 1",
+    "type": "BUS_STOP",
+    "latitude": -6.180621,
+    "longitude": 106.828431
+  },
+  {
+    "name": "Balai Pertamina",
+    "type": "BUS_STOP",
+    "latitude": -6.229621,
+    "longitude": 106.790528
+  },
+  {
+    "name": "Balai Sudirman",
+    "type": "BUS_STOP",
+    "latitude": -6.22702,
+    "longitude": 106.847356
+  },
+  {
+    "name": "Bali Mester",
+    "type": "BUS_STOP",
+    "address": "Jalan Jatinegara Timur, East Jakarta, 13350",
+    "latitude": -6.215726,
+    "longitude": 106.866321
+  },
+  {
+    "name": "Bangau VI",
+    "type": "BUS_STOP",
+    "latitude": -6.169289,
+    "longitude": 106.842718
+  },
+  {
+    "name": "Bango Raya",
+    "type": "BUS_STOP",
+    "latitude": -6.310838,
+    "longitude": 106.80352
+  },
+  {
+    "name": "Bangunan Timur 1",
+    "type": "BUS_STOP",
+    "latitude": -6.189634,
+    "longitude": 106.88551
+  },
+  {
+    "name": "Bank Indonesia 1",
+    "type": "BUS_STOP",
+    "latitude": -6.181959,
+    "longitude": 106.823181
+  },
+  {
+    "name": "Bank Indonesia 2",
+    "type": "BUS_STOP",
+    "latitude": -6.18245,
+    "longitude": 106.822755
+  },
+  {
+    "name": "Bapindo Menteng",
+    "type": "BUS_STOP",
+    "latitude": -6.187089,
+    "longitude": 106.835608
+  },
+  {
+    "name": "Barito Park",
+    "type": "BUS_STOP",
+    "latitude": -6.244901,
+    "longitude": 106.793862
+  },
+  {
+    "name": "Batan H Kaman",
+    "type": "BUS_STOP",
+    "latitude": -6.296551,
+    "longitude": 106.77338
+  },
+  {
+    "name": "Batu Merah IV",
+    "type": "BUS_STOP",
+    "latitude": -6.262124,
+    "longitude": 106.851763
+  },
+  {
+    "name": "Baung",
+    "type": "BUS_STOP",
+    "latitude": -6.301893,
+    "longitude": 106.836322
+  },
+  {
+    "name": "BBPK Kemenkes",
+    "type": "BUS_STOP",
+    "latitude": -6.302256,
+    "longitude": 106.798031
+  },
+  {
+    "name": "BBPK Kemenkes DKI",
+    "type": "BUS_STOP",
+    "latitude": -6.301922,
+    "longitude": 106.797978
+  },
+  {
+    "name": "Bella Terra",
+    "type": "BUS_STOP",
+    "latitude": -6.175243,
+    "longitude": 106.895687
+  },
+  {
+    "name": "Bendungan Hilir",
+    "type": "BUS_STOP",
+    "latitude": -6.217075,
+    "longitude": 106.815375
+  },
+  {
+    "name": "Bercabuana Sakti",
+    "type": "BUS_STOP",
+    "latitude": -6.270086,
+    "longitude": 106.76549
+  },
+  {
+    "name": "Bermis",
+    "type": "BUS_STOP",
+    "latitude": -6.178194,
+    "longitude": 106.898553
+  },
+  {
+    "name": "Beverly Tower",
+    "type": "BUS_STOP",
+    "latitude": -6.291762,
+    "longitude": 106.786354
+  },
+  {
+    "name": "Bidara Cina",
+    "type": "BUS_STOP",
+    "latitude": -6.229763,
+    "longitude": 106.867231
+  },
+  {
+    "name": "Bintaro",
+    "type": "BUS_STOP",
+    "latitude": -6.271228,
+    "longitude": 106.751362
+  },
+  {
+    "name": "Bintaro Gang Masjid",
+    "type": "BUS_STOP",
+    "latitude": -6.270299,
+    "longitude": 106.752129
+  },
+  {
+    "name": "Bintaro Kodam",
+    "type": "BUS_STOP",
+    "latitude": -6.26015,
+    "longitude": 106.765916
+  },
+  {
+    "name": "Bintaro Park View",
+    "type": "BUS_STOP",
+    "latitude": -6.257912,
+    "longitude": 106.759689
+  },
+  {
+    "name": "Binus University",
+    "type": "BUS_STOP",
+    "latitude": -6.201812,
+    "longitude": 106.782643
+  },
+  {
+    "name": "BKKBN 1",
+    "type": "BUS_STOP",
+    "latitude": -6.252902,
+    "longitude": 106.88084
+  },
+  {
+    "name": "BKKBN 2",
+    "type": "BUS_STOP",
+    "latitude": -6.253103,
+    "longitude": 106.88108
+  },
+  {
+    "name": "BKN 1",
+    "type": "BUS_STOP",
+    "latitude": -6.258009,
+    "longitude": 106.869553
+  },
+  {
+    "name": "BKN 2",
+    "type": "BUS_STOP",
+    "latitude": -6.258196,
+    "longitude": 106.869898
+  },
+  {
+    "name": "Blok M",
+    "type": "BUS_STOP",
+    "latitude": -6.243312,
+    "longitude": 106.801998
+  },
+  {
+    "name": "BNI Syariah",
+    "type": "BUS_STOP",
+    "latitude": -6.227221,
+    "longitude": 106.832926
+  },
+  {
+    "name": "BNN 2",
+    "type": "BUS_STOP",
+    "latitude": -6.245666,
+    "longitude": 106.871018
+  },
+  {
+    "name": "Bona Indah",
+    "type": "BUS_STOP",
+    "latitude": -6.301148,
+    "longitude": 106.780527
+  },
+  {
+    "name": "BonaVista",
+    "type": "BUS_STOP",
+    "latitude": -6.297543,
+    "longitude": 106.783134
+  },
+  {
+    "name": "Boulevard Bukit Gading Raya",
+    "type": "BUS_STOP",
+    "latitude": -6.155124,
+    "longitude": 106.895685
+  },
+  {
+    "name": "Boulevard Inspeksi Kali Sunter",
+    "type": "BUS_STOP",
+    "latitude": -6.151094,
+    "longitude": 106.889004
+  },
+  {
+    "name": "BPHN",
+    "type": "BUS_STOP",
+    "latitude": -6.259715,
+    "longitude": 106.868295
+  },
+  {
+    "name": "BPJS Kesehatan Sultan Hasanudin",
+    "type": "BUS_STOP",
+    "latitude": -6.242564,
+    "longitude": 106.802321
+  },
+  {
+    "name": "BRI BPKP",
+    "type": "BUS_STOP",
+    "latitude": -6.192268,
+    "longitude": 106.870335
+  },
+  {
+    "name": "BSI",
+    "type": "BUS_STOP",
+    "latitude": -6.23772,
+    "longitude": 106.762257
+  },
+  {
+    "name": "Budi Utomo",
+    "type": "BUS_STOP",
+    "latitude": -6.166056,
+    "longitude": 106.838962
+  },
+  {
+    "name": "Budiwarman 1",
+    "type": "BUS_STOP",
+    "latitude": -6.279156,
+    "longitude": 106.870204
+  },
+  {
+    "name": "Bujana Tirta",
+    "type": "BUS_STOP",
+    "latitude": -6.203844,
+    "longitude": 106.878661
+  },
+  {
+    "name": "Bukit Duri",
+    "type": "BUS_STOP",
+    "latitude": -6.215524,
+    "longitude": 106.862908
+  },
+  {
+    "name": "Bulak Rantai",
+    "type": "BUS_STOP",
+    "latitude": -6.284736,
+    "longitude": 106.8712
+  },
+  {
+    "name": "Bulog",
+    "type": "BUS_STOP",
+    "latitude": -6.237666,
+    "longitude": 106.829207
+  },
+  {
+    "name": "Bunda Hati Kudus Jelambar",
+    "type": "BUS_STOP",
+    "latitude": -6.165552,
+    "longitude": 106.78484
+  },
+  {
+    "name": "Bundaran Senayan",
+    "type": "BUS_STOP",
+    "latitude": -6.227879,
+    "longitude": 106.800979
+  },
+  {
+    "name": "Bundaran Senayan 1",
+    "type": "BUS_STOP",
+    "latitude": -6.227488,
+    "longitude": 106.801829
+  },
+  {
+    "name": "Bundaran Senayan 2",
+    "type": "BUS_STOP",
+    "latitude": -6.227801,
+    "longitude": 106.800704
+  },
+  {
+    "name": "Bundaran Senayan 3",
+    "type": "BUS_STOP",
+    "latitude": -6.22843,
+    "longitude": 106.799952
+  },
+  {
+    "name": "Bungur",
+    "type": "BUS_STOP",
+    "latitude": -6.252674,
+    "longitude": 106.781646
+  },
+  {
+    "name": "Bus to International Soekarno-Hatta Airport",
+    "type": "BUS_STOP",
+    "latitude": -6.179787,
+    "longitude": 106.792376
+  },
+  {
+    "name": "Bus Wisata",
+    "type": "BUS_STOP",
+    "latitude": -6.160096,
+    "longitude": 106.819406
+  },
+  {
+    "name": "Carrefour Lebak Bulus",
+    "type": "BUS_STOP",
+    "latitude": -6.287559,
+    "longitude": 106.776783
+  },
+  {
+    "name": "Carrefour Pejaten Barat",
+    "type": "BUS_STOP",
+    "latitude": -6.267892,
+    "longitude": 106.845324
+  },
+  {
+    "name": "Casablanca",
+    "type": "BUS_STOP",
+    "latitude": -6.224218,
+    "longitude": 106.844563
+  },
+  {
+    "name": "Cawang",
+    "type": "BUS_STOP",
+    "latitude": -6.245902,
+    "longitude": 106.871268
+  },
+  {
+    "name": "Cawang Baru",
+    "type": "BUS_STOP",
+    "latitude": -6.243638,
+    "longitude": 106.868774
+  },
+  {
+    "name": "Cawang Blue Bird",
+    "type": "BUS_STOP",
+    "latitude": -6.248847,
+    "longitude": 106.877943
+  },
+  {
+    "name": "Cawang Blue Bird 2",
+    "type": "BUS_STOP",
+    "latitude": -6.248866,
+    "longitude": 106.87753
+  },
+  {
+    "name": "Cawang Cililitan",
+    "type": "BUS_STOP",
+    "latitude": -6.257742,
+    "longitude": 106.869998
+  },
+  {
+    "name": "Cawang Sentral",
+    "type": "BUS_STOP",
+    "latitude": -6.250492,
+    "longitude": 106.873518
+  },
+  {
+    "name": "Cawang Sentral 1",
+    "type": "BUS_STOP",
+    "latitude": -6.250335,
+    "longitude": 106.87387
+  },
+  {
+    "name": "Cawang Sentral 2",
+    "type": "BUS_STOP",
+    "latitude": -6.249666,
+    "longitude": 106.873625
+  },
+  {
+    "name": "Cempaka",
+    "type": "BUS_STOP",
+    "latitude": -6.277541,
+    "longitude": 106.76223
+  },
+  {
+    "name": "Cempaka Baru",
+    "type": "BUS_STOP",
+    "latitude": -6.170391,
+    "longitude": 106.866614
+  },
+  {
+    "name": "Cempaka Mas",
+    "type": "BUS_STOP",
+    "latitude": -6.166563,
+    "longitude": 106.875964
+  },
+  {
+    "name": "Cempaka Putih",
+    "type": "BUS_STOP",
+    "latitude": -6.174161,
+    "longitude": 106.876469
+  },
+  {
+    "name": "Cempaka Putih Tengah",
+    "type": "BUS_STOP",
+    "latitude": -6.176736,
+    "longitude": 106.86444
+  },
+  {
+    "name": "Child Care Pre School",
+    "type": "BUS_STOP",
+    "latitude": -6.25757,
+    "longitude": 106.800861
+  },
+  {
+    "name": "Cideng Timur",
+    "type": "BUS_STOP",
+    "latitude": -6.166575,
+    "longitude": 106.810804
+  },
+  {
+    "name": "Cikajang Wolter Monginsidi",
+    "type": "BUS_STOP",
+    "latitude": -6.23911,
+    "longitude": 106.810758
+  },
+  {
+    "name": "Cipulir",
+    "type": "BUS_STOP",
+    "latitude": -6.237808,
+    "longitude": 106.765336
+  },
+  {
+    "name": "Cipulir 1",
+    "type": "BUS_STOP",
+    "latitude": -6.237879,
+    "longitude": 106.77499
+  },
+  {
+    "name": "Cirendeu Permai",
+    "type": "BUS_STOP",
+    "latitude": -6.289566,
+    "longitude": 106.768945
+  },
+  {
+    "name": "Classic Hotel",
+    "type": "BUS_STOP",
+    "latitude": -6.162308,
+    "longitude": 106.83007
+  },
+  {
+    "name": "Condet Raya",
+    "type": "BUS_STOP",
+    "latitude": -6.280969,
+    "longitude": 106.85517
+  },
+  {
+    "name": "Contennial Tower",
+    "type": "BUS_STOP",
+    "latitude": -6.230358,
+    "longitude": 106.820248
+  },
+  {
+    "name": "CSW 1",
+    "type": "BUS_STOP",
+    "latitude": -6.239885,
+    "longitude": 106.798442
+  },
+  {
+    "name": "CSW 2",
+    "type": "BUS_STOP",
+    "latitude": -6.239888,
+    "longitude": 106.79791
+  },
+  {
+    "name": "Damai",
+    "type": "BUS_STOP",
+    "latitude": -6.163344,
+    "longitude": 106.775113
+  },
+  {
+    "name": "Dammara",
+    "type": "BUS_STOP",
+    "latitude": -6.254158,
+    "longitude": 106.831421
+  },
+  {
+    "name": "Dapsus 1",
+    "type": "BUS_STOP",
+    "latitude": -6.301073,
+    "longitude": 106.794795
+  },
+  {
+    "name": "Dato Tonggara",
+    "type": "BUS_STOP",
+    "latitude": -6.283918,
+    "longitude": 106.87222
+  },
+  {
+    "name": "Dewan Masjid Ciracas",
+    "type": "BUS_STOP",
+    "latitude": -6.309673,
+    "longitude": 106.87912
+  },
+  {
+    "name": "Dharma Bakti Cijantung",
+    "type": "BUS_STOP",
+    "latitude": -6.318747,
+    "longitude": 106.864614
+  },
+  {
+    "name": "Dukuh 5",
+    "type": "BUS_STOP",
+    "latitude": -6.289885,
+    "longitude": 106.877514
+  },
+  {
+    "name": "Duri Kepa",
+    "type": "BUS_STOP",
+    "latitude": -6.185271,
+    "longitude": 106.768431
+  },
+  {
+    "name": "Dwijaya",
+    "type": "BUS_STOP",
+    "latitude": -6.262295,
+    "longitude": 106.788512
+  },
+  {
+    "name": "Flyover Raya Bogor",
+    "type": "BUS_STOP",
+    "latitude": -6.306526,
+    "longitude": 106.865751
+  },
+  {
+    "name": "Flyover Slipi Kemanggisan",
+    "type": "BUS_STOP",
+    "latitude": -6.189591,
+    "longitude": 106.797423
+  },
+  {
+    "name": "Gang Ali",
+    "type": "BUS_STOP",
+    "latitude": -6.307643,
+    "longitude": 106.876452
+  },
+  {
+    "name": "Gang Ayama",
+    "type": "BUS_STOP",
+    "latitude": -6.272106,
+    "longitude": 106.867086
+  },
+  {
+    "name": "Gang L Utan Panjang Timur",
+    "type": "BUS_STOP",
+    "latitude": -6.16694,
+    "longitude": 106.852578
+  },
+  {
+    "name": "Gang Manggis XIV Tanjung Duren",
+    "type": "BUS_STOP",
+    "latitude": -6.178683,
+    "longitude": 106.78371
+  },
+  {
+    "name": "Gang Samudera Casa Goya",
+    "type": "BUS_STOP",
+    "latitude": -6.198949,
+    "longitude": 106.77778
+  },
+  {
+    "name": "Gang Sawo Joglo",
+    "type": "BUS_STOP",
+    "latitude": -6.217701,
+    "longitude": 106.750312
+  },
+  {
+    "name": "Garuda",
+    "type": "BUS_STOP",
+    "latitude": -6.16097,
+    "longitude": 106.848166
+  },
+  {
+    "name": "Gedung Arsip (Bus Wisata)",
+    "type": "BUS_STOP",
+    "latitude": -6.153547,
+    "longitude": 106.81738
+  },
+  {
+    "name": "Gedung Serbaguna Gempol",
+    "type": "BUS_STOP",
+    "latitude": -6.311898,
+    "longitude": 106.894042
+  },
+  {
+    "name": "Gelanggang Remaja Grogol Petamburan",
+    "type": "BUS_STOP",
+    "latitude": -6.178362,
+    "longitude": 106.780926
+  },
+  {
+    "name": "Gelora Hall Basket",
+    "type": "BUS_STOP",
+    "latitude": -6.215299,
+    "longitude": 106.798219
+  },
+  {
+    "name": "Gempol",
+    "type": "BUS_STOP",
+    "latitude": -6.307308,
+    "longitude": 106.894069
+  },
+  {
+    "name": "Gerbang Tol Bambu Apus 2",
+    "type": "BUS_STOP",
+    "latitude": -6.308136,
+    "longitude": 106.896475
+  },
+  {
+    "name": "Gerbang Tol Tanjung Duren",
+    "type": "BUS_STOP",
+    "latitude": -6.173138,
+    "longitude": 106.79048
+  },
+  {
+    "name": "Gereja Reformed Injili Indonesia",
+    "type": "BUS_STOP",
+    "latitude": -6.153101,
+    "longitude": 106.84435
+  },
+  {
+    "name": "Gereja Toraja Kelapa Gading",
+    "type": "BUS_STOP",
+    "latitude": -6.169551,
+    "longitude": 106.888153
+  },
+  {
+    "name": "Gg Lilin",
+    "type": "BUS_STOP",
+    "latitude": -6.150999,
+    "longitude": 106.835478
+  },
+  {
+    "name": "Gg. H. Amsar",
+    "type": "BUS_STOP",
+    "latitude": -6.218711,
+    "longitude": 106.77095
+  },
+  {
+    "name": "Gg. T Palmerah",
+    "type": "BUS_STOP",
+    "latitude": -6.20445,
+    "longitude": 106.783
+  },
+  {
+    "name": "Gg. U Palmerah",
+    "type": "BUS_STOP",
+    "latitude": -6.202682,
+    "longitude": 106.78279
+  },
+  {
+    "name": "Golden Truli",
+    "type": "BUS_STOP",
+    "latitude": -6.163143,
+    "longitude": 106.838203
+  },
+  {
+    "name": "Golden Truly",
+    "type": "BUS_STOP",
+    "latitude": -6.16203,
+    "longitude": 106.840056
+  },
+  {
+    "name": "Gracious",
+    "type": "BUS_STOP",
+    "latitude": -6.153865,
+    "longitude": 106.80789
+  },
+  {
+    "name": "Graha Kirana",
+    "type": "BUS_STOP",
+    "latitude": -6.150341,
+    "longitude": 106.887553
+  },
+  {
+    "name": "Graha Menpora",
+    "type": "BUS_STOP",
+    "latitude": -6.214086,
+    "longitude": 106.798915
+  },
+  {
+    "name": "Graha Sindu BPK Penabur",
+    "type": "BUS_STOP",
+    "latitude": -6.159882,
+    "longitude": 106.834584
+  },
+  {
+    "name": "Grogol",
+    "type": "BUS_STOP",
+    "latitude": -6.166829,
+    "longitude": 106.789565
+  },
+  {
+    "name": "Grogol Reformasi",
+    "type": "BUS_STOP",
+    "latitude": -6.167332,
+    "longitude": 106.788264
+  },
+  {
+    "name": "H Soleh I Sukabumi Selatan",
+    "type": "BUS_STOP",
+    "latitude": -6.219658,
+    "longitude": 106.77847
+  },
+  {
+    "name": "Halte Sekolah",
+    "type": "BUS_STOP",
+    "latitude": -6.16978,
+    "longitude": 106.81745
+  },
+  {
+    "name": "Harmoni",
+    "type": "BUS_STOP",
+    "latitude": -6.165951,
+    "longitude": 106.820452
+  },
+  {
+    "name": "Institut Kesehatan Indonesia",
+    "type": "BUS_STOP",
+    "latitude": -6.15411,
+    "longitude": 106.893995
+  },
+  {
+    "name": "Jalan Green Mansion",
+    "type": "BUS_STOP",
+    "latitude": -6.15827,
+    "longitude": 106.763792
+  },
+  {
+    "name": "Jalan Haji Ung",
+    "type": "BUS_STOP",
+    "latitude": -6.164243,
+    "longitude": 106.852959
+  },
+  {
+    "name": "Jalan Kalibaru Timur VII",
+    "type": "BUS_STOP",
+    "latitude": -6.166801,
+    "longitude": 106.852253
+  },
+  {
+    "name": "Jalan Perdana Kusuma",
+    "type": "BUS_STOP",
+    "latitude": -6.154618,
+    "longitude": 106.770201
+  },
+  {
+    "name": "Jalan Pesing Polgar",
+    "type": "BUS_STOP",
+    "latitude": -6.157622,
+    "longitude": 106.767438
+  },
+  {
+    "name": "Jalan Tanjung Gedong",
+    "type": "BUS_STOP",
+    "latitude": -6.166679,
+    "longitude": 106.793749
+  },
+  {
+    "name": "Jelambar",
+    "type": "BUS_STOP",
+    "latitude": -6.166541,
+    "longitude": 106.786548
+  },
+  {
+    "name": "Jelambar 1",
+    "type": "BUS_STOP",
+    "latitude": -6.166461,
+    "longitude": 106.78707
+  },
+  {
+    "name": "Jembatan Besi",
+    "type": "BUS_STOP",
+    "latitude": -6.151999,
+    "longitude": 106.79494
+  },
+  {
+    "name": "Jembatan Genit 2",
+    "type": "BUS_STOP",
+    "latitude": -6.152192,
+    "longitude": 106.771204
+  },
+  {
+    "name": "Jln. Angkasa Bundaran Kemayoran",
+    "type": "BUS_STOP",
+    "latitude": -6.156019,
+    "longitude": 106.850696
+  },
+  {
+    "name": "Jln. Boulevard Bukit Gading Raya",
+    "type": "BUS_STOP",
+    "latitude": -6.163293,
+    "longitude": 106.892158
+  },
+  {
+    "name": "Jln. Casablanca IX",
+    "type": "BUS_STOP",
+    "latitude": -6.160356,
+    "longitude": 106.893824
+  },
+  {
+    "name": "Jln. Hadiah Utama II",
+    "type": "BUS_STOP",
+    "latitude": -6.161501,
+    "longitude": 106.77987
+  },
+  {
+    "name": "Jln. Indraloka Gg. VIII",
+    "type": "BUS_STOP",
+    "latitude": -6.154231,
+    "longitude": 106.77871
+  },
+  {
+    "name": "Jln. Jelambar Barat IIIB",
+    "type": "BUS_STOP",
+    "latitude": -6.150348,
+    "longitude": 106.78321
+  },
+  {
+    "name": "Jln. Jelambar Utama Sakti VIII",
+    "type": "BUS_STOP",
+    "latitude": -6.153789,
+    "longitude": 106.77908
+  },
+  {
+    "name": "Kampung Irian Gang IV",
+    "type": "BUS_STOP",
+    "latitude": -6.155084,
+    "longitude": 106.861637
+  },
+  {
+    "name": "Kelurahan Serdang",
+    "type": "BUS_STOP",
+    "latitude": -6.158875,
+    "longitude": 106.856187
+  },
+  {
+    "name": "ASEAN Headquarters",
+    "type": "TRAIN_STATION",
+    "latitude": -6.238774,
+    "longitude": 106.798446
+  },
+  {
+    "name": "Bendungan Hilir",
+    "type": "TRAIN_STATION",
+    "latitude": -6.215026,
+    "longitude": 106.817948
+  },
+  {
+    "name": "Blok A VISA",
+    "type": "TRAIN_STATION",
+    "latitude": -6.255779,
+    "longitude": 106.79714
+  },
+  {
+    "name": "Blok M BCA",
+    "type": "TRAIN_STATION",
+    "latitude": -6.244464,
+    "longitude": 106.798133
+  },
+  {
+    "name": "BNI City",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Talang Betutu, Central Jakarta",
+    "latitude": -6.201594,
+    "longitude": 106.819717
+  },
+  {
+    "name": "Boulevard Selatan",
+    "type": "TRAIN_STATION",
+    "latitude": -6.169193,
+    "longitude": 106.899873
+  },
+  {
+    "name": "Bundaran HI Bank Jakarta",
+    "type": "TRAIN_STATION",
+    "address": "Jalan M.H. Thamrin, Central Jakarta",
+    "latitude": -6.191864,
+    "longitude": 106.823008
+  },
+  {
+    "name": "Cawang",
+    "type": "TRAIN_STATION",
+    "address": "DKI Jakarta",
+    "latitude": -6.242073,
+    "longitude": 106.858677
+  },
+  {
+    "name": "Cikini",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Pegangsaan Barat",
+    "latitude": -6.198517,
+    "longitude": 106.841243
+  },
+  {
+    "name": "Cikoko",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.243472,
+    "longitude": 106.857072
+  },
+  {
+    "name": "Ciliwung",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.243446,
+    "longitude": 106.86397
+  },
+  {
+    "name": "Cipete Raya TUKU",
+    "type": "TRAIN_STATION",
+    "latitude": -6.27836,
+    "longitude": 106.797316
+  },
+  {
+    "name": "Dukuh Atas Bank Syariah Indonesia",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.204828,
+    "longitude": 106.82553
+  },
+  {
+    "name": "Dukuh Atas BNI",
+    "type": "TRAIN_STATION",
+    "latitude": -6.200796,
+    "longitude": 106.822788
+  },
+  {
+    "name": "Duren Kalibata",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Pengadegan, DKI Jakarta, 12770",
+    "latitude": -6.255201,
+    "longitude": 106.855167
+  },
+  {
+    "name": "Duri",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Kali Anyer, DKI Jakarta, 11260",
+    "latitude": -6.155276,
+    "longitude": 106.801297
+  },
+  {
+    "name": "Equestrian",
+    "type": "TRAIN_STATION",
+    "latitude": -6.183553,
+    "longitude": 106.891354
+  },
+  {
+    "name": "Fatmawati Indomaret",
+    "type": "TRAIN_STATION",
+    "latitude": -6.292451,
+    "longitude": 106.792464
+  },
+  {
+    "name": "Gambir",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Merdeka Timur",
+    "latitude": -6.176655,
+    "longitude": 106.830647
+  },
+  {
+    "name": "Gang Sentiong",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Kramat Pulo Dalam Buntu, Kramat, Senen, DKI Jakarta, 10450",
+    "latitude": -6.186038,
+    "longitude": 106.850763
+  },
+  {
+    "name": "Gondangdia",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Srikaya I",
+    "latitude": -6.185911,
+    "longitude": 106.832566
+  },
+  {
+    "name": "Grogol",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Prof Dr Latumenten",
+    "latitude": -6.162035,
+    "longitude": 106.78961
+  },
+  {
+    "name": "Haji Nawi",
+    "type": "TRAIN_STATION",
+    "latitude": -6.266695,
+    "longitude": 106.797326
+  },
+  {
+    "name": "Halim",
+    "type": "TRAIN_STATION",
+    "latitude": -6.245635,
+    "longitude": 106.884488
+  },
+  {
+    "name": "Harmoni",
+    "type": "TRAIN_STATION",
+    "address": "Central Jakarta",
+    "latitude": -6.165729,
+    "longitude": 106.820243
+  },
+  {
+    "name": "Istora Mandiri",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Jend. Sudirman, South Jakarta",
+    "latitude": -6.22239,
+    "longitude": 106.808623
+  },
+  {
+    "name": "Jatinegara",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Bekasi Timur Raya",
+    "latitude": -6.214925,
+    "longitude": 106.870339
+  },
+  {
+    "name": "Juanda",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Ir H Juanda I",
+    "latitude": -6.166675,
+    "longitude": 106.830461
+  },
+  {
+    "name": "Kampung Rambutan",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.309549,
+    "longitude": 106.88438
+  },
+  {
+    "name": "Kebayoran",
+    "type": "TRAIN_STATION",
+    "address": "DKI Jakarta",
+    "latitude": -6.23723,
+    "longitude": 106.782534
+  },
+  {
+    "name": "Kemayoran",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Garuda Raya",
+    "latitude": -6.161678,
+    "longitude": 106.84152
+  },
+  {
+    "name": "Klender",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Bekasi Timur",
+    "latitude": -6.213319,
+    "longitude": 106.899413
+  },
+  {
+    "name": "Kramat",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Pramuka Jati",
+    "latitude": -6.193566,
+    "longitude": 106.85645
+  },
+  {
+    "name": "Kuningan",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.228773,
+    "longitude": 106.833203
+  },
+  {
+    "name": "Lebak Bulus Bank Syariah Indonesia",
+    "type": "TRAIN_STATION",
+    "latitude": -6.289274,
+    "longitude": 106.774935
+  },
+  {
+    "name": "Mangga Besar",
+    "type": "TRAIN_STATION",
+    "address": "Central Jakarta",
+    "latitude": -6.151204,
+    "longitude": 106.817305
+  },
+  {
+    "name": "Manggarai",
+    "type": "TRAIN_STATION",
+    "latitude": -6.208654,
+    "longitude": 106.845668
+  },
+  {
+    "name": "Matraman",
+    "type": "TRAIN_STATION",
+    "latitude": -6.195077,
+    "longitude": 106.859983
+  },
+  {
+    "name": "Monas",
+    "type": "TRAIN_STATION",
+    "address": "Central Jakarta",
+    "latitude": -6.177256,
+    "longitude": 106.823408
+  },
+  {
+    "name": "Palmerah",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Tentara Pelajar",
+    "latitude": -6.20792,
+    "longitude": 106.797232
+  },
+  {
+    "name": "Pancoran",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.242141,
+    "longitude": 106.838515
+  },
+  {
+    "name": "Pasar Minggu",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Raya Pasar Minggu",
+    "latitude": -6.283332,
+    "longitude": 106.844856
+  },
+  {
+    "name": "Pasar Minggu Baru",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Raya Rawajati Timur RT.8/RW.2",
+    "latitude": -6.262798,
+    "longitude": 106.851796
+  },
+  {
+    "name": "Pasar Senen",
+    "type": "TRAIN_STATION",
+    "address": "DKI Jakarta",
+    "latitude": -6.174423,
+    "longitude": 106.844574
+  },
+  {
+    "name": "Pesing",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Daan Mogot Raya 2",
+    "latitude": -6.161252,
+    "longitude": 106.771908
+  },
+  {
+    "name": "Pondok Jati",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Stasiun Pondok Jati",
+    "latitude": -6.209124,
+    "longitude": 106.862342
+  },
+  {
+    "name": "Pramuka",
+    "type": "TRAIN_STATION",
+    "latitude": -6.192012,
+    "longitude": 106.87074
+  },
+  {
+    "name": "Proklamasi",
+    "type": "TRAIN_STATION",
+    "latitude": -6.202116,
+    "longitude": 106.850214
+  },
+  {
+    "name": "Pulomas",
+    "type": "TRAIN_STATION",
+    "latitude": -6.17731,
+    "longitude": 106.893393
+  },
+  {
+    "name": "Rasuna Said",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.221609,
+    "longitude": 106.832237
+  },
+  {
+    "name": "Rawamangun",
+    "type": "TRAIN_STATION",
+    "latitude": -6.193139,
+    "longitude": 106.882505
+  },
+  {
+    "name": "Sawah Besar",
+    "type": "TRAIN_STATION",
+    "address": "Central Jakarta",
+    "latitude": -6.160577,
+    "longitude": 106.819115
+  },
+  {
+    "name": "Senayan Mastercard",
+    "type": "TRAIN_STATION",
+    "latitude": -6.226734,
+    "longitude": 106.802493
+  },
+  {
+    "name": "Setiabudi",
+    "type": "TRAIN_STATION",
+    "address": "Jakarta",
+    "latitude": -6.209322,
+    "longitude": 106.830234
+  },
+  {
+    "name": "Setiabudi Astra",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Jend. Sudirman, South Jakarta",
+    "latitude": -6.209065,
+    "longitude": 106.821695
+  },
+  {
+    "name": "Sudirman",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Kendal",
+    "latitude": -6.202408,
+    "longitude": 106.823449
+  },
+  {
+    "name": "Taman Kota",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Raya Taman Kota",
+    "latitude": -6.158627,
+    "longitude": 106.756573
+  },
+  {
+    "name": "Taman Mini",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Taman Mini I, Jakarta, 13650",
+    "latitude": -6.292909,
+    "longitude": 106.880558
+  },
+  {
+    "name": "Tanah Abang",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Jatibaru",
+    "latitude": -6.185713,
+    "longitude": 106.810894
+  },
+  {
+    "name": "Tanjung Barat",
+    "type": "TRAIN_STATION",
+    "address": "Jalan Lenteng Agung Raya",
+    "latitude": -6.308041,
+    "longitude": 106.838949
+  },
+  {
+    "name": "Tebet",
+    "type": "TRAIN_STATION",
+    "address": "DKI Jakarta",
+    "latitude": -6.226398,
+    "longitude": 106.858439
+  },
+  {
+    "name": "Thamrin",
+    "type": "TRAIN_STATION",
+    "address": "Jalan M.H. Thamrin, Central Jakarta",
+    "latitude": -6.183315,
+    "longitude": 106.823049
+  },
+  {
+    "name": "Velodrome",
+    "type": "TRAIN_STATION",
+    "latitude": -6.19213,
+    "longitude": 106.891184
+  }
 ]
