@@ -14,6 +14,8 @@ const userRoutes = require("./routes/user.routes");
 const sosRoutes = require("./routes/sos.routes");
 const locationRoutes = require("./routes/location.routes");
 const facilityRoutes = require("./routes/facility.routes");
+const adminSosRoutes = require("./routes/admin-sos.routes");
+const adminStatsRoutes = require("./routes/admin-stats.routes");
 const pageRoutes = require("./routes/page.routes");
 const { errorHandler } = require("./middleware/error.middleware");
 const { createRequestLogger } = require("./middleware/request-logger.middleware");
@@ -72,6 +74,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/sos", sosRoutes);
 app.use("/api/location", locationRoutes);
 app.use("/api/facilities", facilityRoutes);
+app.use("/api/admin/sos", adminSosRoutes);
+app.use("/api/admin/stats", adminStatsRoutes);
 
 // Browser pages opened from email links (e.g. GET /reset-password)
 app.use("/", pageRoutes);
