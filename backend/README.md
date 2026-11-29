@@ -1,6 +1,6 @@
 # ResQ Backend
 
-REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backend ini melayani autentikasi, kontak darurat, laporan insiden beserta foto/video, panduan keselamatan, pertemanan, notifikasi, sesi berbagi lokasi, fasilitas peta, feed laporan publik, dan SOS. **SOS, peta fasilitas, lokasi live, dan feed publik laporan sudah tersedia**; endpoint admin masih dikerjakan bertahap. Lihat [`docs/PROGRESS.md`](docs/PROGRESS.md) untuk status terkini.
+REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backend ini menyediakan autentikasi/profil, kontak darurat, laporan dan media, like/komentar laporan, hotspots anonim, panduan, pertemanan, notifikasi, sesi berbagi lokasi, lokasi live, fasilitas peta, SOS, serta endpoint admin untuk SOS/statistik, moderasi laporan, daftar user, dan CRUD fasilitas. Status serta batas verifikasi tercatat di [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 **SDG yang ditargetkan:** SDG 3 (Kehidupan Sehat dan Sejahtera), SDG 5 (Kesetaraan Gender), dan SDG 11 (Kota dan Permukiman yang Berkelanjutan).
 
@@ -17,6 +17,18 @@ REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backen
 | Email | Nodemailer (SMTP) |
 | Keamanan dan log | helmet, express-rate-limit, morgan |
 | Dokumentasi API | OpenAPI 3.0 + swagger-ui-express (`/api-docs`) |
+
+## Modul API
+
+| Modul | Route utama | Akses |
+| --- | --- | --- |
+| Auth dan profil | `/api/auth` | Publik untuk alur akun; profile/logout memakai token |
+| Kontak darurat, laporan/media/interaksi, pertemanan, notifikasi, sharing, SOS, lokasi, user utility | `/api/emergency-contacts`, `/api/reports`, `/api/friendships`, `/api/notifications`, `/api/sharing-sessions`, `/api/sos`, `/api/location`, `/api/users` | Umumnya perlu Bearer access token |
+| Guide | `/api/guides` | GET publik; perubahan admin |
+| Facilities | `/api/facilities` | GET user; POST/PUT/DELETE admin |
+| Hotspots | `/api/reports/hotspots` | User terautentikasi; respons agregat anonim |
+| Admin SOS, statistik, laporan, user | `/api/admin/sos`, `/api/admin/stats`, `/api/admin/reports`, `/api/admin/users` | `authenticate` lalu `isAdmin` |
+| Health dan dokumentasi | `/`, `/api-docs`, `/api-docs.json`, `/reset-password` | Publik |
 
 ## Prasyarat
 
@@ -83,7 +95,8 @@ Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementa
 | --- | --- |
 | `npm run dev` | Server development dengan nodemon (tidak menjalankan migrasi) |
 | `npm start` | Produksi: `prisma migrate deploy` lalu `node src/server.js` |
-| `npm run seed` | Seed idempoten: akun admin, panduan, fasilitas Jabodetabek, user + data demo (opsional, bila `SEED_DEMO_PASSWORD` diisi) |
+| `npm test` | Jalankan tes bawaan Node.js (`node:test`) untuk auth, reports, SOS, interaksi laporan, dan OpenAPI |
+| `npm run seed` | Seed idempoten: akun admin, panduan, fasilitas, user + data demo (opsional, bila `SEED_DEMO_PASSWORD` diisi) |
 | `npm run db:dump [-- <file>]` | Export database `DATABASE_URL` (struktur + data) ke `database/resq_dump.sql` dengan `pg_dump`. Butuh PostgreSQL client; isi `PG_DUMP_PATH` bila `pg_dump` tidak ada di PATH |
 | `npm run fetch:facilities` | Ambil fasilitas OSM lewat Overpass dan hasilkan `prisma/seed/facilities.json` (dijalankan manual) |
 | `npm run check:facilities` | Periksa isi file fasilitas tanpa koneksi database |
@@ -208,20 +221,20 @@ npm run db:dump
 
 File ada di folder [`postman/`](postman/):
 - `ResQ.postman_collection.json`: seluruh endpoint, dikelompokkan per modul, beserta test otomatis.
-- Collection mencakup folder `Location` dan `Facilities`, feed/`My Reports`, serta lokasi sesi berbagi.
+- Collection mencakup seluruh 77 kombinasi method/path yang terpetakan dari route saat ini, termasuk Admin, Hotspots, fasilitas admin, interaksi laporan, dan API Docs.
 - `ResQ.postman_environment.json`: variabel environment (nilai awal kosong, kecuali `baseUrl`).
 
 Cara memakai:
 1. Di Postman, **Import** kedua file, lalu pilih environment **ResQ Local** di pojok kanan atas.
 2. `baseUrl` default `http://localhost:3000`. Setelah backend di-deploy, ganti dengan URL deploy. Emulator Android memakai `http://10.0.2.2:3000`.
 3. Isi `email` dan `password` dengan akun uji Anda (simpan hanya di environment lokal, **jangan commit**).
-4. Jalankan **Auth -> Register**, verifikasi email, lalu **Auth -> Login**. Token disimpan otomatis ke `accessToken` dan `refreshToken`; semua request lain memakainya sebagai Bearer.
-5. Untuk request admin (membuat/mengubah panduan), isi `adminEmail` dan `adminPassword` lalu jalankan **Auth -> Login Admin**.
-6. Request create (kontak, laporan, permintaan teman, sesi berbagi) menyimpan `id` hasilnya, sehingga request detail/update/delete di bawahnya langsung bisa dijalankan.
+4. Jalankan **Auth -> Register**, verifikasi email, lalu **Auth -> Login**. Token disimpan otomatis ke `accessToken` dan `refreshToken`; request user terautentikasi memakai Bearer itu.
+5. Untuk request admin (panduan, SOS, statistik, moderasi laporan, daftar user, dan CRUD fasilitas), isi `adminEmail` dan `adminPassword` secara lokal lalu jalankan **Auth -> Login Admin**. `adminAccessToken` hanya disimpan ke environment lokal.
+6. Request create (kontak, laporan, komentar, fasilitas admin, permintaan teman, sesi berbagi) menyimpan id hasilnya ke variabel agar request lanjutan dapat menggunakannya.
 
 Catatan:
 - Alur pertemanan butuh dua akun (accept/reject dijalankan dengan token penerima), dan sesi berbagi butuh minimal satu teman `ACCEPTED`.
-- Request bertanda ⚠️ bersifat **destruktif dan permanen**: **⚠️ Delete Account** (menghapus akun yang sedang login), **⚠️ Delete Report**, **⚠️ Delete Media**, dan **⚠️ Delete Guide (admin)**. Database dipakai bersama, jadi pakai hanya akun dan data uji.
+- Request bertanda ⚠️ bersifat **destruktif dan permanen**: hapus akun, laporan/media, panduan admin, laporan admin, dan fasilitas admin. Periksa database dan id sebelum menjalankannya. Database dipakai bersama, jadi pakai hanya akun dan data uji.
 - Variabel panduan dipisah: `guideId` untuk membaca (List/Get Guide) dan `createdGuideId` untuk menulis. Create Guide menyimpan id ke `createdGuideId`, dan Update/Delete Guide hanya memakainya, sehingga panduan seed tidak ikut berubah atau terhapus.
 - **Report Media -> Upload Media** mengunggah file ke Cloudinary; pilih file di tab Body.
 - **SOS -> Trigger SOS** mengirim notifikasi ke teman dan kontak darurat yang terdaftar. Pakai akun uji dan akhiri dengan **Resolve SOS**.
@@ -234,7 +247,9 @@ Catatan:
 | [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) | Daftar endpoint, payload, aturan validasi, status code |
 | `/api-docs` (server berjalan) | Swagger UI interaktif; spesifikasi di [`src/docs/openapi.js`](src/docs/openapi.js), JSON di `/api-docs.json` |
 | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | Tujuan, arsitektur, entitas database, variabel lingkungan |
+| [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) | Sumber OSM dan prosedur data fasilitas |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Status pengerjaan per fitur dan per tugas roadmap |
 | [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) | Aturan penulisan kode dan pola yang dipakai |
 | [`docs/RESQ_BACKEND_ROADMAP.md`](docs/RESQ_BACKEND_ROADMAP.md) | Rencana pengerjaan lanjutan dan spesifikasi endpoint baru |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Panduan deploy ke hosting cloud (draf) |
+| [`docs/RESQ_WORKFLOW.md`](docs/RESQ_WORKFLOW.md) | Urutan giliran dan proses serah-terima |

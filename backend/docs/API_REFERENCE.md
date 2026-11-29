@@ -840,13 +840,13 @@ Contoh item:
 
 ## Pengujian otomatis — T13
 
-`cd backend && npm test` menjalankan tes otomatis bawaan Node.js tanpa database atau dependensi tambahan. Cakupan minimum saat ini meliputi validasi dan autentikasi/login, aturan privasi serta akses detail laporan, like/komentar laporan (validasi komentar, idempotensi like, visibilitas `REJECTED`, otorisasi hapus komentar; T14), validasi serta penyelesaian SOS, dan spesifikasi OpenAPI (setiap route di `app.js` tercantum, `$ref` valid, `/api-docs` dan `/api-docs.json` menjawab 200; T16). Service yang memerlukan Prisma diuji dengan mock; tes ini tidak menguji koneksi database atau perilaku layanan eksternal.
+`cd backend && npm test` memakai runner bawaan Node.js. Cakupan yang ada meliputi auth, laporan, like/komentar, SOS, dan pemeriksaan OpenAPI. Prisma di-mock untuk tes service sehingga bagian tersebut tidak memerlukan koneksi database. Tes OpenAPI memuat `app.js` dan memerlukan dependency `swagger-ui-express` yang tercantum di `package.json`; di giliran sinkronisasi dokumentasi, suite belum dapat berjalan seluruhnya karena dependency itu tidak terpasang di `node_modules` (19 tes lulus, satu berkas gagal dimuat).
 
 ## Dokumentasi Interaktif — Swagger / OpenAPI (T16)
 
 | Method | Path | Auth | Status | Keterangan |
 | --- | --- | --- | --- | --- |
-| GET | `/api-docs` | — | 200 | Swagger UI interaktif untuk seluruh endpoint (`/api-docs` dialihkan 301 ke `/api-docs/`) |
+| GET | `/api-docs` | — | 301 → 200 | Redirect ke `/api-docs/`; halaman Swagger UI interaktif tersedia di path bertanda garis miring |
 | GET | `/api-docs.json` | — | 200 | Spesifikasi OpenAPI 3.0 mentah (JSON) |
 
 CSP helmet hanya dilonggarkan pada path `/api-docs*` (style inline dan gambar `data:` untuk Swagger UI); route `/api/*` dan `/reset-password` tidak berubah. Saat menambah atau mengubah endpoint, perbarui juga `src/docs/openapi.js`; `npm test` gagal bila ada route yang belum tercantum.
