@@ -39,6 +39,9 @@ import com.example.resq.ui.theme.ResQRed
 import com.example.resq.ui.theme.TextPrimary
 import com.example.resq.ui.theme.TextSecondary
 
+// Forward declaration — TotalUserScreen lives in the same package
+// (imported implicitly; no explicit import needed within the same package)
+
 private data class AdminStatItem(
     val icon  : ImageVector,
     val value : String,
@@ -73,7 +76,8 @@ fun AdminScreen(
     adminEmail : String = "admin@resq.id",
     onLogout   : () -> Unit = {},
 ) {
-    var selectedRoute by remember { mutableStateOf("home") }
+    var selectedRoute   by remember { mutableStateOf("home") }
+    var showTotalUser   by remember { mutableStateOf(false) }
     var guides by remember {
         mutableStateOf(
             listOf(
@@ -83,6 +87,12 @@ fun AdminScreen(
     }
     var reports by remember { mutableStateOf(DummyReports.all) }
 
+    // ── Show TotalUserScreen as a full overlay when triggered ─────────────────
+    if (showTotalUser) {
+        TotalUserScreen(onBack = { showTotalUser = false })
+        return
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -90,8 +100,9 @@ fun AdminScreen(
     ) {
         when (selectedRoute) {
             "home" -> AdminDashboardTab(
-                guidesCount  = guides.size,
-                onCardClick  = { route -> selectedRoute = route },
+                guidesCount     = guides.size,
+                onCardClick     = { route -> selectedRoute = route },
+                onTotalUserClick = { showTotalUser = true },
             )
             "guide" -> AdminGuideTab(
                 guides     = guides,
@@ -119,8 +130,9 @@ fun AdminScreen(
 
 @Composable
 private fun AdminDashboardTab(
-    guidesCount : Int,
-    onCardClick : (String) -> Unit,
+    guidesCount      : Int,
+    onCardClick      : (String) -> Unit,
+    onTotalUserClick : () -> Unit = {},
 ) {
     val stats = listOf(
         AdminStatItem(Icons.Outlined.PersonOutline, "114k", "Total user in app", "users"),
@@ -157,7 +169,11 @@ private fun AdminDashboardTab(
                     rowItems.forEach { item ->
                         AdminStatCard(
                             item     = item,
-                            onClick  = { onCardClick(item.route) },
+                            onClick  = {
+                                // "Total user in app" card → dedicated detail screen
+                                if (item.label == "Total user in app") onTotalUserClick()
+                                else onCardClick(item.route)
+                            },
                             modifier = Modifier.weight(1f),
                         )
                     }
