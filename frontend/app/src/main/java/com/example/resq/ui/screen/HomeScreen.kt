@@ -64,6 +64,7 @@ fun HomeScreen(
     onResponderClick    : (ResponderItem) -> Unit = {},
     onNavItemSelected   : (String) -> Unit        = {},
     onCommunityFabClick : () -> Unit              = {},
+    emergencyContactNames: List<String>           = emptyList(),
 ) {
     var selectedRoute by rememberSaveable { mutableStateOf("home") }
     var isHoldingSos by remember { mutableStateOf(false) }
@@ -120,8 +121,9 @@ fun HomeScreen(
 
                     // Contact notification card with 3 overlapping avatars
                     SosActiveContactsCard(
-                        sentTime = activationTime,
-                        modifier = Modifier.padding(horizontal = 24.dp),
+                        sentTime     = activationTime,
+                        contactNames = emergencyContactNames,
+                        modifier     = Modifier.padding(horizontal = 24.dp),
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))

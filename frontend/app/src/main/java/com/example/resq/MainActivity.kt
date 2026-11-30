@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
+import com.example.resq.ui.fragment.AdminFragment
 import com.example.resq.ui.fragment.AuthFragment
 import com.example.resq.ui.fragment.CompanionFragment
 import com.example.resq.ui.fragment.HomeFragment
@@ -59,6 +60,10 @@ class MainActivity : AppCompatActivity(), NavigationHost {
 
     override fun navigateToCompanion() {
         replaceFragment(CompanionFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToAdmin() {
+        replaceFragment(AdminFragment(), addToBackStack = false)
     }
 
     override fun navigateToEmergencyContact(step: Int) {

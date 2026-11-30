@@ -41,45 +41,63 @@ import com.example.resq.ui.theme.TextPrimary
 
 /**
  * Emergency contacts notification card for "SOS Aktif" screen:
- * - 3 overlapping user avatar circles on top.
+ * - 3 overlapping user avatar circles on top (uses InitialAvatar if names provided).
  * - Rounded card below with:
- *   "Contact sent to 3 emergency contacts at [time]" (with time in bold red).
+ *   "Contact sent to N emergency contacts at [time]" (with time in bold red).
  */
 @Composable
 fun SosActiveContactsCard(
-    modifier: Modifier = Modifier,
-    sentTime: String   = "09:41",
+    modifier      : Modifier      = Modifier,
+    sentTime      : String        = "09:41",
+    contactNames  : List<String>  = emptyList(), // names from UserSessionManager
 ) {
     Column(
         modifier            = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // ── 3 Overlapping Avatars ─────────────────────────────────────────────
+        // Use InitialAvatar with real contact names when available, fallback to gradient circles
+        val displayNames = contactNames.take(3)
+        val fallbackColors = listOf(
+            listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)),
+            listOf(Color(0xFFF59E0B), Color(0xFFD97706)),
+            listOf(Color(0xFF10B981), Color(0xFF047857)),
+        )
+        val offsets = listOf(10.dp, 0.dp, (-10).dp)
+        val zIndices = listOf(1f, 3f, 1f)
+
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment     = Alignment.CenterVertically,
             modifier              = Modifier.zIndex(2f),
         ) {
-            // Avatar 1
-            ContactAvatar(
-                gradientColors = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)),
-                modifier       = Modifier.offset(x = 10.dp),
-            )
-            // Avatar 2 (Center)
-            ContactAvatar(
-                gradientColors = listOf(Color(0xFFF59E0B), Color(0xFFD97706)),
-                modifier       = Modifier.zIndex(3f),
-            )
-            // Avatar 3
-            ContactAvatar(
-                gradientColors = listOf(Color(0xFF10B981), Color(0xFF047857)),
-                modifier       = Modifier.offset(x = (-10).dp),
-            )
+            repeat(3) { index ->
+                val name = displayNames.getOrNull(index)
+                if (name != null) {
+                    com.example.resq.ui.components.InitialAvatar(
+                        name     = name,
+                        size     = 34.dp,
+                        fontSize = 13.sp,
+                        modifier = Modifier
+                            .offset(x = offsets[index])
+                            .zIndex(zIndices[index])
+                            .border(2.dp, Color.White, CircleShape),
+                    )
+                } else {
+                    ContactAvatar(
+                        gradientColors = fallbackColors[index],
+                        modifier       = Modifier
+                            .offset(x = offsets[index])
+                            .zIndex(zIndices[index]),
+                    )
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(2.dp))
 
         // ── White Info Card ───────────────────────────────────────────────────
+        val contactCount = contactNames.size
         Card(
             shape     = RoundedCornerShape(14.dp),
             colors    = CardDefaults.cardColors(containerColor = Color.White),
@@ -90,7 +108,7 @@ fun SosActiveContactsCard(
         ) {
             Text(
                 text = buildAnnotatedString {
-                    append("Contact sent to 3 emergency\ncontacts at ")
+                    append("Contact sent to $contactCount emergency\ncontacts at ")
                     withStyle(
                         SpanStyle(
                             color      = ResQRed,

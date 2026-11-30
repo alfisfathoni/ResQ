@@ -1,5 +1,7 @@
 package com.example.resq.ui.screen
 
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,11 +12,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.ThumbUpOffAlt
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
@@ -24,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,19 +52,29 @@ private sealed class ReportSubScreen {
  *
  * Bottom nav stays wired to the parent Fragment navigation host.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportScreen(
     onNavItemSelected   : (String) -> Unit = {},
     onCommunityFabClick : () -> Unit       = {},
 ) {
+    val context = LocalContext.current
     var subScreen by remember { mutableStateOf<ReportSubScreen>(ReportSubScreen.Feed) }
+    var reportsVersion by remember { mutableIntStateOf(0) }
+    var commentingReportId by remember { mutableStateOf<Int?>(null) }
 
     // Route to Create screen
     when (subScreen) {
         is ReportSubScreen.Create -> {
             CreateReportScreen(
-                onBack    = { subScreen = ReportSubScreen.Feed },
-                onSuccess = { subScreen = ReportSubScreen.Feed },
+                onBack    = {
+                    reportsVersion++
+                    subScreen = ReportSubScreen.Feed
+                },
+                onSuccess = {
+                    reportsVersion++
+                    subScreen = ReportSubScreen.Feed
+                },
             )
             return
         }
@@ -70,7 +85,7 @@ fun ReportScreen(
     var activeCategory by remember { mutableStateOf(ReportCategory.ALL) }
     var visibleCount   by remember { mutableIntStateOf(3) }
 
-    val allReports     = remember(activeCategory) { DummyReports.byCategory(activeCategory) }
+    val allReports     = remember(activeCategory, reportsVersion) { DummyReports.byCategory(activeCategory) }
     val visibleReports = remember(allReports, visibleCount) { allReports.take(visibleCount) }
     val hasMore        = visibleCount < allReports.size
 
@@ -154,8 +169,30 @@ fun ReportScreen(
             } else {
                 items(visibleReports, key = { it.id }) { report ->
                     ReportCard(
-                        report   = report,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        report         = report,
+                        onUpvoteClick  = {
+                            DummyReports.toggleUpvote(report.id)
+                            reportsVersion++
+                        },
+                        onCommentClick = { commentingReportId = report.id },
+                        onShareClick   = {
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "[ResQ Report - ${report.category.label}] ${report.description}"
+                                )
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Bagikan Laporan"))
+                        },
+                        onFlagClick    = {
+                            Toast.makeText(
+                                context,
+                                "Laporan ditandai untuk ditinjau",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        },
+                        modifier       = Modifier.padding(horizontal = 16.dp),
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                 }
@@ -205,6 +242,20 @@ fun ReportScreen(
             onFabClick     = onCommunityFabClick,
             modifier       = Modifier.align(Alignment.BottomCenter),
         )
+
+        val activeCommentReport = commentingReportId?.let { id ->
+            DummyReports.all.find { it.id == id }
+        }
+        if (activeCommentReport != null) {
+            ReportCommentsSheet(
+                report        = activeCommentReport,
+                onDismiss     = { commentingReportId = null },
+                onPostComment = { text ->
+                    DummyReports.addComment(activeCommentReport.id, "Anda", text)
+                    reportsVersion++
+                },
+            )
+        }
     }
 }
 
@@ -321,10 +372,15 @@ private fun FilterChipsRow(
 
 @Composable
 private fun ReportCard(
-    report   : CitizenReport,
-    modifier : Modifier = Modifier,
+    report         : CitizenReport,
+    onUpvoteClick  : () -> Unit = {},
+    onCommentClick : () -> Unit = {},
+    onShareClick   : () -> Unit = {},
+    onFlagClick    : () -> Unit = {},
+    modifier       : Modifier = Modifier,
 ) {
     val catColor = Color(report.category.color)
+    var showMenu by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -373,8 +429,35 @@ private fun ReportCard(
                     Text(report.distanceAway, fontFamily = PoppinsFamily, fontSize = 11.sp, color = TextSecondary)
                 }
             }
-            Icon(Icons.Default.MoreVert, "Menu", tint = TextSecondary,
-                modifier = Modifier.size(20.dp).clickable { })
+            Box {
+                Icon(
+                    Icons.Default.MoreVert,
+                    contentDescription = "Menu",
+                    tint               = TextSecondary,
+                    modifier           = Modifier
+                        .size(20.dp)
+                        .clickable { showMenu = true },
+                )
+                DropdownMenu(
+                    expanded        = showMenu,
+                    onDismissRequest = { showMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text    = { Text("Bagikan Laporan", fontFamily = PoppinsFamily, fontSize = 13.sp) },
+                        onClick = {
+                            showMenu = false
+                            onShareClick()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text    = { Text("Laporkan Konten", fontFamily = PoppinsFamily, fontSize = 13.sp, color = ResQRed) },
+                        onClick = {
+                            showMenu = false
+                            onFlagClick()
+                        },
+                    )
+                }
+            }
         }
 
         // Category chip
@@ -439,25 +522,163 @@ private fun ReportCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment     = Alignment.CenterVertically,
         ) {
+            val upvoteColor = if (report.isUpvoted) ResQRed else TextSecondary
             Row(
                 verticalAlignment     = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
-                modifier              = Modifier.clickable { },
+                modifier              = Modifier.clickable { onUpvoteClick() },
             ) {
-                Icon(Icons.Default.ThumbUpOffAlt, "Upvote", tint = TextSecondary,
-                    modifier = Modifier.size(16.dp))
-                Text("${report.upvotes} helpful", fontFamily = PoppinsFamily,
-                    fontSize = 11.sp, color = TextSecondary)
+                Icon(
+                    imageVector        = if (report.isUpvoted) Icons.Default.ThumbUp else Icons.Default.ThumbUpOffAlt,
+                    contentDescription = "Upvote",
+                    tint               = upvoteColor,
+                    modifier           = Modifier.size(16.dp),
+                )
+                Text(
+                    text       = "${report.upvotes} helpful",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = if (report.isUpvoted) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize   = 11.sp,
+                    color      = upvoteColor,
+                )
             }
             Row(
                 verticalAlignment     = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
-                modifier              = Modifier.clickable { },
+                modifier              = Modifier.clickable { onCommentClick() },
             ) {
                 Icon(Icons.Default.ChatBubbleOutline, "Comment", tint = TextSecondary,
                     modifier = Modifier.size(16.dp))
                 Text("${report.comments} comments", fontFamily = PoppinsFamily,
                     fontSize = 11.sp, color = TextSecondary)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReportCommentsSheet(
+    report        : CitizenReport,
+    onDismiss     : () -> Unit,
+    onPostComment : (String) -> Unit,
+) {
+    var commentText by remember { mutableStateOf("") }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor   = Color.White,
+        shape            = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text       = "Komentar (${report.comments})",
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize   = 16.sp,
+                color      = TextPrimary,
+            )
+
+            if (report.commentList.isEmpty()) {
+                Text(
+                    text       = "Belum ada komentar. Jadilah yang pertama berkomentar.",
+                    fontFamily = PoppinsFamily,
+                    fontSize   = 12.sp,
+                    color      = TextSecondary,
+                    modifier   = Modifier.padding(vertical = 8.dp),
+                )
+            } else {
+                LazyColumn(
+                    modifier            = Modifier.heightIn(max = 240.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(report.commentList) { comment ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFF3F4F6))
+                                .padding(12.dp),
+                        ) {
+                            Row(
+                                modifier              = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text       = comment.authorName,
+                                    fontFamily = PoppinsFamily,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize   = 12.sp,
+                                    color      = TextPrimary,
+                                )
+                                Text(
+                                    text       = comment.timeAgo,
+                                    fontFamily = PoppinsFamily,
+                                    fontSize   = 10.sp,
+                                    color      = TextSecondary,
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text       = comment.text,
+                                fontFamily = PoppinsFamily,
+                                fontSize   = 12.sp,
+                                color      = TextPrimary,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier              = Modifier.fillMaxWidth(),
+                verticalAlignment     = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value         = commentText,
+                    onValueChange = { commentText = it },
+                    placeholder   = {
+                        Text(
+                            text       = "Tulis komentar...",
+                            fontFamily = PoppinsFamily,
+                            fontSize   = 12.sp,
+                            color      = TextSecondary.copy(alpha = 0.6f),
+                        )
+                    },
+                    singleLine    = true,
+                    modifier      = Modifier.weight(1f),
+                    shape         = RoundedCornerShape(12.dp),
+                    colors        = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor   = ResQRed,
+                        unfocusedBorderColor = Color(0xFFE5E7EB),
+                        cursorColor          = ResQRed,
+                    ),
+                )
+                IconButton(
+                    onClick  = {
+                        if (commentText.isNotBlank()) {
+                            onPostComment(commentText)
+                            commentText = ""
+                        }
+                    },
+                    modifier = Modifier
+                        .size(46.dp)
+                        .background(ResQRed, RoundedCornerShape(12.dp)),
+                ) {
+                    Icon(
+                        imageVector        = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Kirim",
+                        tint               = Color.White,
+                        modifier           = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }

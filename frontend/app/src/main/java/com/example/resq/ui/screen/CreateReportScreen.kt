@@ -1,9 +1,14 @@
 package com.example.resq.ui.screen
 
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,10 +29,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.resq.data.DummyReports
 import com.example.resq.data.ReportCategory
 import com.example.resq.ui.theme.*
 import kotlinx.coroutines.delay
@@ -177,50 +186,132 @@ fun CreateReportScreen(
             ) {
 
                 // ── Upload Photo ───────────────────────────────────────────
+                val context = LocalContext.current
+                var selectedPhotoUri by remember { mutableStateOf<Uri?>(null) }
+                var hasPhoto by remember { mutableStateOf(false) }
+
+                val photoPickerLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.GetContent(),
+                ) { uri ->
+                    if (uri != null) {
+                        selectedPhotoUri = uri
+                        hasPhoto = true
+                    }
+                }
+
+                val selectedBitmap = remember(selectedPhotoUri) {
+                    selectedPhotoUri?.let { uri ->
+                        try {
+                            context.contentResolver.openInputStream(uri)?.use { stream ->
+                                BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                            }
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
+                        .height(180.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White)
                         .border(
-                            width  = 1.5.dp,
-                            color  = Color(0xFFE5E7EB),
-                            shape  = RoundedCornerShape(16.dp),
+                            width = 2.dp,
+                            color = if (hasPhoto) Color(0xFF1565C0) else Color(0xFFE5E7EB),
+                            shape = RoundedCornerShape(16.dp),
                         )
-                        .clickable { /* TODO: image picker */ },
+                        .background(Color.White)
+                        .clickable { photoPickerLauncher.launch("image/*") },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(52.dp)
-                                .background(Color(0xFFF3F4F6), RoundedCornerShape(12.dp)),
-                            contentAlignment = Alignment.Center,
+                    if (hasPhoto) {
+                        // ── Photo preview ──────────────────────────────────
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            if (selectedBitmap != null) {
+                                Image(
+                                    bitmap             = selectedBitmap,
+                                    contentDescription = "Selected photo",
+                                    contentScale       = ContentScale.Crop,
+                                    modifier           = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(Color(0xFF1A1A2E), Color(0xFF16213E))
+                                            )
+                                        ),
+                                )
+                            }
+                            // Vignette
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(80.dp)
+                                    .align(Alignment.BottomCenter)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f))
+                                        )
+                                    ),
+                            )
+                            // X button to remove photo
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(10.dp)
+                                    .size(28.dp)
+                                    .background(Color.Black.copy(alpha = 0.55f), CircleShape)
+                                    .clickable {
+                                        hasPhoto = false
+                                        selectedPhotoUri = null
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector        = Icons.Default.Close,
+                                    contentDescription = "Hapus foto",
+                                    tint               = Color.White,
+                                    modifier           = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        // ── Empty placeholder ──────────────────────────────
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Icon(
-                                imageVector        = Icons.Default.AddPhotoAlternate,
-                                contentDescription = "Upload Photo",
-                                tint               = TextSecondary,
-                                modifier           = Modifier.size(28.dp),
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .background(Color(0xFFF3F4F6), RoundedCornerShape(12.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector        = Icons.Default.AddPhotoAlternate,
+                                    contentDescription = "Upload Photo",
+                                    tint               = TextSecondary,
+                                    modifier           = Modifier.size(28.dp),
+                                )
+                            }
+                            Text(
+                                text       = "Upload Photo",
+                                fontFamily = PoppinsFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize   = 13.sp,
+                                color      = TextSecondary,
+                            )
+                            Text(
+                                text       = "Tap to add a photo (optional)",
+                                fontFamily = PoppinsFamily,
+                                fontSize   = 11.sp,
+                                color      = TextSecondary.copy(alpha = 0.6f),
                             )
                         }
-                        Text(
-                            text       = "Upload Photo",
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize   = 13.sp,
-                            color      = TextSecondary,
-                        )
-                        Text(
-                            text       = "Tap to add a photo (optional)",
-                            fontFamily = PoppinsFamily,
-                            fontSize   = 11.sp,
-                            color      = TextSecondary.copy(alpha = 0.6f),
-                        )
                     }
                 }
 
@@ -277,12 +368,16 @@ fun CreateReportScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(Color.White)
-                        .border(1.dp, Color(0xFFE5E7EB), RoundedCornerShape(14.dp))
-                        .clickable { locationDetected = !locationDetected }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .border(
+                            1.dp,
+                            if (locationDetected) Color(0xFFFFCDD2) else Color(0xFFE5E7EB),
+                            RoundedCornerShape(14.dp),
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // Icon circle — merah saat detected
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -299,30 +394,56 @@ fun CreateReportScreen(
                             modifier           = Modifier.size(20.dp),
                         )
                     }
-                    Column(modifier = Modifier.weight(1f)) {
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(enabled = !locationDetected) {
+                                locationDetected = true
+                            },
+                    ) {
                         Text(
-                            text       = "Use Current Precise Location",
+                            text       = if (locationDetected)
+                                "Jln Jendral Sudirman No.42"
+                            else
+                                "Use Current Precise Location",
                             fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize   = 13.sp,
                             color      = TextPrimary,
                         )
                         Text(
-                            text       = if (locationDetected)
-                                "Jl. Jend. Sudirman No. 42, Jakarta"
-                            else
-                                "Tap to Auto Detect GPS",
+                            text       = if (locationDetected) "GPS Verified" else "Tap to Auto Detect GPS",
                             fontFamily = PoppinsFamily,
                             fontSize   = 11.sp,
                             color      = if (locationDetected) ResQRed else TextSecondary,
                         )
                     }
+
+                    // X to clear location, or tap area to detect when empty
                     if (locationDetected) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(Color(0xFFF3F4F6), CircleShape)
+                                .clickable { locationDetected = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector        = Icons.Default.Close,
+                                contentDescription = "Hapus lokasi",
+                                tint               = TextSecondary,
+                                modifier           = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
                         Icon(
-                            imageVector        = Icons.Default.CheckCircle,
+                            imageVector        = Icons.Default.KeyboardArrowRight,
                             contentDescription = null,
-                            tint               = BadgeGreenSolid,
-                            modifier           = Modifier.size(20.dp),
+                            tint               = TextSecondary,
+                            modifier           = Modifier
+                                .size(20.dp)
+                                .clickable { locationDetected = true },
                         )
                     }
                 }
@@ -420,7 +541,17 @@ fun CreateReportScreen(
                                         verticalAlignment     = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     ) {
-                                        Text(categoryIcon(cat), fontSize = 14.sp)
+                                        // Checkmark when selected, emoji when not
+                                        if (isSelected) {
+                                            Icon(
+                                                imageVector        = Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint               = Color.White,
+                                                modifier           = Modifier.size(14.dp),
+                                            )
+                                        } else {
+                                            Text(categoryIcon(cat), fontSize = 14.sp)
+                                        }
                                         Text(
                                             text       = cat.label,
                                             fontFamily = PoppinsFamily,
@@ -519,10 +650,16 @@ fun CreateReportScreen(
         }
     }
 
-    // Simulate API call: 1.2s delay then show success
+    // Simulate API call: 1.2s delay then save report & show success
     LaunchedEffect(isSubmitting) {
         if (isSubmitting) {
             delay(1200)
+            selectedCategories.firstOrNull()?.let { primaryCategory ->
+                DummyReports.addReport(
+                    category    = primaryCategory,
+                    description = description.trim(),
+                )
+            }
             isSubmitting = false
             showSuccess  = true
         }

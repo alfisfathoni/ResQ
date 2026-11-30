@@ -12,6 +12,13 @@ enum class ReportCategory(val label: String, val color: Long) {
     GENANGAN_AIR    ("Genangan Air",      0xFF26C6DA),
 }
 
+/** A single comment on a citizen hazard report. */
+data class ReportComment(
+    val authorName: String,
+    val text      : String,
+    val timeAgo   : String = "Baru saja",
+)
+
 /** A single citizen hazard report shown in the feed. */
 data class CitizenReport(
     val id          : Int,
@@ -25,12 +32,14 @@ data class CitizenReport(
     val imageRes    : Int? = null,   // null = use gradient placeholder
     val placeholderGradient: Pair<Long, Long>? = null,
     val upvotes     : Int = 0,
+    val isUpvoted   : Boolean = false,
     val comments    : Int = 0,
+    val commentList : List<ReportComment> = emptyList(),
 )
 
 /** Dummy feed — replace with API call when backend is ready. */
 object DummyReports {
-    val all: List<CitizenReport> = listOf(
+    private val _all = mutableListOf(
         CitizenReport(
             id               = 1,
             authorName       = "GoodGramps",
@@ -111,6 +120,55 @@ object DummyReports {
         ),
     )
 
-    fun byCategory(cat: ReportCategory) =
+    val all: List<CitizenReport> get() = _all.toList()
+
+    fun byCategory(cat: ReportCategory): List<CitizenReport> =
         if (cat == ReportCategory.ALL) all else all.filter { it.category == cat }
+
+    fun addReport(
+        category   : ReportCategory,
+        description: String,
+        authorName : String = "Anda",
+    ): CitizenReport {
+        val nextId = (_all.maxOfOrNull { it.id } ?: 0) + 1
+        val newReport = CitizenReport(
+            id                  = nextId,
+            authorName          = authorName,
+            authorInitial       = authorName.firstOrNull()?.uppercaseChar()?.toString() ?: "A",
+            authorColor         = category.color,
+            timeAgo             = "Baru saja",
+            distanceAway        = "0.1km from you",
+            category            = category,
+            description         = description,
+            placeholderGradient = Pair(0xFF1A1A2E, 0xFF16213E),
+            upvotes             = 0,
+            comments            = 0,
+        )
+        _all.add(0, newReport)
+        return newReport
+    }
+
+    fun toggleUpvote(reportId: Int) {
+        val idx = _all.indexOfFirst { it.id == reportId }
+        if (idx >= 0) {
+            val current = _all[idx]
+            val nextUpvoted = !current.isUpvoted
+            _all[idx] = current.copy(
+                isUpvoted = nextUpvoted,
+                upvotes   = if (nextUpvoted) current.upvotes + 1 else (current.upvotes - 1).coerceAtLeast(0),
+            )
+        }
+    }
+
+    fun addComment(reportId: Int, authorName: String, text: String) {
+        val idx = _all.indexOfFirst { it.id == reportId }
+        if (idx >= 0 && text.isNotBlank()) {
+            val current = _all[idx]
+            val newComment = ReportComment(authorName = authorName, text = text.trim())
+            _all[idx] = current.copy(
+                comments    = current.comments + 1,
+                commentList = current.commentList + newComment,
+            )
+        }
+    }
 }

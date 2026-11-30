@@ -232,6 +232,8 @@ fun EmergencyContactScreen(
                 // ── Tombol Save & Continue ─────────────────────────────────
                 Button(
                     onClick = {
+                        if (contactName.isBlank()) return@Button
+                        if (phoneNumber.isBlank()) return@Button
                         onSaveAndContinue(contactName, selectedRelationship, phoneNumber)
                     },
                     modifier = Modifier

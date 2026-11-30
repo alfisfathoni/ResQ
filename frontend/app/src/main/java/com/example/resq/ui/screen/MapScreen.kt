@@ -58,6 +58,12 @@ import kotlinx.coroutines.delay
 private const val USER_LAT = -6.2088
 private const val USER_LNG = 106.8456
 
+private enum class MapSortOption(val label: String) {
+    DISTANCE("Terdekat"),
+    ETA("Tercepat (ETA)"),
+    NAME("Nama A-Z"),
+}
+
 // ── Category chip meta ─────────────────────────────────────────────────────────
 private data class CategoryChipMeta(
     val category    : ResponderCategory,
@@ -137,6 +143,9 @@ fun MapScreen(
     var visibleResponders by remember { mutableStateOf<List<NearbyResponder>>(emptyList()) }
     var selectedResponder by remember { mutableStateOf<NearbyResponder?>(null) }
     var sheetExpanded     by remember { mutableStateOf(false) }
+    var showFilterSheet   by remember { mutableStateOf(false) }
+    var maxDistanceKm     by remember { mutableStateOf<Double?>(null) }
+    var sortBy            by remember { mutableStateOf(MapSortOption.DISTANCE) }
 
     // ── Radar pulse (Compose-layer animation while scanning) ───────────────────
     val infiniteTransition = rememberInfiniteTransition(label = "radar")
@@ -170,12 +179,19 @@ fun MapScreen(
         label = "radarRot",
     )
 
-    // ── Filtered list (search within active category results) ─────────────────
-    val filteredList = remember(visibleResponders, searchQuery) {
-        if (searchQuery.isBlank()) visibleResponders
-        else visibleResponders.filter {
-            it.name.contains(searchQuery, ignoreCase = true) ||
-            it.address.contains(searchQuery, ignoreCase = true)
+    // ── Filtered list (search + radius + sort within active results) ──────────
+    val filteredList = remember(visibleResponders, searchQuery, maxDistanceKm, sortBy) {
+        val searched = visibleResponders.filter { responder ->
+            val matchesQuery = searchQuery.isBlank() ||
+                responder.name.contains(searchQuery, ignoreCase = true) ||
+                responder.address.contains(searchQuery, ignoreCase = true)
+            val matchesRadius = maxDistanceKm == null || responder.distanceKm <= maxDistanceKm!!
+            matchesQuery && matchesRadius
+        }
+        when (sortBy) {
+            MapSortOption.DISTANCE -> searched.sortedBy { it.distanceKm }
+            MapSortOption.ETA      -> searched.sortedBy { it.etaMinutes }
+            MapSortOption.NAME     -> searched.sortedBy { it.name }
         }
     }
 
@@ -346,15 +362,32 @@ fun MapScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        // Filter / sliders icon — matches design
-                        Icon(
-                            imageVector        = Icons.Default.Tune,
-                            contentDescription = "Filter",
-                            tint               = ResQRed,
-                            modifier           = Modifier
-                                .size(20.dp)
-                                .clickable { /* TODO: filter sheet */ },
-                        )
+                        // Filter / sliders icon — opens filter bottom sheet
+                        val hasCustomFilter = maxDistanceKm != null || sortBy != MapSortOption.DISTANCE
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .clickable { showFilterSheet = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector        = Icons.Default.Tune,
+                                contentDescription = "Filter",
+                                tint               = ResQRed,
+                                modifier           = Modifier.size(20.dp),
+                            )
+                            if (hasCustomFilter) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(2.dp)
+                                        .size(7.dp)
+                                        .background(ResQRed, CircleShape)
+                                        .border(1.dp, Color.White, CircleShape),
+                                )
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -478,6 +511,215 @@ fun MapScreen(
             onItemSelected = onNavItemSelected,
             onFabClick     = onCommunityFabClick,
             modifier       = Modifier.align(Alignment.BottomCenter),
+        )
+
+        if (showFilterSheet) {
+            MapFilterBottomSheet(
+                selectedCategory = activeCategory,
+                maxDistanceKm    = maxDistanceKm,
+                sortBy           = sortBy,
+                onDismiss        = { showFilterSheet = false },
+                onApply          = { category, radius, sort ->
+                    maxDistanceKm   = radius
+                    sortBy          = sort
+                    showFilterSheet = false
+                    if (category != activeCategory || visibleResponders.isEmpty()) {
+                        activeCategory    = category
+                        isScanning        = false
+                        selectedResponder = null
+                        visibleResponders = if (category == null) {
+                            DummyResponders.all
+                        } else {
+                            DummyResponders.byCategory(category)
+                        }
+                        sheetExpanded = true
+                    }
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun MapFilterBottomSheet(
+    selectedCategory : ResponderCategory?,
+    maxDistanceKm    : Double?,
+    sortBy           : MapSortOption,
+    onDismiss        : () -> Unit,
+    onApply          : (ResponderCategory?, Double?, MapSortOption) -> Unit,
+) {
+    var tempCategory by remember { mutableStateOf(selectedCategory) }
+    var tempRadius   by remember { mutableStateOf(maxDistanceKm) }
+    var tempSort     by remember { mutableStateOf(sortBy) }
+
+    val radiusOptions = listOf(
+        null to "Semua",
+        1.5  to "≤ 1.5 km",
+        2.5  to "≤ 2.5 km",
+        5.0  to "≤ 5 km",
+    )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor   = Color.White,
+        shape            = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(
+                modifier              = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment     = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text       = "Filter Responder",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize   = 18.sp,
+                    color      = TextPrimary,
+                )
+                Text(
+                    text       = "Reset",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize   = 13.sp,
+                    color      = ResQRed,
+                    modifier   = Modifier.clickable {
+                        tempCategory = null
+                        tempRadius   = null
+                        tempSort     = MapSortOption.DISTANCE
+                    },
+                )
+            }
+
+            // 1. Kategori
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text       = "Kategori",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize   = 13.sp,
+                    color      = TextPrimary,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement   = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChoiceChip(
+                        label    = "Semua",
+                        selected = tempCategory == null,
+                        onClick  = { tempCategory = null },
+                    )
+                    ResponderCategory.entries.forEach { cat ->
+                        FilterChoiceChip(
+                            label    = "${cat.emoji} ${cat.label}",
+                            selected = tempCategory == cat,
+                            onClick  = { tempCategory = cat },
+                        )
+                    }
+                }
+            }
+
+            // 2. Radius Jarak
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text       = "Radius Jarak",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize   = 13.sp,
+                    color      = TextPrimary,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement   = Arrangement.spacedBy(8.dp),
+                ) {
+                    radiusOptions.forEach { (value, label) ->
+                        FilterChoiceChip(
+                            label    = label,
+                            selected = tempRadius == value,
+                            onClick  = { tempRadius = value },
+                        )
+                    }
+                }
+            }
+
+            // 3. Urutkan
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text       = "Urutkan Berdasarkan",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize   = 13.sp,
+                    color      = TextPrimary,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement   = Arrangement.spacedBy(8.dp),
+                ) {
+                    MapSortOption.entries.forEach { option ->
+                        FilterChoiceChip(
+                            label    = option.label,
+                            selected = tempSort == option,
+                            onClick  = { tempSort = option },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Button(
+                onClick  = { onApply(tempCategory, tempRadius, tempSort) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape  = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = ResQRed,
+                    contentColor   = Color.White,
+                ),
+            ) {
+                Text(
+                    text       = "Terapkan Filter",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize   = 14.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterChoiceChip(
+    label    : String,
+    selected : Boolean,
+    onClick  : () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(if (selected) ResQRed else Color(0xFFF3F4F6))
+            .border(
+                width = 1.dp,
+                color = if (selected) ResQRed else Color(0xFFE5E7EB),
+                shape = RoundedCornerShape(50.dp),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text       = label,
+            fontFamily = PoppinsFamily,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontSize   = 12.sp,
+            color      = if (selected) Color.White else TextPrimary,
         )
     }
 }

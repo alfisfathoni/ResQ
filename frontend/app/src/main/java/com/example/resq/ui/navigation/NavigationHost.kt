@@ -12,5 +12,6 @@ interface NavigationHost {
     fun navigateToReport()
     fun navigateToProfile()
     fun navigateToCompanion()
+    fun navigateToAdmin()
     fun navigateToEmergencyContact(step: Int)
 }
