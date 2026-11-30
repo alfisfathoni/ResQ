@@ -39,7 +39,11 @@ class SplashFragment : Fragment() {
                         onSplashFinished = {
                             val host = activity as? NavigationHost
                             if (sessionManager.isLoggedIn) {
-                                host?.navigateToHome()
+                                if (sessionManager.isAdmin) {
+                                    host?.navigateToAdmin()
+                                } else {
+                                    host?.navigateToHome()
+                                }
                             } else {
                                 host?.navigateToAuth()
                             }

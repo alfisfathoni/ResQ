@@ -17,6 +17,7 @@ import com.example.resq.data.UserSessionManager
 import com.example.resq.ui.model.EmergencyContact
 import com.example.resq.ui.navigation.NavigationHost
 import com.example.resq.ui.screen.EmergencyContactScreen
+import com.example.resq.ui.screen.ForgotPasswordScreen
 import com.example.resq.ui.screen.LoginScreen
 import com.example.resq.ui.screen.RegisterScreen
 import com.example.resq.ui.screen.VerificationScreen
@@ -25,6 +26,7 @@ import com.example.resq.ui.theme.ResQTheme
 private enum class AuthSubScreen {
     LOGIN,
     REGISTER,
+    FORGOT_PASSWORD,
     VERIFICATION,
     EMERGENCY_CONTACT,
 }
@@ -39,6 +41,8 @@ class AuthFragment : Fragment() {
 
     companion object {
         private const val ARG_START_STEP = "arg_start_step"
+        private const val DUMMY_ADMIN_EMAIL = "admin@resq.id"
+        private const val DUMMY_ADMIN_PASSWORD = "admin123"
 
         fun newInstance(emergencyContactStep: Int = 0): AuthFragment {
             return AuthFragment().apply {
@@ -72,6 +76,7 @@ class AuthFragment : Fragment() {
                     }
 
                     var currentSubScreen by remember { mutableStateOf(initialScreen) }
+                    var loginError by remember { mutableStateOf<String?>(null) }
                     var pendingEmail by remember { mutableStateOf("") }
                     var pendingName by remember { mutableStateOf("") }
                     var emergencyContactStep by remember {
@@ -83,25 +88,95 @@ class AuthFragment : Fragment() {
                     when (currentSubScreen) {
                         // ── 1. LOGIN ───────────────────────────────────────────
                         AuthSubScreen.LOGIN -> LoginScreen(
-                            onLoginClick = { email, _ ->
-                                sessionManager.saveUserSession(email = email)
-                                Toast.makeText(requireContext(), "Login berhasil!", Toast.LENGTH_SHORT).show()
-                                navHost?.navigateToHome()
+                            externalError = loginError,
+                            onClearExternalError = { loginError = null },
+                            onLoginClick = { email, password ->
+                                val trimmedEmail = email.trim()
+                                val isAdminAttempt = trimmedEmail.equals(DUMMY_ADMIN_EMAIL, ignoreCase = true) ||
+                                    trimmedEmail.startsWith("admin@", ignoreCase = true)
+
+                                if (isAdminAttempt) {
+                                    if (trimmedEmail.equals(DUMMY_ADMIN_EMAIL, ignoreCase = true) &&
+                                        password == DUMMY_ADMIN_PASSWORD
+                                    ) {
+                                        loginError = null
+                                        sessionManager.saveUserSession(
+                                            email   = DUMMY_ADMIN_EMAIL,
+                                            name    = "Admin ResQ",
+                                            isAdmin = true,
+                                        )
+                                        Toast.makeText(
+                                            requireContext(),
+                                            "Login Admin berhasil!",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                        navHost?.navigateToAdmin()
+                                    } else {
+                                        loginError = "Email atau password admin salah!"
+                                    }
+                                } else {
+                                    loginError = null
+                                    val nameFromEmail = trimmedEmail
+                                        .substringBefore("@")
+                                        .replaceFirstChar { it.uppercase() }
+                                    sessionManager.saveUserSession(
+                                        email   = trimmedEmail,
+                                        name    = sessionManager.userName ?: nameFromEmail,
+                                        isAdmin = false,
+                                    )
+                                    Toast.makeText(requireContext(), "Login berhasil!", Toast.LENGTH_SHORT).show()
+                                    navHost?.navigateToHome()
+                                }
                             },
                             onNavigateToRegister = {
                                 currentSubScreen = AuthSubScreen.REGISTER
+                            },
+                            onForgotPasswordClick = {
+                                currentSubScreen = AuthSubScreen.FORGOT_PASSWORD
+                            },
+                            onSocialLoginClick = { provider ->
+                                Toast.makeText(
+                                    requireContext(),
+                                    "Sign in dengan $provider belum tersedia di mode demo",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                             },
                         )
 
                         // ── 2. REGISTER ────────────────────────────────────────
                         AuthSubScreen.REGISTER -> RegisterScreen(
-                            onRegisterClick = { name, email, _ ->
+                            onRegisterClick = { name, email, _, username, phone ->
                                 pendingEmail = email
                                 pendingName = name
+                                // Simpan username dan phone ke session sementara
+                                sessionManager.apply {
+                                    userPhone = phone.ifBlank { null }
+                                }
                                 currentSubScreen = AuthSubScreen.VERIFICATION
                             },
                             onNavigateToLogin = {
                                 currentSubScreen = AuthSubScreen.LOGIN
+                            },
+                            onSocialRegisterClick = { provider ->
+                                Toast.makeText(
+                                    requireContext(),
+                                    "Daftar dengan $provider belum tersedia di mode demo",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            },
+                        )
+
+                        // ── 2b. FORGOT PASSWORD ────────────────────────────────
+                        AuthSubScreen.FORGOT_PASSWORD -> ForgotPasswordScreen(
+                            onBackToLogin = {
+                                currentSubScreen = AuthSubScreen.LOGIN
+                            },
+                            onResetSent = { email ->
+                                Toast.makeText(
+                                    requireContext(),
+                                    "Link reset password dikirim ke $email",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                             },
                         )
 
@@ -111,9 +186,11 @@ class AuthFragment : Fragment() {
                                 currentSubScreen = AuthSubScreen.LOGIN
                             },
                             onResendEmail = {
+                                // Tombol ini sekarang berfungsi sebagai "Verifikasi & Lanjut"
+                                // karena tidak ada email server nyata — langsung ke Emergency Contact
                                 Toast.makeText(
                                     requireContext(),
-                                    "Email verifikasi dikirim ulang!",
+                                    "Email terverifikasi! Lanjut ke pengaturan kontak darurat.",
                                     Toast.LENGTH_SHORT
                                 ).show()
                                 emergencyContactStep = 1

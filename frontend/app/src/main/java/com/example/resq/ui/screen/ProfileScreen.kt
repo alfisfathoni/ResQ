@@ -61,6 +61,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.resq.ui.adapter.EmergencyContactAdapter
 import com.example.resq.ui.components.ResQBottomNavBar
 import com.example.resq.ui.model.EmergencyContact
+import com.example.resq.ui.screen.profile.EditProfileScreen
+import com.example.resq.ui.screen.profile.GuidesScreen
+import com.example.resq.ui.screen.profile.HelpCenterScreen
+import com.example.resq.ui.screen.profile.PrivacyPolicyScreen
 import com.example.resq.ui.theme.BackgroundLight
 import com.example.resq.ui.theme.BadgeGreenSolid
 import com.example.resq.ui.theme.PoppinsFamily
@@ -79,6 +83,14 @@ import com.example.resq.ui.theme.TextSecondary
  * - Red Logout button at the bottom.
  * - Pinned Bottom Navigation Bar.
  */
+private sealed class ProfileSubScreen {
+    object Main          : ProfileSubScreen()
+    object EditProfile   : ProfileSubScreen()
+    object Guides        : ProfileSubScreen()
+    object HelpCenter    : ProfileSubScreen()
+    object PrivacyPolicy : ProfileSubScreen()
+}
+
 @Composable
 fun ProfileScreen(
     userName          : String                 = "ForestGump",
@@ -86,11 +98,42 @@ fun ProfileScreen(
     userPhone         : String                 = "+62 89507274535",
     emergencyContacts : List<EmergencyContact> = emptyList(),
     onAddContactClick : () -> Unit             = {},
-    onNavItemSelected : (String) -> Unit        = {},
+    onSaveProfile     : (name: String, email: String, phone: String) -> Unit = { _, _, _ -> },
+    onNavItemSelected : (String) -> Unit       = {},
     onCommunityFabClick : () -> Unit           = {},
     onLogout          : () -> Unit             = {},
 ) {
     val context = LocalContext.current
+    var subScreen by remember { mutableStateOf<ProfileSubScreen>(ProfileSubScreen.Main) }
+
+    when (subScreen) {
+        is ProfileSubScreen.EditProfile -> {
+            EditProfileScreen(
+                initialName  = userName,
+                initialEmail = userEmail,
+                initialPhone = userPhone,
+                onClose      = { subScreen = ProfileSubScreen.Main },
+                onSave       = { newName, newEmail, newPhone ->
+                    onSaveProfile(newName, newEmail, newPhone)
+                    subScreen = ProfileSubScreen.Main
+                },
+            )
+            return
+        }
+        is ProfileSubScreen.Guides -> {
+            GuidesScreen(onBack = { subScreen = ProfileSubScreen.Main })
+            return
+        }
+        is ProfileSubScreen.HelpCenter -> {
+            HelpCenterScreen(onBack = { subScreen = ProfileSubScreen.Main })
+            return
+        }
+        is ProfileSubScreen.PrivacyPolicy -> {
+            PrivacyPolicyScreen(onBack = { subScreen = ProfileSubScreen.Main })
+            return
+        }
+        is ProfileSubScreen.Main -> { /* render main profile below */ }
+    }
 
     Box(
         modifier = Modifier
@@ -105,9 +148,10 @@ fun ProfileScreen(
         ) {
             // ── 1. Top Red Header & User Info Card ────────────────────────────
             ProfileHeaderSection(
-                userName  = userName,
-                userEmail = userEmail,
-                userPhone = userPhone,
+                userName    = userName,
+                userEmail   = userEmail,
+                userPhone   = userPhone,
+                onEditClick = { subScreen = ProfileSubScreen.EditProfile },
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -138,7 +182,10 @@ fun ProfileScreen(
 
             // ── 4. Help & Support Card ────────────────────────────────────────
             HelpAndSupportSection(
-                modifier = Modifier.padding(horizontal = 20.dp),
+                onGuideClick      = { subScreen = ProfileSubScreen.Guides },
+                onHelpCenterClick = { subScreen = ProfileSubScreen.HelpCenter },
+                onPrivacyClick    = { subScreen = ProfileSubScreen.PrivacyPolicy },
+                modifier          = Modifier.padding(horizontal = 20.dp),
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -191,9 +238,10 @@ fun ProfileScreen(
 
 @Composable
 private fun ProfileHeaderSection(
-    userName  : String,
-    userEmail : String,
-    userPhone : String,
+    userName    : String,
+    userEmail   : String,
+    userPhone   : String,
+    onEditClick : () -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -330,7 +378,7 @@ private fun ProfileHeaderSection(
 
                     // Red Edit Button
                     Button(
-                        onClick        = { },
+                        onClick        = onEditClick,
                         modifier       = Modifier
                             .fillMaxWidth()
                             .height(32.dp),
@@ -572,7 +620,12 @@ private fun SecurityVerificationSection(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HelpAndSupportSection(modifier: Modifier = Modifier) {
+private fun HelpAndSupportSection(
+    onGuideClick      : () -> Unit,
+    onHelpCenterClick : () -> Unit,
+    onPrivacyClick    : () -> Unit,
+    modifier          : Modifier = Modifier,
+) {
     Card(
         shape     = RoundedCornerShape(16.dp),
         colors    = CardDefaults.cardColors(containerColor = Color.White),
@@ -605,16 +658,19 @@ private fun HelpAndSupportSection(modifier: Modifier = Modifier) {
             // 3 Action items
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HelpItemRow(
-                    icon  = Icons.Default.PlayCircleOutline,
-                    title = "SOS Operational Guide",
+                    icon    = Icons.Default.PlayCircleOutline,
+                    title   = "SOS Operational Guide",
+                    onClick = onGuideClick,
                 )
                 HelpItemRow(
-                    icon  = Icons.Default.HeadsetMic,
-                    title = "Help Center & Emergency CS",
+                    icon    = Icons.Default.HeadsetMic,
+                    title   = "Help Center & Emergency CS",
+                    onClick = onHelpCenterClick,
                 )
                 HelpItemRow(
-                    icon  = Icons.Default.Policy,
-                    title = "Privacy Policy & Terms of Service",
+                    icon    = Icons.Default.Policy,
+                    title   = "Privacy Policy & Terms of Service",
+                    onClick = onPrivacyClick,
                 )
             }
         }
@@ -623,15 +679,16 @@ private fun HelpAndSupportSection(modifier: Modifier = Modifier) {
 
 @Composable
 private fun HelpItemRow(
-    icon  : ImageVector,
-    title : String,
+    icon    : ImageVector,
+    title   : String,
+    onClick : () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Color(0xFFF3F4F6))
-            .clickable { }
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment     = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,

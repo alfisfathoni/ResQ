@@ -19,6 +19,13 @@ import com.example.resq.ui.theme.ResQTheme
  */
 class HomeFragment : Fragment() {
 
+    private lateinit var sessionManager: com.example.resq.data.UserSessionManager
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        sessionManager = com.example.resq.data.UserSessionManager(requireContext())
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -31,6 +38,7 @@ class HomeFragment : Fragment() {
             setContent {
                 ResQTheme {
                     HomeScreen(
+                        emergencyContactNames = sessionManager.getEmergencyContacts().map { it.name },
                         onSosActivated = {
                             Toast.makeText(
                                 requireContext(),

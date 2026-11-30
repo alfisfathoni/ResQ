@@ -50,6 +50,10 @@ import com.example.resq.ui.theme.TextSecondary
 fun LoginScreen(
     onLoginClick: (email: String, password: String) -> Unit,
     onNavigateToRegister: () -> Unit,
+    onForgotPasswordClick: () -> Unit = {},
+    onSocialLoginClick: (provider: String) -> Unit = {},
+    externalError: String? = null,
+    onClearExternalError: () -> Unit = {},
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -121,7 +125,8 @@ fun LoginScreen(
             )
 
             // ── Alert Banner Peringatan Umum ──────────────────────────────
-            if (generalAlert != null) {
+            val displayedAlert = externalError ?: generalAlert
+            if (displayedAlert != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -139,7 +144,7 @@ fun LoginScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = generalAlert ?: "",
+                        text = displayedAlert,
                         color = ResQRed,
                         fontFamily = PoppinsFamily,
                         fontSize = 12.sp,
@@ -158,6 +163,7 @@ fun LoginScreen(
                     email = it
                     emailError = null
                     generalAlert = null
+                    onClearExternalError()
                 },
                 placeholder = {
                     Text(
@@ -229,7 +235,7 @@ fun LoginScreen(
                     fontWeight = FontWeight.Medium,
                     fontSize = 12.sp,
                     color = ResQRed,
-                    modifier = Modifier.clickable { },
+                    modifier = Modifier.clickable { onForgotPasswordClick() },
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
@@ -239,6 +245,7 @@ fun LoginScreen(
                     password = it
                     passwordError = null
                     generalAlert = null
+                    onClearExternalError()
                 },
                 placeholder = {
                     Text(
@@ -375,7 +382,7 @@ fun LoginScreen(
 
             // ── Continue with Google ───────────────────────────────────────
             OutlinedButton(
-                onClick = { },
+                onClick = { onSocialLoginClick("Google") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -407,7 +414,7 @@ fun LoginScreen(
 
             // ── Continue with Apple ────────────────────────────────────────
             OutlinedButton(
-                onClick = { },
+                onClick = { onSocialLoginClick("Apple") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),

@@ -157,6 +157,7 @@ fun ResQBottomNavBar(
         }
 
         // ── Floating Action Button (Centred in cradle) ─────────────────────────
+        val isFabActive = selectedRoute == "companion"
         Box(
             contentAlignment = Alignment.Center,
             modifier         = Modifier
@@ -179,6 +180,18 @@ fun ResQBottomNavBar(
                 tint               = Color.White,
                 modifier           = Modifier.size(34.dp),
             )
+            // Active ring when on companion screen
+            if (isFabActive) {
+                androidx.compose.foundation.Canvas(
+                    modifier = Modifier.size(64.dp)
+                ) {
+                    drawCircle(
+                        color  = Color.White,
+                        radius = size.minDimension / 2f,
+                        style  = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f),
+                    )
+                }
+            }
         }
     }
 }

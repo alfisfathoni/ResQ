@@ -43,8 +43,9 @@ import com.example.resq.ui.theme.TextSecondary
  */
 @Composable
 fun RegisterScreen(
-    onRegisterClick: (name: String, email: String, password: String) -> Unit,
+    onRegisterClick  : (name: String, email: String, password: String, username: String, phone: String) -> Unit,
     onNavigateToLogin: () -> Unit,
+    onSocialRegisterClick: (provider: String) -> Unit = {},
 ) {
     var fullName by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
@@ -239,7 +240,7 @@ fun RegisterScreen(
                         password.length < 8 -> errorMessage = "Password must contain at least 8 characters."
                         else -> {
                             errorMessage = null
-                            onRegisterClick(fullName.trim(), email.trim(), password)
+                            onRegisterClick(fullName.trim(), email.trim(), password, username.trim(), phone.trim())
                         }
                     }
                 },
@@ -281,7 +282,7 @@ fun RegisterScreen(
 
             // ── Continue with Google ───────────────────────────────────────
             OutlinedButton(
-                onClick = { },
+                onClick = { onSocialRegisterClick("Google") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -313,7 +314,7 @@ fun RegisterScreen(
 
             // ── Continue with Apple ────────────────────────────────────────
             OutlinedButton(
-                onClick = { },
+                onClick = { onSocialRegisterClick("Apple") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),

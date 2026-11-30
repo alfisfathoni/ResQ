@@ -17,6 +17,7 @@ class UserSessionManager(context: Context) {
     companion object {
         private const val PREF_NAME = "resq_user_session"
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
+        private const val KEY_IS_ADMIN = "is_admin"
         private const val KEY_USER_EMAIL = "user_email"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_USER_PHONE = "user_phone"
@@ -31,6 +32,12 @@ class UserSessionManager(context: Context) {
         get() = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
         set(value) {
             prefs.edit().putBoolean(KEY_IS_LOGGED_IN, value).apply()
+        }
+
+    var isAdmin: Boolean
+        get() = prefs.getBoolean(KEY_IS_ADMIN, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_IS_ADMIN, value).apply()
         }
 
     var userEmail: String?
@@ -54,9 +61,10 @@ class UserSessionManager(context: Context) {
     /**
      * Saves user session upon successful login or registration.
      */
-    fun saveUserSession(email: String, name: String? = null, phone: String? = null) {
+    fun saveUserSession(email: String, name: String? = null, phone: String? = null, isAdmin: Boolean = false) {
         prefs.edit()
             .putBoolean(KEY_IS_LOGGED_IN, true)
+            .putBoolean(KEY_IS_ADMIN, isAdmin)
             .putString(KEY_USER_EMAIL, email)
             .apply {
                 if (name != null) putString(KEY_USER_NAME, name)
