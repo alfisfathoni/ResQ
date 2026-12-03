@@ -114,6 +114,7 @@ const enums = {
   IncidentCategory: [
     "CRIME", "ACCIDENT", "FIRE", "MEDICAL", "DISASTER",
     "SUSPICIOUS", "OTHER", "HARASSMENT", "PUBLIC_FACILITY",
+    "STREETLIGHT_OUT", "CCTV_BROKEN",
   ],
   ReportStatus: ["SUBMITTED", "IN_REVIEW", "FORWARDED", "RESOLVED", "REJECTED"],
   SosCategory: ["POLICE", "MEDICAL", "FIRE"],
@@ -186,7 +187,7 @@ const schemas = {
         nullable: true,
         additionalProperties: { type: "string" },
         description: "Map of field name to message on validation errors; null otherwise.",
-        example: { title: "Title is required." },
+        example: { title: "Title must be a string." },
       },
     },
   },
@@ -260,6 +261,7 @@ const schemas = {
       userId: { type: "string" },
       contactName: { type: "string" },
       phoneNumber: { type: "string" },
+      relationship: nullableString,
       priority: { type: "integer", minimum: 1, maximum: 5 },
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -270,6 +272,7 @@ const schemas = {
     properties: {
       contactName: { type: "string", maxLength: 255, example: "Ibu" },
       phoneNumber: { type: "string", pattern: "^\\+?\\d{7,15}$", example: "+6281234567890" },
+      relationship: { type: "string", nullable: true, maxLength: 50, example: "Ibu" },
       priority: { type: "integer", minimum: 1, maximum: 5, example: 1 },
     },
   },
@@ -312,7 +315,7 @@ const schemas = {
     type: "object",
     properties: {
       category: ref("IncidentCategory"),
-      title: { type: "string", maxLength: 255, example: "Lampu jalan mati" },
+      title: { type: "string", maxLength: 255, nullable: true, description: "Optional; blank or omitted uses a localized default based on category." },
       description: { type: "string", nullable: true, example: "Jalan gelap sejak kemarin." },
       latitude,
       longitude,
@@ -822,8 +825,8 @@ const paths = {
   // --- Emergency contacts ---------------------------------------------------
   "/api/emergency-contacts": {
     post: op(T.contacts, "Add an emergency contact", {
-      description: "Max 5 contacts per user; `priority` and `phoneNumber` are unique per user.",
-      requestBody: body({ allOf: [ref("EmergencyContactInput"), { required: ["contactName", "phoneNumber", "priority"] }] }),
+      description: "Max 5 contacts per user; omitted `priority` receives the lowest free value from 1 to 5. `priority` and `phoneNumber` are unique per user.",
+      requestBody: body({ allOf: [ref("EmergencyContactInput"), { required: ["contactName", "phoneNumber"] }] }),
       responses: { 201: ok("Contact created.", ref("EmergencyContact")), ...errs(400, 401, 409, 422, 500) },
     }),
     get: op(T.contacts, "List own emergency contacts", {
@@ -848,11 +851,10 @@ const paths = {
     post: op(T.reports, "Create an incident report", {
       description: "New reports are always `SUBMITTED`; sending `status` returns 422.",
       requestBody: body(
-        { allOf: [ref("IncidentReportInput"), { required: ["category", "title", "latitude", "longitude"] }] },
+        { allOf: [ref("IncidentReportInput"), { required: ["category", "latitude", "longitude"] }] },
         {
           example: {
-            category: "HARASSMENT",
-            title: "Pelecehan di halte",
+            category: "STREETLIGHT_OUT",
             description: "Terjadi sekitar pukul 21.00.",
             latitude: -6.2088,
             longitude: 106.8456,

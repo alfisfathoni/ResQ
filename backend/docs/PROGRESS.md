@@ -9,6 +9,8 @@
 
 Kode menyediakan route dan service untuk Authentication/Profile, Emergency Contact, Incident Report beserta media/like/komentar, Guide, Friendship, Notification, Sharing Session dan lokasi live, User Utility, SOS, hotspots, pencarian serta CRUD admin Facility, Admin SOS/Stats, Admin Report, dan Admin User. Dokumentasi Swagger/OpenAPI juga terpasang. Jumlah router Express di `src/routes/` adalah 18, termasuk router halaman browser.
 
+**S1 ✅ (kode):** relationship kontak darurat, prioritas create otomatis, judul laporan bawaan, kategori laporan STREETLIGHT_OUT/CCTV_BROKEN, dan paparan phoneNumber terbatas pada teman ACCEPTED. Migrasi `20261202220000_s1_userflow_support` hanya dibuat sebagai SQL penambahan; **belum diterapkan**. Penerapan menunggu pemeriksaan dan tindakan manusia.
+
 Infrastruktur lintas-sistem & keamanan:
 - **Security Middlewares (Turn 2)**:
   - **Helmet**: proteksi HTTP security headers global di `app.js`.
@@ -69,8 +71,8 @@ Legenda status:
 | --- | --- | --- |
 | **Authentication** | ✅ | register, login (email/username), refresh, logout, verify-email (HTML untuk browser, JSON untuk API), resend-verification, forgot/reset-password (+ halaman browser `GET /reset-password`). Diproteksi rate limiter (default maks 20 req/15 min; resend-verification 5 req/15 min; refresh 100 req/15 min; semuanya dapat diatur lewat env). Controller auth masih `try/catch` lokal. |
 | **User Profile** | ✅ | Bagian modul auth: `GET/PUT/DELETE /api/auth/profile`. Update terbatas `fullName`, `phoneNumber`, `profilePicture`. DELETE menolak ADMIN (403). |
-| **Emergency Contact** | ✅ | CRUD penuh. Maks 5/user, `priority` unik 1-5, `phoneNumber` unik per user. Listing mendukung paginasi & meta. |
-| **Incident Report** | ✅ | Feed publik, `/mine`, detail, CRUD owner-only; `REJECTED` terbatas pada pemilik; anonimitas author; hitungan like/komentar; hotspot agregat anonim; like/unlike idempoten dan komentar (maks 500 karakter). Admin dapat melihat identitas author pada moderasi; route admin terpisah. |
+| **Emergency Contact** | ✅ | CRUD penuh. Maks 5/user, `priority` unik 1-5 dan otomatis memilih nilai terkecil yang bebas saat create bila tidak dikirim, `relationship` opsional maks 50, `phoneNumber` unik per user. Operasi create/update memakai advisory lock per user di transaksi. Listing mendukung paginasi & meta. |
+| **Incident Report** | ✅ | Feed publik, `/mine`, detail, CRUD owner-only; title create opsional dengan label lokal bawaan; enum IncidentCategory memuat STREETLIGHT_OUT dan CCTV_BROKEN; `REJECTED` terbatas pada pemilik; anonimitas author; hitungan like/komentar; hotspot agregat anonim; like/unlike idempoten dan komentar (maks 500 karakter). Admin dapat melihat identitas author pada moderasi; route admin terpisah. |
 | **Report Media** | ✅ | Upload (Multer→Cloudinary), list, delete. Hapus asset best-effort lalu hapus baris DB. Listing mendukung paginasi & meta. |
 | **Guide** | ✅ | `GET /` & `GET /:id` publik; `POST`/`PUT`/`DELETE` admin (`authenticate` + `isAdmin`). Kategori enum `GuideCategory`. Listing mendukung paginasi & meta. |
 | **Friendship** | ✅ | request, list friends, list incoming requests, accept, reject, remove. Cek dua arah; revive `REJECTED`→`PENDING`. Listing mendukung paginasi & meta. |

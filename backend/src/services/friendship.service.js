@@ -33,6 +33,30 @@ const FRIENDSHIP_FIELDS = {
   addressee: { select: USER_PREVIEW },
 };
 
+const FRIEND_USER_FIELDS = { ...USER_PREVIEW, phoneNumber: true };
+
+function addPhoneToAcceptedFriend(friendship, userId) {
+  const stripPhone = (user) => {
+    if (!user) return user;
+    const { phoneNumber: _phoneNumber, ...safeUser } = user;
+    return safeUser;
+  };
+  if (friendship.status !== "ACCEPTED") {
+    return {
+      ...friendship,
+      requester: stripPhone(friendship.requester),
+      addressee: stripPhone(friendship.addressee),
+    };
+  }
+
+  const requesterIsViewer = friendship.requesterId === userId;
+  const viewerKey = requesterIsViewer ? "requester" : "addressee";
+  return {
+    ...friendship,
+    [viewerKey]: stripPhone(friendship[viewerKey]),
+  };
+}
+
 /**
  * Send a friend request from the authenticated user to another user.
  *
@@ -151,14 +175,21 @@ async function getFriends(userId, pagination = {}) {
     prisma.friendship.findMany({
       where,
       orderBy: { updatedAt: "desc" },
-      select: FRIENDSHIP_FIELDS,
+      select: {
+        ...FRIENDSHIP_FIELDS,
+        requester: { select: FRIEND_USER_FIELDS },
+        addressee: { select: FRIEND_USER_FIELDS },
+      },
       ...(typeof skip === "number" ? { skip } : {}),
       ...(typeof take === "number" ? { take } : {}),
     }),
     prisma.friendship.count({ where }),
   ]);
 
-  return { friends, total };
+  return {
+    friends: friends.map((friendship) => addPhoneToAcceptedFriend(friendship, userId)),
+    total,
+  };
 }
 
 /**
@@ -296,6 +327,7 @@ module.exports = {
   ServiceError,
   sendRequest,
   getFriends,
+  addPhoneToAcceptedFriend,
   getIncomingRequests,
   acceptRequest,
   rejectRequest,

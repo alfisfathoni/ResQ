@@ -1,6 +1,7 @@
 // Admin report query/body validation.
 
-const INCIDENT_CATEGORIES = ["CRIME", "ACCIDENT", "FIRE", "MEDICAL", "DISASTER", "SUSPICIOUS", "OTHER", "HARASSMENT", "PUBLIC_FACILITY"];
+const { IncidentCategory } = require("@prisma/client");
+const INCIDENT_CATEGORIES = Object.values(IncidentCategory);
 const REPORT_STATUSES = ["SUBMITTED", "IN_REVIEW", "FORWARDED", "RESOLVED", "REJECTED"];
 
 function validateAdminReportFilters(query = {}) {

@@ -21,6 +21,12 @@ const PUBLIC_USER_FIELDS = {
   createdAt: true,
 };
 
+function selectPublicUserFields(friendshipStatus) {
+  return friendshipStatus === "FRIENDS"
+    ? { ...PUBLIC_USER_FIELDS, phoneNumber: true }
+    : PUBLIC_USER_FIELDS;
+}
+
 /**
  * Search users by username or full name (case-insensitive), excluding the
  * authenticated user. Results are ordered alphabetically by username. Returns
@@ -97,18 +103,18 @@ async function getFriendshipStatus(meId, otherId) {
  * @returns {Promise<object>} Public fields + friendshipStatus.
  */
 async function getUserById(meId, targetId) {
+  // A user viewing their own profile has no friendship with themselves.
+  const friendshipStatus =
+    meId === targetId ? "NONE" : await getFriendshipStatus(meId, targetId);
+
   const user = await prisma.user.findUnique({
     where: { id: targetId },
-    select: PUBLIC_USER_FIELDS,
+    select: selectPublicUserFields(friendshipStatus),
   });
 
   if (!user) {
     throw new ServiceError("User not found.", 404);
   }
-
-  // A user viewing their own profile has no friendship with themselves.
-  const friendshipStatus =
-    meId === targetId ? "NONE" : await getFriendshipStatus(meId, targetId);
 
   return { ...user, friendshipStatus };
 }
@@ -168,4 +174,5 @@ module.exports = {
   searchUsers,
   getUserById,
   getUserFriends,
+  selectPublicUserFields,
 };
