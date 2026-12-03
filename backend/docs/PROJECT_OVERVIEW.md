@@ -112,8 +112,8 @@ backend/
 | --- | --- | --- |
 | `User` | Akun pengguna (role USER/ADMIN, verifikasi email, lokasi terakhir) | Dipakai penuh |
 | `RefreshToken` | Penyimpanan refresh token untuk revoke/logout | Dipakai penuh |
-| `EmergencyContact` | Kontak darurat berprioritas milik user | Dipakai penuh |
-| `IncidentReport` | Laporan insiden dengan kategori & lokasi | Dipakai penuh |
+| `EmergencyContact` | Kontak darurat milik user, relationship opsional, prioritas unik 1-5 (otomatis memilih nilai bebas terkecil bila tidak dikirim) | Dipakai penuh |
+| `IncidentReport` | Laporan insiden berkategori dan berlokasi; title boleh kosong/tidak dikirim dan dibuat dari label kategori | Dipakai penuh |
 | `ReportMedia` | Media (IMAGE/VIDEO) milik laporan | Dipakai penuh |
 | `Guide` | Panduan keselamatan berkategori | Dipakai penuh (baca publik, tulis admin) |
 | `Notification` | Notifikasi ke pengguna | Dipakai penuh (dibuat via event bisnis) |

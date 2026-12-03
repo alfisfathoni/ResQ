@@ -657,7 +657,7 @@
     },
     {
       "name": "Emergency Contacts",
-      "description": "CRUD kontak darurat user di `/api/emergency-contacts`. Semua butuh Bearer `{{accessToken}}`. Maks 5 kontak per user; `priority` 1-5 unik per user; `phoneNumber` unik per user.",
+      "description": "CRUD kontak darurat user di `/api/emergency-contacts`. Semua butuh Bearer `{{accessToken}}`. Maks 5 kontak per user; `priority` opsional saat create dan memilih nilai bebas terkecil 1-5 bila dihilangkan; `relationship` opsional maks 50; `phoneNumber` unik per user.",
       "item": [
         {
           "name": "Create Contact",
@@ -700,10 +700,10 @@
                 "emergency-contacts"
               ]
             },
-            "description": "Tambah kontak. `contactName` wajib maks 255; `phoneNumber` `^\\+?\\d{7,15}$`; `priority` integer 1-5. Sukses **201** dan `id` disimpan ke `contactId`. Melebihi 5 kontak **400**; priority/phone bentrok **409**.",
+            "description": "Tambah kontak. `contactName` wajib maks 255; `phoneNumber` `^\\+?\\d{7,15}$`; `relationship` opsional maks 50; `priority` opsional dan otomatis memilih nilai bebas terkecil 1-5. Sukses **201** dan `id` disimpan ke `contactId`. Melebihi 5 kontak **400**; priority/phone bentrok **409**.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contactName\": \"Kontak Contoh\",\n  \"phoneNumber\": \"081234567801\",\n  \"priority\": 1\n}",
+              "raw": "{\n  \"contactName\": \"Kontak Contoh\",\n  \"phoneNumber\": \"081234567801\",\n  \"relationship\": \"Ibu\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -794,10 +794,10 @@
                 "{{contactId}}"
               ]
             },
-            "description": "Update parsial (minimal satu dari `contactName`, `phoneNumber`, `priority`). Kontak milik user lain atau tidak ada **404**; bentrok **409**.",
+            "description": "Update parsial (minimal satu dari `contactName`, `phoneNumber`, `priority`, `relationship`). Kontak milik user lain atau tidak ada **404**; bentrok **409**.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contactName\": \"Kontak Contoh (diubah)\"\n}",
+              "raw": "{\n  \"contactName\": \"Kontak Contoh (diubah)\",\n  \"relationship\": \"Kakak\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -887,10 +887,10 @@
                 "reports"
               ]
             },
-            "description": "Buat laporan. `category` salah satu dari 9 nilai: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY`; `isAnonymous` opsional (default false). `title` wajib maks 255; `description` opsional; `latitude` -90..90 dan `longitude` -180..180 wajib. Sukses **201** dan `id` disimpan ke `reportId`.",
+            "description": "Buat laporan. `category` salah satu dari 11 nilai: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY, STREETLIGHT_OUT, CCTV_BROKEN`; `isAnonymous` opsional (default false). `title` opsional maks 255; bila dihilangkan/kosong dibuat `Laporan <label kategori>`; `description` opsional; `latitude` -90..90 dan `longitude` -180..180 wajib. Sukses **201** dan `id` disimpan ke `reportId`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"category\": \"HARASSMENT\",\n  \"title\": \"Laporan contoh\",\n  \"description\": \"Deskripsi contoh (opsional).\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"isAnonymous\": false\n}",
+              "raw": "{\n  \"category\": \"STREETLIGHT_OUT\",\n  \"description\": \"Lampu jalan padam di lokasi ini.\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"isAnonymous\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1907,7 +1907,7 @@
                 }
               ]
             },
-            "description": "Daftar teman (status `ACCEPTED`), paginasi `page`/`limit`."
+            "description": "Daftar teman (status `ACCEPTED`), paginasi `page`/`limit`; hanya preview teman untuk pembaca menyertakan `phoneNumber`."
           }
         },
         {
@@ -2726,7 +2726,7 @@
                 "{{targetUserId}}"
               ]
             },
-            "description": "Profil publik + `friendshipStatus` (`FRIENDS`, `PENDING_SENT`, `PENDING_RECEIVED`, `NONE`). User tidak ada **404**."
+            "description": "Profil publik + `friendshipStatus` (`FRIENDS`, `PENDING_SENT`, `PENDING_RECEIVED`, `NONE`). `phoneNumber` hanya muncul bila status `FRIENDS`. User tidak ada **404**."
           }
         },
         {
@@ -2773,7 +2773,7 @@
                 }
               ]
             },
-            "description": "Daftar teman `ACCEPTED` milik user tersebut. Paginasi `page`/`limit`. User tidak ada **404**."
+            "description": "Daftar teman `ACCEPTED` milik user tersebut tanpa `phoneNumber`. Paginasi `page`/`limit`. User tidak ada **404**."
           }
         }
       ]

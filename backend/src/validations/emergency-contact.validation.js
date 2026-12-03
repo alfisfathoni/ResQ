@@ -32,7 +32,7 @@ function parsePriority(value) {
 /**
  * Validate the POST /api/emergency-contacts payload.
  * @param {object} body
- * @returns {{ valid: boolean, errors: Record<string,string>, data: { contactName: string, phoneNumber: string, priority: number } }}
+ * @returns {{ valid: boolean, errors: Record<string,string>, data: { contactName: string, phoneNumber: string, priority?: number, relationship?: string|null } }}
  */
 function validateCreateEmergencyContact(body = {}) {
   const errors = {};
@@ -61,15 +61,28 @@ function validateCreateEmergencyContact(body = {}) {
     data.phoneNumber = phoneNumber;
   }
 
-  // priority
-  if (body.priority === undefined || body.priority === null || body.priority === "") {
-    errors.priority = "Priority is required.";
-  } else {
+  // priority (optional; the service assigns the lowest free value)
+  if (body.priority !== undefined) {
     const priority = parsePriority(body.priority);
     if (priority === null) {
       errors.priority = "Priority must be an integer between 1 and 5.";
     } else {
       data.priority = priority;
+    }
+  }
+
+  if (body.relationship !== undefined) {
+    if (body.relationship === null) {
+      data.relationship = null;
+    } else if (typeof body.relationship !== "string") {
+      errors.relationship = "Relationship must be a string or null.";
+    } else {
+      const relationship = body.relationship.trim();
+      if (relationship.length > 50) {
+        errors.relationship = "Relationship must be at most 50 characters.";
+      } else {
+        data.relationship = relationship.length > 0 ? relationship : null;
+      }
     }
   }
 
@@ -83,7 +96,7 @@ function validateCreateEmergencyContact(body = {}) {
 /**
  * Validate the PUT /api/emergency-contacts/:id payload (partial update).
  *
- * Any subset of { contactName, phoneNumber, priority } may be provided, but at
+ * Any subset of { contactName, phoneNumber, priority, relationship } may be provided, but at
  * least one is required and each supplied value must pass its field rules.
  * @param {object} body
  * @returns {{ valid: boolean, errors: Record<string,string>, data: object }}
@@ -126,10 +139,25 @@ function validateUpdateEmergencyContact(body = {}) {
     }
   }
 
+  if (body.relationship !== undefined) {
+    if (body.relationship === null) {
+      data.relationship = null;
+    } else if (typeof body.relationship !== "string") {
+      errors.relationship = "Relationship must be a string or null.";
+    } else {
+      const relationship = body.relationship.trim();
+      if (relationship.length > 50) {
+        errors.relationship = "Relationship must be at most 50 characters.";
+      } else {
+        data.relationship = relationship.length > 0 ? relationship : null;
+      }
+    }
+  }
+
   // Reject an empty update body.
   if (Object.keys(data).length === 0 && Object.keys(errors).length === 0) {
     errors._ =
-      "Provide at least one field to update (contactName, phoneNumber, or priority).";
+      "Provide at least one field to update (contactName, phoneNumber, priority, or relationship).";
   }
 
   return {

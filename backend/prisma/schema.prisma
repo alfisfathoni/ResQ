@@ -45,6 +45,8 @@ enum IncidentCategory {
   OTHER
   HARASSMENT
   PUBLIC_FACILITY
+  STREETLIGHT_OUT
+  CCTV_BROKEN
 
   @@map("incident_category")
 }
@@ -181,6 +183,7 @@ model EmergencyContact {
   userId      String   @map("user_id")
   contactName String   @map("contact_name") @db.VarChar(255)
   phoneNumber String   @map("phone_number") @db.VarChar(20)
+  relationship String? @db.VarChar(50)
   priority    Int      @db.SmallInt
   createdAt   DateTime @default(now()) @map("created_at")
 

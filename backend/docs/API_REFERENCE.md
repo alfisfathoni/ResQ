@@ -183,10 +183,12 @@ Halaman HTML minimal (ramah HP) di root aplikasi, **bukan** di bawah `/api`. Hea
 Aturan bisnis & validasi:
 - `contactName` — wajib (create), maks 255.
 - `phoneNumber` — wajib (create), pola `^\+?\d{7,15}$`, **unik di antara kontak milik user**.
-- `priority` — wajib (create), integer **1-5**, **unik per user**.
+- `relationship` — opsional, string atau `null`, di-trim, maks 50 karakter.
+- `priority` — opsional (create), integer **1-5**, **unik per user**. Jika tidak dikirim, server memberi nilai terkecil yang belum dipakai.
 - Maksimal **5 kontak per user** (melebihi → **400**).
 - Konflik priority/phone → **409**. Kontak milik user lain atau tidak ada → **404**.
-- PUT bersifat parsial: minimal satu dari `contactName`/`phoneNumber`/`priority`.
+- Semua respons kontak menyertakan `relationship` (bisa `null`). PUT bersifat parsial: minimal satu dari `contactName`/`phoneNumber`/`priority`/`relationship`.
+- Pembuatan tanpa `priority` diserialisasi per user dalam transaksi. Penulis di luar aplikasi tidak dilindungi constraint unik database.
 
 ---
 
@@ -209,8 +211,8 @@ Baca bersifat **publik** untuk semua user terautentikasi (feed sosial); ubah/hap
 | DELETE | `/:id/comments/:commentId` | 200 | Hapus komentar (penulis atau ADMIN) |
 
 ### Payload POST / PUT
-- `category` — wajib saat POST, salah satu enum: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY`.
-- `title` — wajib saat POST, maks 255.
+- `category` — wajib saat POST, salah satu enum: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY, STREETLIGHT_OUT, CCTV_BROKEN`.
+- `title` — opsional saat POST, maks 255. Jika tidak dikirim, kosong, atau hanya whitespace, server membuat `Laporan <label kategori>` dalam Bahasa Indonesia. Jika dikirim non-kosong, nilai di-trim. Pada PUT, `title` tetap tidak boleh kosong.
 - `description` — opsional, string atau `null`.
 - `latitude` — wajib saat POST, angka/numeric string dalam rentang **-90..90**.
 - `longitude` — wajib saat POST, angka/numeric string dalam rentang **-180..180**.
@@ -396,7 +398,7 @@ Aturan bisnis & validasi:
 - Baris `REJECTED` di arah yang sama akan "dihidupkan" kembali menjadi `PENDING`.
 - Accept/reject: hanya addressee; bukan addressee atau tidak ada → **404**; bukan `PENDING` lagi → **409**.
 - DELETE: baris tidak ada / bukan `ACCEPTED` / tidak melibatkan user → **404**.
-- Respons menyertakan preview user (`requester`/`addressee`: id, fullName, username, profilePicture).
+- Respons GET `/` menyertakan `phoneNumber` hanya pada preview teman yang ACCEPTED (bukan preview pembaca). Respons permintaan masuk, permintaan baru, accept/reject, dan preview requester/addressee non-ACCEPTED tidak menyertakan nomor telepon.
 - Efek samping: kirim permintaan → notifikasi `FRIEND_REQUEST`; accept → notifikasi `FRIEND_ACCEPTED` (best-effort, tidak membatalkan operasi utama).
 
 ---
@@ -518,7 +520,7 @@ Aturan:
 
 ## Utilitas User — `/api/users` (semua butuh auth)
 
-Hanya mengembalikan field publik (`id, fullName, username, profilePicture, createdAt`). Field sensitif (password, email, phone, role, isVerified, lokasi) tidak pernah dikembalikan.
+Pencarian dan daftar teman milik user lain mengembalikan field publik (`id, fullName, username, profilePicture, createdAt`) tanpa `phoneNumber`. Detail `GET /:id` menyertakan `phoneNumber` hanya bila `friendshipStatus = FRIENDS`. `GET /:id/friends` tidak menyertakan nomor telepon.
 
 | Method | Path | Status sukses | Keterangan |
 | --- | --- | --- | --- |
@@ -529,6 +531,7 @@ Hanya mengembalikan field publik (`id, fullName, username, profilePicture, creat
 Aturan:
 - `q` — wajib & non-kosong → jika tidak **422**.
 - `friendshipStatus` bernilai salah satu: `FRIENDS`, `PENDING_SENT`, `PENDING_RECEIVED`, `NONE` (status `REJECTED` disembunyikan sebagai `NONE`).
+- `phoneNumber` pada detail hanya hadir untuk teman `ACCEPTED` dari pembaca; tidak hadir untuk diri sendiri, non-teman, permintaan pending, pencarian, atau daftar teman milik user lain.
 - User tidak ada (detail / friends) → **404**.
 - Route literal `/search` dideklarasikan sebelum route `/:id`.
 
@@ -759,7 +762,7 @@ Contoh bentuk respons (nilai contoh nol):
     "reports": {
       "total": 0, "last24h": 0, "last7Days": 0,
       "byStatus": { "SUBMITTED": 0, "IN_REVIEW": 0, "FORWARDED": 0, "RESOLVED": 0, "REJECTED": 0 },
-      "byCategory": { "CRIME": 0, "ACCIDENT": 0, "FIRE": 0, "MEDICAL": 0, "DISASTER": 0, "SUSPICIOUS": 0, "OTHER": 0, "HARASSMENT": 0, "PUBLIC_FACILITY": 0 }
+      "byCategory": { "CRIME": 0, "ACCIDENT": 0, "FIRE": 0, "MEDICAL": 0, "DISASTER": 0, "SUSPICIOUS": 0, "OTHER": 0, "HARASSMENT": 0, "PUBLIC_FACILITY": 0, "STREETLIGHT_OUT": 0, "CCTV_BROKEN": 0 }
     },
     "sos": {
       "total": 0, "active": 0, "last24h": 0,
