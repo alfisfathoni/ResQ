@@ -14,7 +14,6 @@ const { ServiceError } = require("../utils/service-error");
 const GUIDE_FIELDS = {
   id: true,
   title: true,
-  category: true,
   content: true,
   thumbnail: true,
   createdAt: true,
@@ -23,14 +22,13 @@ const GUIDE_FIELDS = {
 
 /**
  * Create a guide. Intended for admin-gated routes only.
- * @param {object} data - Sanitized { title, category, content, thumbnail? }.
+ * @param {object} data - Sanitized { title, content, thumbnail? }.
  * @returns {Promise<object>} The created guide.
  */
 async function createGuide(data) {
   return prisma.guide.create({
     data: {
       title: data.title,
-      category: data.category,
       content: data.content,
       thumbnail: data.thumbnail ?? null,
     },
@@ -84,7 +82,7 @@ async function getGuideById(guideId) {
  *
  * Returns 404 if the guide does not exist.
  * @param {string} guideId
- * @param {object} updates - Sanitized subset of { title, category, content, thumbnail }.
+ * @param {object} updates - Sanitized subset of { title, content, thumbnail }.
  * @returns {Promise<object>} The updated guide.
  */
 async function updateGuide(guideId, updates) {

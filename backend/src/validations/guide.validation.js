@@ -4,9 +4,6 @@
 // request body and returns { valid, errors, data } where `data` holds the
 // sanitized values the service should persist.
 
-// Valid GuideCategory enum values (must match prisma/schema.prisma exactly).
-const GUIDE_CATEGORIES = ["SAFETY", "FIRST_AID", "DISASTER", "EMERGENCY", "LEGAL"];
-
 function isNonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -14,7 +11,7 @@ function isNonEmptyString(value) {
 /**
  * Validate the POST /api/guides payload.
  *
- * title, category, and content are required; thumbnail is optional and may be
+ * title and content are required; thumbnail is optional and may be
  * null (to indicate "no thumbnail").
  * @param {object} body
  * @returns {{ valid: boolean, errors: Record<string,string>, data: object }}
@@ -31,15 +28,6 @@ function validateCreateGuide(body = {}) {
     errors.title = "Title must be at most 255 characters.";
   } else {
     data.title = title;
-  }
-
-  // category
-  if (!isNonEmptyString(body.category)) {
-    errors.category = "Category is required.";
-  } else if (!GUIDE_CATEGORIES.includes(body.category)) {
-    errors.category = `Category must be one of: ${GUIDE_CATEGORIES.join(", ")}.`;
-  } else {
-    data.category = body.category;
   }
 
   // content
@@ -72,7 +60,7 @@ function validateCreateGuide(body = {}) {
 /**
  * Validate the PUT /api/guides/:id payload (partial update).
  *
- * Any subset of { title, category, content, thumbnail } may be provided, but
+ * Any subset of { title, content, thumbnail } may be provided, but
  * at least one is required and each supplied value must pass its field rules.
  * @param {object} body
  * @returns {{ valid: boolean, errors: Record<string,string>, data: object }}
@@ -89,14 +77,6 @@ function validateUpdateGuide(body = {}) {
       errors.title = "Title must be at most 255 characters.";
     } else {
       data.title = title;
-    }
-  }
-
-  if (body.category !== undefined) {
-    if (!GUIDE_CATEGORIES.includes(body.category)) {
-      errors.category = `Category must be one of: ${GUIDE_CATEGORIES.join(", ")}.`;
-    } else {
-      data.category = body.category;
     }
   }
 
@@ -124,7 +104,7 @@ function validateUpdateGuide(body = {}) {
   // Reject an empty update body.
   if (Object.keys(data).length === 0 && Object.keys(errors).length === 0) {
     errors._ =
-      "Provide at least one field to update (title, category, content, or thumbnail).";
+      "Provide at least one field to update (title, content, or thumbnail).";
   }
 
   return {
