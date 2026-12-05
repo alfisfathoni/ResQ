@@ -10,7 +10,7 @@
 // What it seeds:
 //   1. ADMIN account (from ADMIN_* env vars).
 //   2. Safety guides from prisma/seed/guides.json (created only if missing,
-//      matched by title + category so admin edits are never overwritten).
+//      matched by title so admin edits are never overwritten).
 //   3. Public-safety facilities (Jabodetabek) from prisma/seed/facilities.json
 //      (created only if missing, matched by name + type + coordinates rounded
 //      to six decimals so distinct locations with the same name are retained).
@@ -37,7 +37,6 @@ const USERNAME_REGEX = /^[a-zA-Z0-9_.]+$/;
 const MAX_PASSWORD_BYTES = 72;
 const RECOMMENDED_ADMIN_PASSWORD_LENGTH = 12;
 
-const GUIDE_CATEGORIES = ["SAFETY", "FIRST_AID", "DISASTER", "EMERGENCY", "LEGAL"];
 
 // Same values as src/validations/facility.validation.js (enum FacilityType).
 const { FACILITY_TYPES } = require("../src/validations/facility.validation");
@@ -233,7 +232,7 @@ async function seedAdmin({ admin, resetAdminPassword }) {
 /**
  * Load and sanity-check the guide content file.
  * `content` may be an array of lines (joined with newlines) or a string.
- * @returns {{ title: string, category: string, content: string }[]}
+ * @returns {{ title: string, content: string }[]}
  */
 function loadGuides() {
   const raw = require(path.join(__dirname, "seed", "guides.json"));
@@ -246,22 +245,18 @@ function loadGuides() {
     const content = Array.isArray(item.content) ? item.content.join("\n") : item.content;
 
     if (!title || title.length > 255) throw new SeedError(`${label}: invalid title.`);
-    if (!GUIDE_CATEGORIES.includes(item.category)) {
-      throw new SeedError(`${label}: category must be one of ${GUIDE_CATEGORIES.join(", ")}.`);
-    }
     if (typeof content !== "string" || content.trim() === "") {
       throw new SeedError(`${label}: content is empty.`);
     }
-    const key = `${item.category}::${title}`;
-    if (seen.has(key)) throw new SeedError(`${label}: duplicate title + category.`);
-    seen.add(key);
+    if (seen.has(title)) throw new SeedError(`${label}: duplicate title.`);
+    seen.add(title);
 
-    return { title, category: item.category, content: content.trim() };
+    return { title, content: content.trim() };
   });
 }
 
 /**
- * Create guides that do not exist yet (matched by title + category).
+ * Create guides that do not exist yet (matched by title).
  * Existing guides are never modified, so admin edits are preserved.
  * @returns {Promise<{ created: number, skipped: number }>}
  */
@@ -270,7 +265,7 @@ async function seedGuides() {
   let skipped = 0;
   for (const guide of loadGuides()) {
     const exists = await prisma.guide.findFirst({
-      where: { title: guide.title, category: guide.category },
+      where: { title: guide.title },
       select: { id: true },
     });
     if (exists) {

@@ -110,7 +110,6 @@ const nullableString = { type: "string", nullable: true };
 
 const enums = {
   UserRole: ["USER", "ADMIN"],
-  GuideCategory: ["SAFETY", "FIRST_AID", "DISASTER", "EMERGENCY", "LEGAL"],
   IncidentCategory: [
     "CRIME", "ACCIDENT", "FIRE", "MEDICAL", "DISASTER",
     "SUSPICIOUS", "OTHER", "HARASSMENT", "PUBLIC_FACILITY",
@@ -383,7 +382,6 @@ const schemas = {
     properties: {
       id: { type: "string" },
       title: { type: "string" },
-      category: ref("GuideCategory"),
       content: { type: "string" },
       thumbnail: nullableString,
       createdAt: timestamp,
@@ -394,7 +392,6 @@ const schemas = {
     type: "object",
     properties: {
       title: { type: "string", maxLength: 255, example: "Pertolongan pertama luka bakar" },
-      category: ref("GuideCategory"),
       content: { type: "string", example: "Alirkan air bersih selama 20 menit..." },
       thumbnail: { type: "string", nullable: true },
     },
@@ -988,7 +985,7 @@ const paths = {
       responses: { 200: paged("Guides, newest first.", ref("Guide")), ...errs(500) },
     }),
     post: op(T.guides, "Create a guide (admin)", {
-      requestBody: body({ allOf: [ref("GuideInput"), { required: ["title", "category", "content"] }] }),
+      requestBody: body({ allOf: [ref("GuideInput"), { required: ["title", "content"] }] }),
       responses: { 201: ok("Guide created.", ref("Guide")), ...errs(401, 403, 422, 500) },
     }),
   },

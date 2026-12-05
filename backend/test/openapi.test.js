@@ -85,7 +85,7 @@ test("OpenAPI spec is structurally valid", () => {
 
   for (const name of [
     "SuccessResponse", "PaginatedResponse", "ErrorResponse",
-    "UserRole", "GuideCategory", "IncidentCategory", "ReportStatus", "SosCategory",
+    "UserRole", "IncidentCategory", "ReportStatus", "SosCategory",
     "SosStatus", "FacilityType", "FriendshipStatus", "NotificationType", "MediaType",
   ]) {
     assert.ok(openapiSpec.components.schemas[name], `missing schema ${name}`);

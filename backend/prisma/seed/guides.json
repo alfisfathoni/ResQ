@@ -1,7 +1,6 @@
 [
   {
     "title": "Tips Keselamatan Saat Bepergian",
-    "category": "SAFETY",
     "content": [
       "Persiapan sebelum berangkat:",
       "1. Beri tahu keluarga atau teman tentang tujuan, rute, dan perkiraan jam tiba. Aktifkan fitur berbagi lokasi di ResQ ke teman yang Anda percaya.",
@@ -22,7 +21,6 @@
   },
   {
     "title": "Menghadapi Pelecehan di Tempat Umum",
-    "category": "SAFETY",
     "content": [
       "Pelecehan bukan kesalahan korban. Keselamatan Anda adalah prioritas utama.",
       "",
@@ -44,7 +42,6 @@
   },
   {
     "title": "Pertolongan Pertama pada Luka dan Perdarahan",
-    "category": "FIRST_AID",
     "content": [
       "Sebelum menolong, pastikan lokasi aman bagi Anda dan korban. Cuci tangan atau pakai sarung tangan bila tersedia.",
       "",
@@ -70,7 +67,6 @@
   },
   {
     "title": "Pertolongan Pertama pada Orang Pingsan",
-    "category": "FIRST_AID",
     "content": [
       "1. Pastikan lokasi aman. Panggil nama korban dan tepuk bahunya dengan lembut untuk melihat apakah ada respons.",
       "2. Jika tidak merespons, minta orang lain menghubungi 118 (ambulans) atau 112 (darurat umum). Bila sendirian, hubungi sendiri.",
@@ -89,7 +85,6 @@
   },
   {
     "title": "Bantuan Hidup Dasar (CPR) untuk Dewasa",
-    "category": "FIRST_AID",
     "content": [
       "Gunakan langkah ini bila korban dewasa tidak merespons dan tidak bernapas atau napasnya tidak normal.",
       "",
@@ -110,7 +105,6 @@
   },
   {
     "title": "Pertolongan Pertama pada Tersedak",
-    "category": "FIRST_AID",
     "content": [
       "Tanda tersedak berat: korban tidak dapat bicara, batuk, atau bernapas; memegang leher; wajah tampak biru atau pucat.",
       "",
@@ -134,7 +128,6 @@
   },
   {
     "title": "Apa yang Dilakukan Saat Gempa Bumi",
-    "category": "DISASTER",
     "content": [
       "Saat gempa terjadi, ingat tiga langkah: merunduk, berlindung, dan bertahan.",
       "",
@@ -163,7 +156,6 @@
   },
   {
     "title": "Evakuasi Saat Kebakaran",
-    "category": "DISASTER",
     "content": [
       "Jika melihat api atau asap:",
       "1. Beri tahu orang di sekitar dan aktifkan alarm kebakaran bila ada.",
@@ -189,7 +181,6 @@
   },
   {
     "title": "Keselamatan Saat Banjir",
-    "category": "DISASTER",
     "content": [
       "Sebelum banjir:",
       "1. Pantau informasi cuaca dan peringatan resmi dari pihak berwenang.",
@@ -215,7 +206,6 @@
   },
   {
     "title": "Cara Menghubungi Layanan Darurat dengan Efektif",
-    "category": "EMERGENCY",
     "content": [
       "Nomor darurat yang digunakan di ResQ:",
       "- 112: darurat umum",
@@ -241,7 +231,6 @@
   },
   {
     "title": "Menyiapkan Tas Siaga dan Rencana Darurat",
-    "category": "EMERGENCY",
     "content": [
       "Persiapan yang baik membantu Anda bergerak cepat saat keadaan darurat.",
       "",
@@ -265,7 +254,6 @@
   },
   {
     "title": "Langkah Dasar Melapor Jika Menjadi Korban Kejahatan atau Pelecehan",
-    "category": "LEGAL",
     "content": [
       "Anda berhak mencari bantuan. Menjadi korban bukan kesalahan Anda.",
       "",
@@ -286,7 +274,6 @@
   },
   {
     "title": "Menyimpan dan Mengamankan Bukti",
-    "category": "LEGAL",
     "content": [
       "Bukti yang terjaga membantu proses pelaporan. Lakukan hanya bila aman bagi Anda.",
       "",
