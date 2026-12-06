@@ -3,18 +3,23 @@
 // Same hand-rolled pattern as the other validators: each returns
 // { valid, errors, data } with `data` holding sanitized values.
 
-// Valid IncidentCategory enum values (must match prisma/schema.prisma exactly).
-const INCIDENT_CATEGORIES = [
-  "CRIME",
-  "ACCIDENT",
-  "FIRE",
-  "MEDICAL",
-  "DISASTER",
-  "SUSPICIOUS",
-  "OTHER",
-  "HARASSMENT",
-  "PUBLIC_FACILITY",
-];
+const { IncidentCategory } = require("@prisma/client");
+
+// Derive allowed values from Prisma so validators follow the schema enum.
+const INCIDENT_CATEGORIES = Object.values(IncidentCategory);
+const INCIDENT_CATEGORY_LABELS = {
+  CRIME: "Kejahatan",
+  ACCIDENT: "Kecelakaan",
+  FIRE: "Kebakaran",
+  MEDICAL: "Darurat Medis",
+  DISASTER: "Bencana",
+  SUSPICIOUS: "Aktivitas Mencurigakan",
+  HARASSMENT: "Pelecehan",
+  PUBLIC_FACILITY: "Fasilitas Publik",
+  STREETLIGHT_OUT: "Lampu Jalan Mati",
+  CCTV_BROKEN: "CCTV Rusak",
+  OTHER: "Lainnya",
+};
 
 // Complete ReportStatus enum (must match prisma/schema.prisma exactly).
 // Kept for callers that need the full enum; not used for feed filters.
@@ -87,16 +92,21 @@ function validateCreateReport(body = {}) {
     data.category = body.category;
   }
 
-  // title
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  if (!isNonEmptyString(title)) {
-    errors.title = "Title is required.";
-  } else if (title.length > 255) {
-    errors.title = "Title must be at most 255 characters.";
+  // title (optional; derive a localized title from category when blank)
+  if (body.title !== undefined && body.title !== null && typeof body.title !== "string") {
+    errors.title = "Title must be a string.";
   } else {
-    data.title = title;
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const finalTitle =
+      title || (data.category ? `Laporan ${INCIDENT_CATEGORY_LABELS[data.category]}` : "");
+    if (!finalTitle) {
+      errors.title = "Title cannot be generated without a valid category.";
+    } else if (finalTitle.length > 255) {
+      errors.title = "Title must be at most 255 characters.";
+    } else {
+      data.title = finalTitle;
+    }
   }
-
   // description (optional)
   if (body.description !== undefined && body.description !== null) {
     if (typeof body.description !== "string") {
@@ -336,6 +346,7 @@ function validateFeedQuery(query = {}) {
 
 module.exports = {
   INCIDENT_CATEGORIES,
+  INCIDENT_CATEGORY_LABELS,
   REPORT_STATUSES,
   FEED_STATUSES,
   validateCreateReport,

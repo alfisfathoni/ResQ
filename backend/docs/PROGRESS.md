@@ -7,22 +7,23 @@
 
 ## Ringkasan (kondisi backend saat ini)
 
-Backend ResQ kini memiliki **sebelas modul fitur yang berfungsi penuh** end-to-end (route → controller → service → validasi → Prisma):
-**Authentication (termasuk User Profile)**, **Emergency Contact**, **Incident Report**, **Report Media**, **Guide**, **Friendship**, **Notification**, **Sharing Session** (+ Lokasi Live, R-1.2), **User Utility**, **SOS** (R-1.3), dan **Facility** (baca, R-2.1). Semua model lama, `SosAlert`, `Facility` (baca), serta `ReportLike` dan `ReportComment` (R-3.1, bagian modul Incident Report) sudah memiliki API; CRUD admin fasilitas menyusul di roadmap 2.3.
+Kode menyediakan route dan service untuk Authentication/Profile, Emergency Contact, Incident Report beserta media/like/komentar, Guide, Friendship, Notification, Sharing Session dan lokasi live, User Utility, SOS, hotspots, pencarian serta CRUD admin Facility, Admin SOS/Stats, Admin Report, dan Admin User. Dokumentasi Swagger/OpenAPI juga terpasang. Jumlah router Express di `src/routes/` adalah 18, termasuk router halaman browser.
+
+**S1 ✅ (kode):** relationship kontak darurat, prioritas create otomatis, judul laporan bawaan, kategori laporan STREETLIGHT_OUT/CCTV_BROKEN, dan paparan phoneNumber terbatas pada teman ACCEPTED. Migrasi `20261202220000_s1_userflow_support` hanya dibuat sebagai SQL penambahan; **belum diterapkan**. Penerapan menunggu pemeriksaan dan tindakan manusia.
 
 Infrastruktur lintas-sistem & keamanan:
 - **Security Middlewares (Turn 2)**:
   - **Helmet**: proteksi HTTP security headers global di `app.js`.
   - **Morgan**: HTTP request logging (`dev` format).
-  - **Rate Limiting**: `express-rate-limit` pada endpoint autentikasi publik (maks 20 req / 15 mnt), `POST /api/sos` (5 / menit per user), dan `PUT /api/location` (30 / menit per user; `LOCATION_RATE_LIMIT_MAX`).
+  - **Rate Limiting**: `express-rate-limit` pada register/login/forgot/reset (default 20 req / 15 mnt), resend-verification (5), refresh (100), `POST /api/sos` (5 / menit per user), dan `PUT /api/location` (default 30 / menit per user; batas dapat diatur lewat env).
 - **Standardized Pagination (Turn 2)**:
   - Utility `utils/pagination.js` (`parsePagination`, `buildPaginationMeta`) menormalisasi `page` & `limit` (default: 1 & 10, batas maksimal: 50).
   - Response helper `sendPaginated` di `utils/response.js` mengembalikan struktur `{ status: "success", data: [...], meta: { page, limit, total, totalPages } }`.
-  - Terintegrasi di seluruh listing endpoint (reports, guides, notifications, friendships, users search/friends, sharing sessions, emergency contacts, report media).
+  - Terintegrasi pada listing laporan, komentar, panduan, notifikasi, pertemanan, user search/friends, sesi berbagi, kontak darurat, media laporan, dan endpoint admin SOS/reports/users.
 - **Global error handler** (`middleware/error.middleware.js`) terpasang paling akhir di `app.js`.
 - **Shared ServiceError** (`utils/service-error.js`) menggantikan duplikasi per-service.
 - **asyncHandler** (`utils/async-handler.js`) membungkus seluruh controller CRUD (auth controller tetap `try/catch` lokal).
-- **Role middleware** (`authorize`, `isAdmin`) sudah diimplementasikan dan dipakai di route admin Guide.
+- **Role middleware** (`authorize`, `isAdmin`) dipakai di route tulis Guide dan Facility serta seluruh router admin SOS/Stats, Report, dan User.
 - **Notification business integration**: event pertemanan & sharing session membuat notifikasi secara best-effort.
 
 - **API Documentation interaktif (T16 / R-3.5)**: Swagger UI di `GET /api-docs` dan spesifikasi OpenAPI 3.0 mentah di `GET /api-docs.json` (publik, tanpa token).
@@ -44,21 +45,25 @@ Legenda status:
 | Phase 1 — Item 6 | User Utility Module | ✅ |
 | Phase 2 — Item 1 | Notification Business Integration | ✅ |
 | Phase 2 — Item 2 | Global Error Handling | ✅ |
+| Phase 2 — Item 3 / T16 | Swagger/OpenAPI | ✅ (implementasi; runtime perlu diverifikasi setelah dependency tersedia) |
 | Turn 2 (T2) — 0.2 | Core Security & Logging (Helmet, Morgan, Rate Limit) | ✅ |
 | Turn 2 (T2) — 0.3 | Standardized Pagination & Metadata Response | ✅ |
 | Turn 4 (T4) — 0.7 | `resend-verification`, halaman reset password, verify-email HTML, flag `AUTO_VERIFY_EMAIL` | ✅ |
-| Turn 5 (T5) — 0.8 | Persiapan deploy (bagian kode + panduan): `trust proxy`, redaksi token di log, rate limit dapat diatur, `DEPLOYMENT.md`. **Deploy belum dilakukan.** | ✅ (kode) / ⬜ (deploy) |
+| Turn 5 (T5) — 0.8 | Persiapan deploy (bagian kode + panduan): `trust proxy`, redaksi token di log, rate limit dapat diatur, `DEPLOYMENT.md` | ✅ (kode) / perlu diverifikasi (status deploy) |
 | Turn 6 (T6) — 0.9 | Postman collection + environment (`postman/`) dan README akar (`README.md`) | ✅ |
 | Turn 7 (T7) — 1.3 | Modul SOS (`/api/sos`) + util normalisasi nomor telepon (`utils/phone.js`) | ✅ |
 | Turn 9 (T9) — 1.2 | Lokasi live + Safe Companion (`PUT /api/location`, `GET /sharing-sessions/:id/location`, `ownerLocation`, expiry lazy, `arrived`) | ✅ |
 | Turn 10 (T10) — 2.1 | Fasilitas: `GET /api/facilities` (Haversine, `$queryRaw`) + `GET /api/facilities/:id` + seed awal 77 fasilitas Jabodetabek | ✅ |
+| R-2.2 — Hotspots | `GET /api/reports/hotspots`; agregat anonim per grid, filter radius dan hari, hanya laporan bukan `REJECTED` | ✅ (route, controller, service, validasi ada) |
+| R-2.3a — Admin SOS dan statistik (T11) | `/api/admin/sos` (list/detail/resolve) dan `/api/admin/stats`; route memakai `authenticate` lalu `isAdmin` | ✅ (kode ada) |
+| R-2.3b — Admin laporan, user, dan fasilitas (T12) | `/api/admin/reports` (moderasi dan hapus), `/api/admin/users` (read-only), POST/PUT/DELETE `/api/facilities` untuk admin | ✅ (kode ada) |
 | F1 — Audit T8-T10 | Perbaikan `REJECTED`, limiter lokasi, jarak 2 desimal, bentuk/hitungan laporan, privasi profil, Postman, dan dokumentasi | ✅ (termasuk verifikasi PostgreSQL read-only Task 6b) |
 | F2 — Sumber data fasilitas OSM | Skrip fetch per jenis dengan retry dan `--bbox`; batas `POLICE` 80 / `HOSPITAL` 80 / `CLINIC` 100 / `FIRE_STATION` 50 / `BUS_STOP` 200 / `TRAIN_STATION` 80; `CLINIC`: `amenity=clinic`, `healthcare=clinic/centre`; checker target 8 per jenis/80 total; seed additive-only mencocokkan nama+jenis+koordinat bulat 6 desimal; atribusi dan panduan OSM | ✅ (kode & skrip; dataset belum diganti) |
-| T13 — Tes otomatis minimal (auth, reports, SOS) | Node.js built-in test runner (`npm test`); tes validator/middleware auth dan login, privasi/akses report, validasi dan resolusi SOS menggunakan mock Prisma; tidak membutuhkan database atau dependensi baru | ✅ (13 tes lokal lulus) |
-| T14 — 3.1 Like dan komentar laporan | `POST/DELETE /api/reports/:id/like` (idempoten), `GET/POST /api/reports/:id/comments` (paginasi, maks 500 karakter), `DELETE /api/reports/:id/comments/:commentId` (penulis atau ADMIN); aturan visibilitas `REJECTED` sama dengan detail; 6 tes baru dengan mock Prisma | ✅ (19 tes lokal lulus; belum diuji pada PostgreSQL asli) |
-| T15 — 3.2 Seed data demo | `prisma/seed/demo.json` + `seedDemoData()` di `prisma/seed.js` (hanya bila `SEED_DEMO_PASSWORD` terisi): 3 user demo, 6 kontak darurat, 3 pertemanan `ACCEPTED`, 22 laporan Jabodetabek (9 kategori, 4 status, anonim/tidak), klaster hotspots `HIGH`/`MEDIUM`/`LOW`, 12 like, 7 komentar, 6 SOS (1 `ACTIVE`). Idempoten dan additive-only | ✅ (diuji pada PostgreSQL 17 lokal: seed 2x tanpa duplikasi, hotspots menghasilkan HIGH 10 / MEDIUM 5 / LOW) |
-| T15 — 3.3 Database export | `database/resq_dump.sql` (pg_dump `--no-owner --no-privileges --clean --if-exists`) + `npm run db:dump` (`scripts/db-dump.js`); restore didokumentasikan di README dan PROJECT_OVERVIEW | ✅ (direstore ke DB kosong tanpa error; jumlah baris semua tabel sama; `migrate deploy` tanpa migrasi tertunda; server + login/feed/hotspots/admin SOS OK pada DB hasil restore) |
-| Phase 2 — Item 3 / T16 — R-3.5 | API Documentation (Swagger/OpenAPI): `GET /api-docs` (Swagger UI) + `GET /api-docs.json`; spesifikasi di `src/docs/openapi.js` mencakup 74 operasi, `bearerAuth`, envelope standar, dan enum; CSP khusus `/api-docs`; tes cakupan route | ✅ (23 tes lokal lulus; spesifikasi lolos `swagger-parser`; UI dirender di Chrome headless tanpa pelanggaran CSP) |
+| T13 — Tes otomatis minimal (auth, reports, SOS) | Runner bawaan Node (`node:test`); tes auth, reports, SOS dan OpenAPI tersedia di `test/` | 🟡 (di giliran sinkronisasi, `npm test` gagal memuat `swagger-ui-express` yang belum terpasang di `node_modules`; 19 tes lain lulus) |
+| T14 — 3.1 Like dan komentar laporan | Route/service/validasi like dan komentar; like idempoten, komentar maks 500 karakter, penghapusan oleh penulis atau ADMIN; tes service memakai mock Prisma | ✅ (kode dan berkas tes ada; operasi database tidak diverifikasi di sini) |
+| T15 — 3.2 Seed data demo | `prisma/seed/demo.json` dan `seedDemoData()` di `prisma/seed.js`, aktif bila `SEED_DEMO_PASSWORD` terisi; data ditambahkan secara idempoten | ✅ (kode dan fixture ada; seed tidak dijalankan pada giliran ini) |
+| T15 — 3.3 Database export | `database/resq_dump.sql` dan `npm run db:dump` (`scripts/db-dump.js`); langkah restore ada di README dan PROJECT_OVERVIEW | ✅ (skrip dan dump ada; restore tidak diverifikasi pada giliran ini) |
+| T16 — R-3.5 Swagger/OpenAPI | `GET /api-docs` dan `/api-docs.json`; spec di `src/docs/openapi.js`, terdaftar di `app.js`, dependency `swagger-ui-express` terdaftar di `package.json` | ✅ (kode ada; uji runtime perlu diulang setelah dependency tersedia) |
 
 ## Status Per Fitur
 
@@ -66,15 +71,19 @@ Legenda status:
 | --- | --- | --- |
 | **Authentication** | ✅ | register, login (email/username), refresh, logout, verify-email (HTML untuk browser, JSON untuk API), resend-verification, forgot/reset-password (+ halaman browser `GET /reset-password`). Diproteksi rate limiter (default maks 20 req/15 min; resend-verification 5 req/15 min; refresh 100 req/15 min; semuanya dapat diatur lewat env). Controller auth masih `try/catch` lokal. |
 | **User Profile** | ✅ | Bagian modul auth: `GET/PUT/DELETE /api/auth/profile`. Update terbatas `fullName`, `phoneNumber`, `profilePicture`. DELETE menolak ADMIN (403). |
-| **Emergency Contact** | ✅ | CRUD penuh. Maks 5/user, `priority` unik 1-5, `phoneNumber` unik per user. Listing mendukung paginasi & meta. |
-| **Incident Report** | ✅ | CRUD penuh. `category` enum (termasuk `HARASSMENT`, `PUBLIC_FACILITY`), `isAnonymous`, `status` default `SUBMITTED` (tidak bisa diubah pelapor). Koordinat divalidasi & di-serialize ke `Number`. Feed/detail publik kecuali `REJECTED` (hanya pemilik; selain pemilik termasuk ADMIN mendapat 404); `/mine` tetap memuat `REJECTED` sendiri. Item memuat `isMine` dan hitungan sosial dari relasi; jarak 2 desimal. PUT/DELETE owner-only. Listing mendukung paginasi & meta. |
+| **Emergency Contact** | ✅ | CRUD penuh. Maks 5/user, `priority` unik 1-5 dan otomatis memilih nilai terkecil yang bebas saat create bila tidak dikirim, `relationship` opsional maks 50, `phoneNumber` unik per user. Operasi create/update memakai advisory lock per user di transaksi. Listing mendukung paginasi & meta. |
+| **Incident Report** | ✅ | Feed publik, `/mine`, detail, CRUD owner-only; title create opsional dengan label lokal bawaan; enum IncidentCategory memuat STREETLIGHT_OUT dan CCTV_BROKEN; `REJECTED` terbatas pada pemilik; anonimitas author; hitungan like/komentar; hotspot agregat anonim; like/unlike idempoten dan komentar (maks 500 karakter). Admin dapat melihat identitas author pada moderasi; route admin terpisah. |
 | **Report Media** | ✅ | Upload (Multer→Cloudinary), list, delete. Hapus asset best-effort lalu hapus baris DB. Listing mendukung paginasi & meta. |
 | **Guide** | ✅ | `GET /` & `GET /:id` publik; `POST`/`PUT`/`DELETE` admin (`authenticate` + `isAdmin`). Kategori enum `GuideCategory`. Listing mendukung paginasi & meta. |
 | **Friendship** | ✅ | request, list friends, list incoming requests, accept, reject, remove. Cek dua arah; revive `REJECTED`→`PENDING`. Listing mendukung paginasi & meta. |
 | **Notification** | ✅ | list, unread-count, read, read-all, delete. Dibuat via event bisnis (bukan endpoint create langsung). Listing mendukung paginasi & meta. |
 | **Sharing Session** | ✅ | start (`viewerIds` subset teman ACCEPTED / default semua, `durationMinutes` default 120 maks 720 → `expiresAt`, `destination`), list active (+`ownerLocation` untuk baris viewer), detail, `GET /:id/location` (viewer), stop (`arrived` → `SHARE_ARRIVED`, lokasi owner dihapus). Satu sesi aktif per owner (kunci advisory per owner). Kedaluwarsa lazy tanpa cron. Listing aktif mendukung paginasi & meta. |
 | **Lokasi Live (R-1.2)** | ✅ | `PUT /api/location` memperbarui `lastLatitude/lastLongitude/locationUpdatedAt`; **409** tanpa sesi berbagi aktif; limiter 30 request per menit per user (env `LOCATION_RATE_LIMIT_MAX`, counter per proses). |
-| **Facility (R-2.1)** | ✅ | `GET /` (wajib `lat`+`lng`; `radiusKm` default 5 maks 50; `type` banyak dipisah koma; `limit` default 30 maks 100) terurut jarak; `distanceKm` 2 desimal; `GET /:id` (404 bila tidak ada). Hanya baca; CRUD admin di roadmap 2.3. File seed masih berisi 77 fasilitas lama berkoordinat perkiraan sampai manusia menjalankan alur F2. |
+| **Facility (R-2.1, R-2.3b)** | ✅ | GET terdekat/detail untuk user; POST/PUT/DELETE hanya admin. GET memakai `lat`+`lng`, radius default 5/maks 50 km, filter jenis, limit default 30/maks 100; jarak Haversine 2 desimal. Seed OSM belum diganti otomatis; jalankan alur F2 oleh manusia untuk memperbarui data. |
+| **Hotspots (R-2.2)** | ✅ | `GET /api/reports/hotspots` memerlukan auth; agregat anonim dari laporan bukan `REJECTED`, filter `lat/lng/radiusKm/days`, maksimum 200 sel. |
+| **Admin SOS & Stats (R-2.3a / T11)** | ✅ | `/api/admin/sos` list/detail/resolve dan `/api/admin/stats`; semua memakai auth + `isAdmin`. |
+| **Admin Reports & Users (R-2.3b / T12)** | ✅ | `/api/admin/reports` list/detail/status/delete dan `/api/admin/users` read-only; role admin wajib. Moderasi menampilkan author walau laporan anonim. |
+| **Report Like & Comment (R-3.1 / T14)** | ✅ | Like/unlike idempoten; komentar list/create/delete, batas 500 karakter dan hapus oleh penulis atau admin. |
 | **User Utility** | ✅ | search (by username/fullName), detail (+`friendshipStatus`), list friends. Hanya field publik. Search & friends list mendukung paginasi & meta. |
 | **Notification Integration** | ✅ | friendship (FRIEND_REQUEST, FRIEND_ACCEPTED) & sharing session (SHARE_SESSION, SHARE_ARRIVED) membuat notifikasi best-effort via `notification.service`. |
 | **Security & Logging** | ✅ | Helmet secure headers, Morgan HTTP request logging (nilai `?token=` diganti `[REDACTED]`), express-rate-limit pada auth (batas dapat diatur via env), SOS (5/menit per user), dan lokasi (30/menit per user; `LOCATION_RATE_LIMIT_MAX`), `trust proxy` via env `TRUST_PROXY`. |
@@ -82,20 +91,20 @@ Legenda status:
 | **Global Error Handler** | ✅ | `middleware/error.middleware.js` terdaftar terakhir di `app.js`; map `ServiceError` + 500 generik tanpa bocor stack. |
 | **Shared ServiceError** | ✅ | `utils/service-error.js`; tiap service import & re-export. Tidak ada lagi duplikasi kelas. |
 | **asyncHandler** | ✅ | `utils/async-handler.js`; dipakai semua controller CRUD. Auth controller pengecualian (try/catch lokal). |
-| **Admin / Role Middleware** | ✅ | `role.middleware.js` — `authorize(...roles)` + `isAdmin`. Dipakai di route admin Guide. (Dulu placeholder 501.) |
+| **Admin / Role Middleware** | ✅ | `isAdmin` melindungi Guide write, Facility write, `/api/admin/sos`, `/api/admin/stats`, `/api/admin/reports`, dan `/api/admin/users`; seluruh router admin memakai auth lalu role check. |
 | **Upload Middleware** | ✅ | multer memory storage, limit 20MB, filter `image/*` & `video/*`. |
 | **Auth Middleware** | ✅ | verifikasi Bearer, isi `req.user = { id, role }`, gagal → 401. |
 | **Cloudinary** | ✅ | `uploadBuffer`, `deleteAsset`, `publicIdFromUrl`. |
 | **JWT** | ✅ | 4 tipe token: access, refresh, email-verification, password-reset. |
 | **Mail** | ✅ | Nodemailer (lazy), email verifikasi & reset. Link reset mengarah ke `APP_URL/reset-password?token=`. |
 | **Prisma** | ✅ | Singleton client + verifikasi `SELECT 1` saat start. Skema + migrasi `init`. |
-| **API Reference (markdown)** | ✅ | `docs/API_REFERENCE.md` mencakup seluruh 9 modul (diverifikasi ulang terhadap route/controller/validasi). |
-| **Swagger / OpenAPI (R-3.5)** | ✅ | `swagger-ui-express` di `app.js`: `GET /api-docs` (UI interaktif, tombol **Authorize** untuk Bearer JWT, *Try it out* memakai server relatif `/`) dan `GET /api-docs.json`. Spesifikasi ditulis manual di `src/docs/openapi.js`. Helmet memakai CSP longgar **hanya** untuk path `/api-docs*` (`style-src 'unsafe-inline'`, `img-src data:`, tanpa `upgrade-insecure-requests`); route lain tetap memakai CSP default helmet, dan `/reset-password` tetap memakai CSP nonce miliknya. `test/openapi.test.js` gagal bila ada route di `app.js` yang tidak tercantum di spesifikasi (atau sebaliknya). |
-| **Testing** | ✅ (T13, T14, T16) | `npm test` memakai `node:test`; 23 tes auth, reports, like/komentar laporan, SOS, dan OpenAPI lulus. Service diuji dengan mock; tidak ada koneksi atau operasi database. |
+| **API Reference (markdown)** | ✅ | `docs/API_REFERENCE.md` mendokumentasikan route API, halaman browser, hotspot, interaksi laporan, fasilitas/admin, admin SOS/stats/report/user, dan Swagger/OpenAPI. |
+| **Swagger / OpenAPI (R-3.5)** | ✅ (kode) | `swagger-ui-express` di `app.js`: `GET /api-docs` (UI interaktif, tombol **Authorize** untuk Bearer JWT, *Try it out* memakai server relatif `/`) dan `GET /api-docs.json`. Spesifikasi ditulis manual di `src/docs/openapi.js`. Helmet memakai CSP longgar **hanya** untuk path `/api-docs*` (`style-src 'unsafe-inline'`, `img-src data:`, tanpa `upgrade-insecure-requests`); route lain tetap memakai CSP default helmet, dan `/reset-password` tetap memakai CSP nonce miliknya. `test/openapi.test.js` gagal bila ada route di `app.js` yang tidak tercantum di spesifikasi (atau sebaliknya). |
+| **Testing** | 🟡 | Ada 23 deklarasi tes Node.js di `test/`. Pada verifikasi sinkronisasi, 19 lulus dan file OpenAPI gagal dimuat karena `swagger-ui-express` tidak tersedia di `node_modules`; jalankan ulang setelah dependensi terpasang. |
 | **Documentation** | ✅ | Folder `docs/` diaudit ulang & disinkronkan dengan kode pada tanggal di atas. |
-| **R-1.1 Migrasi skema** | ✅ | Migrasi tunggal `resq_extend_schema`: model baru `SosAlert`, `Facility`, `ReportLike`, `ReportComment`; field baru di `User`, `SharingSession`, `IncidentReport`; enum baru dan nilai enum tambahan. `SosAlert` kini punya API (R-1.3), `Facility` punya API baca (R-2.1), `ReportLike` dan `ReportComment` punya API (R-3.1). |
-| **Seed Data Demo (R-3.2)** | ✅ | `seedDemoData()` membaca `prisma/seed/demo.json`, memvalidasi enum, koordinat Jabodetabek, referensi user/judul, panjang komentar, dan maksimal 1 SOS `ACTIVE` per user. Sebelum `create`, setiap baris dicocokkan dengan kuncinya: laporan (user + kategori + judul + koordinat 6 desimal), SOS (user + kategori + status + koordinat; `ACTIVE` dilewati bila user sudah punya SOS aktif), komentar (laporan + penulis + isi), kontak (user + nomor/prioritas, batas 5), pertemanan (dua arah, status apa pun), like (`createMany` + `skipDuplicates`). Seed tidak memakai `deleteMany`/`truncate` dan tidak mengubah baris lama. `createdAt` relatif terhadap waktu seed (0-18 hari), sehingga masuk jendela default hotspots 30 hari. Tanpa `SEED_DEMO_PASSWORD`, user dan data demo dilewati dengan log yang jelas. |
-| **Database Export (R-3.3)** | ✅ | `database/resq_dump.sql`: struktur (10 enum, 13 tabel + `_prisma_migrations`) + data seed (1 admin, 3 user demo, 13 panduan, 567 fasilitas, data demo). Password hanya berupa hash bcrypt `$2b$`; tidak ada secret, URL database, atau refresh token. `npm run db:dump` menjalankan `pg_dump` tanpa shell (`PG_DUMP_PATH` opsional), membuang parameter URL khusus Prisma, serta menghapus `SET transaction_timeout` dan `\restrict` agar kompatibel dengan psql/PostgreSQL versi lama. Restore diuji dengan `psql -v ON_ERROR_STOP=1` ke DB kosong (juga restore ulang di atasnya) tanpa error. |
+| **R-1.1 Migrasi skema** | ✅ | Migrasi menambahkan `SosAlert`, `Facility`, `ReportLike`, `ReportComment`, field baru di `User`, `SharingSession`, `IncidentReport`, serta enum/index. Saat migrasi dibuat, model-model ini belum memiliki API; sekarang SOS, Facility, like, dan komentar digunakan route/service yang tercatat pada tugas lanjutannya. |
+| **Seed Data Demo (R-3.2)** | ✅ (kode) | `seedDemoData()` membaca `prisma/seed/demo.json`, memvalidasi data dan menambahnya secara idempoten bila `SEED_DEMO_PASSWORD` terisi. Seed tidak memakai operasi hapus. Perilaku aktual pada database tidak diverifikasi di giliran sinkronisasi ini. |
+| **Database Export (R-3.3)** | ✅ (skrip dan artefak) | `database/resq_dump.sql` tersedia; `npm run db:dump` menjalankan `pg_dump` tanpa shell, menerima `PG_DUMP_PATH`, dan membersihkan parameter URL Prisma serta baris khusus versi PostgreSQL/psql. Proses restore tidak dijalankan di giliran sinkronisasi ini. |
 | **Like & Komentar Laporan (R-3.1)** | ✅ | `POST /api/reports/:id/like` dan `DELETE` idempoten (200; `createMany` + `skipDuplicates` → `ON CONFLICT DO NOTHING`, tidak crash pada unique constraint); respons memuat `liked` dan `likeCount`. `GET /:id/comments` paginasi standar, terlama dulu, `author` whitelist publik + `isMine`; `POST` validasi `content` wajib, di-trim, maks 500 karakter (code point, sama dengan `VARCHAR(500)`) → 422; `DELETE /:id/comments/:commentId` hanya penulis atau ADMIN, selain itu 404 `"Comment not found."`. Laporan tidak ada atau `REJECTED` milik orang lain → 404 untuk semua endpoint, termasuk ADMIN. Komentar pemilik pada laporan anonim tampil tanpa `author` bagi user lain. `likeCount`/`commentCount`/`likedByMe` di feed, `/mine`, dan detail tetap dihitung dari relasi. |
 | **Feed publik laporan (T8 / R-1.4)** | ✅ | `GET /api/reports` = feed publik terbaru dulu; filter `category`, empat status publik (tanpa `REJECTED`), `days`, `lat`+`lng`+`radiusKm` (default 5, maks 50), `sort` (`latest`/`distance`). Feed dan detail mengecualikan `REJECTED` milik orang lain; `/mine` tetap memuat laporan sendiri. Filter jarak via `$queryRaw` ter-bind. Item: media pertama, anonimitas author, `isMine`, hitungan relasi, dan jarak 2 desimal. Bentuk `/mine` sama dengan feed. Verifikasi read-only PostgreSQL F1 Task 6b: `EXPLAIN` feed jarak (baris dan `COUNT`), fasilitas, serta select Prisma feed, `/mine`, dan detail semuanya OK. Nilai hasil pada data nyata dan `_count`/`likes` pada laporan yang memiliki relasi belum diverifikasi. |
 | **SOS (R-1.3)** | ✅ | `POST /` (idempoten: 201 baru / 200 diperbarui), `GET /active`, `GET /` (paginasi), `PATCH /:id/resolve`. Notifikasi `SOS_ALERT` ke teman `ACCEPTED` + pengguna yang nomornya cocok dengan kontak darurat. Rate limit 5/menit per user. |
@@ -115,7 +124,7 @@ Legenda status:
   - `GET /api/auth/verify-email`: content negotiation (`req.accepts`) — browser dapat halaman HTML, klien API tetap JSON; status code sama.
   - Util baru `utils/html-page.js` (render halaman + escape HTML + header CSP nonce dan `no-store`, karena CSP default helmet memblokir script inline).
   - Flag `AUTO_VERIFY_EMAIL` (default `false`, ditambahkan ke `.env.example`): bila `true` akun baru langsung `isVerified=true` dan email verifikasi tidak dikirim. Hanya untuk dev/demo.
-- **R-0.8 ✅ (bagian kode) Persiapan deploy: trust proxy, redaksi log, rate limit dapat diatur, panduan deploy** — **Bagian kode sudah selesai.** **Deploy itu sendiri BELUM dilakukan dan sengaja ditunda sampai mendekati demo** (belum ada URL hidup). Platform final belum dikunci (rencana: Railway), dan `DEPLOYMENT.md` berstatus DRAF yang akan diperbarui saat deploy dilakukan. Catatan: Render dan Railway gratis memblokir SMTP, jadi email di hosting kemungkinan perlu API HTTPS penyedia email (perubahan `utils/mailer.js`, belum dikerjakan). Status deploy diperbarui manual setelah layanan hidup dan checklist di `DEPLOYMENT.md` lolos.
+- **R-0.8 (bagian kode) Persiapan deploy** — kode `trust proxy`, redaksi token log, rate limit terkonfigurasi, dan panduan deploy ada di repo. Status layanan/URL deploy serta dukungan SMTP di platform target tidak dapat dipastikan dari kode dan perlu dicek manusia; `DEPLOYMENT.md` berisi langkah verifikasi dan catatan kebijakan platform yang dapat berubah.
   - `TRUST_PROXY` (angka jumlah hop, mis. `1`; `true`/`false` juga diterima; kosong = perilaku lama) → `app.set("trust proxy", ...)` di `app.js`, parser di `config/env.js`. Dengan angka, `express-rate-limit` 8.x tidak melempar galat validasi `X-Forwarded-For`; `true` hanya memunculkan peringatan `ERR_ERL_PERMISSIVE_TRUST_PROXY` di log.
   - `middleware/request-logger.middleware.js`: token morgan `safe-url` dan `safe-referrer` mengganti nilai parameter `token` menjadi `[REDACTED]` pada format `dev` dan `combined` (produksi). `console.*` lain di `src/` sudah diperiksa: tidak ada yang mencetak URL atau token.
   - Rate limit: keadaan awal hardcoded (`authLimiter` 20, `emailLimiter` 5 per 15 menit, dan `/refresh` ikut `authLimiter`). Kini `AUTH_RATE_LIMIT_MAX` (20), `EMAIL_RATE_LIMIT_MAX` (5), dan limiter terpisah `refreshLimiter` untuk `POST /api/auth/refresh` via `REFRESH_RATE_LIMIT_MAX` (100). Respons 429 tetap lewat `sendError`.
@@ -160,28 +169,26 @@ Legenda status:
 - **R-1.1 ✅ Migrasi skema tunggal (SosAlert, Facility, ReportLike, ReportComment, field baru, enum baru)** — folder migrasi `prisma/migrations/20261026053638_resq_extend_schema/`, hanya berisi penambahan (tanpa `DROP`). Perubahan:
   - Enum baru: `ReportStatus`, `SosCategory`, `SosStatus`, `FacilityType`. Nilai baru: `GuideCategory.LEGAL`, `IncidentCategory.HARASSMENT`/`PUBLIC_FACILITY`, `NotificationType.SOS_ALERT`/`SHARE_ARRIVED`.
   - `User.locationUpdatedAt`; `SharingSession.expiresAt`, `destinationName`, `destinationLatitude`, `destinationLongitude`; `IncidentReport.status` (default `SUBMITTED`), `statusNote`, `isAnonymous` (default `false`) beserta index `createdAt`, `category`, `status`, `[latitude, longitude]`.
-  - **Model baru dan field baru belum dipakai oleh API mana pun.** `SosAlert`, `Facility`, `ReportLike`, `ReportComment` baru disiapkan di database (API menyusul di tugas roadmap 1.3, 2.1, dan 3.1). Endpoint lama tidak berubah perilakunya.
+  - Pada saat migrasi dibuat, model baru disiapkan untuk tugas API berikutnya. Kondisi kode saat ini: `SosAlert` dipakai modul SOS/admin SOS/stats; `Facility` dipakai fasilitas user/admin; `ReportLike` dan `ReportComment` dipakai route interaksi laporan.
 
-## Endpoint yang tersedia (diverifikasi dari route + controller)
+## Endpoint yang tersedia (diverifikasi dari `app.js` dan `src/routes/`)
 
-- **Health**: `GET /`.
-- **Halaman browser**: `GET /reset-password?token=` (HTML).
-- **Auth** `/api/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /forgot-password`, `POST /resend-verification`, `POST /reset-password`, `GET /verify-email` (HTML/JSON), `GET /profile`*, `PUT /profile`*, `DELETE /profile`*, `POST /logout`*. (Endpoint publik dilindungi rate limiter).
-- **Emergency Contact** `/api/emergency-contacts`* : `POST /`, `GET /` (paginasi), `PUT /:id`, `DELETE /:id`.
-- **Incident Report** `/api/reports`* : `POST /`, `GET /` (paginasi), `GET /:id`, `PUT /:id`, `DELETE /:id`.
-- **Report Media** `/api/reports/:reportId/media`* : `POST /`, `GET /` (paginasi), `DELETE /:mediaId`.
-- **Guide** `/api/guides`: `GET /` (publik, paginasi), `GET /:id` (publik), `POST /` (admin), `PUT /:id` (admin), `DELETE /:id` (admin).
-- **Friendship** `/api/friendships`* : `POST /request`, `GET /` (paginasi), `GET /requests` (paginasi), `PATCH /:id/accept`, `PATCH /:id/reject`, `DELETE /:id`.
-- **Notification** `/api/notifications`* : `GET /` (paginasi), `GET /unread-count`, `PATCH /read-all`, `PATCH /:id/read`, `DELETE /:id`.
-- **Sharing Session** `/api/sharing-sessions`* : `POST /`, `GET /active` (paginasi, +`ownerLocation`), `GET /:id`, `GET /:id/location`, `PATCH /:id/stop`.
-- **Lokasi Live** `/api/location`* : `PUT /`.
-- **Fasilitas** `/api/facilities`* : `GET /` (terdekat, `limit` maks 100), `GET /:id`.
-- **User Utility** `/api/users`* : `GET /search` (paginasi), `GET /:id`, `GET /:id/friends` (paginasi).
-- **SOS** `/api/sos`* : `POST /` (201 baru / 200 diperbarui; 5 req/menit per user), `GET /active`, `GET /` (paginasi), `PATCH /:id/resolve`.
+Jumlah inventaris: **77 kombinasi method + path**, terdiri dari 74 route pada 18 berkas router dan 3 route eksplisit app (`GET /`, `GET /api-docs.json`, serta UI Swagger di `/api-docs/*`). Tabel lengkap route, middleware, dan controller untuk giliran sinkronisasi disimpan sementara di `/tmp/resq-t13-route-inventory.md`.
 
-(* = butuh `Authorization: Bearer <accessToken>`)
-
-Seluruh router di atas terdaftar di `app.js` (12 feature router + router halaman browser + health check), dan `errorHandler` global terpasang paling akhir.
+- **Health & API docs (publik)**: `GET /`, `GET /api-docs`, `GET /api-docs.json`; halaman reset `GET /reset-password`.
+- **Auth** `/api/auth`: register, login, refresh, forgot/reset password, resend/verify email, profile GET/PUT/DELETE, logout.
+- **Emergency contacts** `/api/emergency-contacts`: GET/POST, PUT/DELETE `/:id` (auth).
+- **Reports** `/api/reports`: GET feed, POST create, GET `/mine`, GET/PUT/DELETE `/:id`, POST/DELETE `/:id/like`, GET/POST `/:id/comments`, DELETE `/:id/comments/:commentId`, GET `/hotspots` (semua auth).
+- **Report media** `/api/reports/:reportId/media`: GET/POST, DELETE `/:mediaId` (auth; upload menerima file `file`).
+- **Guides** `/api/guides`: GET list/detail publik; POST/PUT/DELETE admin.
+- **Friendships** `/api/friendships`: POST `/request`, GET list/`requests`, PATCH accept/reject, DELETE `/:id` (auth).
+- **Notifications** `/api/notifications`: GET list/`unread-count`, PATCH `read-all`/`:id/read`, DELETE `/:id` (auth).
+- **Sharing sessions** `/api/sharing-sessions`: POST, GET `/active`/`:id`/`:id/location`, PATCH `/:id/stop` (auth).
+- **Location** `/api/location`: PUT (auth + limiter).
+- **Facilities** `/api/facilities`: GET list/detail (auth); POST/PUT/DELETE (auth + admin).
+- **User utility** `/api/users`: GET `/search`, `/:id`, `/:id/friends` (auth).
+- **SOS** `/api/sos`: POST (auth + limiter), GET list/`active`, PATCH `/:id/resolve` (auth).
+- **Admin SOS** `/api/admin/sos`: GET list/detail, PATCH `/:id/resolve`; **Admin Stats** `/api/admin/stats`: GET; **Admin Reports** `/api/admin/reports`: GET list/detail, PATCH status, DELETE; **Admin Users** `/api/admin/users`: GET list. Semua endpoint admin memakai `authenticate` lalu `isAdmin`.
 
 ## Detail Terverifikasi
 
@@ -214,10 +221,17 @@ Seluruh router di atas terdaftar di `app.js` (12 feature router + router halaman
   ```
 - Nilai default: `page = 1`, `limit = 10`. Batas maksimal `limit` = **50**.
 
+## Yang Belum / Perlu Diverifikasi
+
+- `npm test` belum hijau di lingkungan sinkronisasi ini: 19 tes lulus, lalu `test/openapi.test.js` gagal dimuat karena dependency `swagger-ui-express` tidak tersedia di `node_modules`. Package tercantum di `package.json`; pasang dependency dari lockfile dan ulangi suite sebelum menyatakan gate T13 lulus.
+- T17 / roadmap 3.6: uji alur penuh dari perangkat nyata dan server yang dipakai demo belum diverifikasi pada giliran dokumentasi ini.
+- Status deploy dan perilaku integrasi nyata (email, Cloudinary, database setelah restore) perlu dicek manusia di lingkungan target.
+- `prisma/seed/facilities.json` masih dataset lama; data OSM berlaku setelah manusia mengikuti prosedur F2 di `docs/DATA_SOURCES.md`.
+
 ## Rencana Lanjutan
 
-Pengerjaan selanjutnya mengikuti `docs/RESQ_BACKEND_ROADMAP.md` (Fase 0-3 dan ID tugas di sana).
+1. Jalankan ulang `npm test` setelah dependency tersedia dan tindak lanjuti kegagalannya bila ada.
+2. Selesaikan T17 / roadmap 3.6: uji alur daftar → verifikasi → SOS → berbagi lokasi → laporan → moderasi admin pada perangkat dan server demo.
+3. Perbarui status deploy dan data fasilitas setelah diverifikasi oleh manusia.
 
-- Istilah **"Phase"** di dokumen ini merujuk pekerjaan lama yang sudah selesai.
-- Istilah **"Fase"** di roadmap merujuk pekerjaan baru yang akan dikerjakan.
-- Setiap tugas roadmap yang selesai dicatat dengan menyebut ID tugasnya (contoh: "SOS (R-1.3) ✅").
+Istilah **"Phase"** merujuk pekerjaan lama; **"Fase"** merujuk roadmap. Status tugas hanya dinaikkan setelah bukti implementasi atau verifikasi yang sesuai tersedia.

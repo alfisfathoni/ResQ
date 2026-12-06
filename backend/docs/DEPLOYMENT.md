@@ -1,10 +1,10 @@
 # ResQ Backend — Panduan Deploy
 
-> **Status: DRAF.** Deploy ditunda sampai mendekati demo. Platform final belum dikunci (rencana: Railway). Beberapa platform gratis (Render, Railway) memblokir SMTP, sehingga email di hosting perlu memakai API HTTPS penyedia email. Dokumen ini akan diperbarui saat deploy dilakukan.
+> **Status panduan: DRAF.** Status deployment dan platform yang benar-benar dipakai perlu diverifikasi di hosting. Kebijakan jaringan/SMTP platform dapat berubah; cek dokumentasi resmi platform sebelum deploy.
 
 Panduan ini untuk menjalankan backend ResQ di hosting cloud supaya bisa diakses lewat HTTPS dari HP dan aplikasi Android. Ditulis untuk yang baru pertama kali deploy: ikuti urutannya dari atas ke bawah.
 
-> **Status:** tugas roadmap 0.8 (T5). Perubahan kode untuk produksi sudah ada di repo. **Deploy itu sendiri belum dilakukan**; isi URL layanan di `PROGRESS.md` setelah layanan hidup dan checklist di bagian 5 lolos.
+> **Status:** panduan ini menjelaskan persiapan T5 (roadmap 0.8). Kode pendukung deploy tersedia di repo; status layanan dan URL aktual perlu dicek langsung di platform hosting.
 
 > **Catatan penting tentang harga, kuota, dan tampilan dashboard:** semuanya bisa berubah. Selalu cek dokumentasi resmi platform sebelum memutuskan. Nama menu di dashboard bisa sedikit berbeda dari yang ditulis di sini; cari padanan istilahnya.
 
@@ -150,6 +150,7 @@ Opsi cadangan bila relay 2525 tidak bisa dipakai: instance berbayar yang mengizi
 | `AUTH_RATE_LIMIT_MAX` | opsional | Default `20` per IP per 15 menit (login, register, forgot/reset password). Naikkan (mis. `100`) bila banyak HP berbagi satu Wi-Fi saat demo |
 | `EMAIL_RATE_LIMIT_MAX` | opsional | Default `5` per IP per 15 menit (`resend-verification`) |
 | `REFRESH_RATE_LIMIT_MAX` | opsional | Default `100` per IP per 15 menit (`POST /api/auth/refresh`, dipanggil otomatis aplikasi) |
+| `LOCATION_RATE_LIMIT_MAX` | opsional | Default `30` per user per menit untuk `PUT /api/location` |
 
 ### Yang tidak diisi di hosting
 
@@ -162,7 +163,7 @@ Opsi cadangan bila relay 2525 tidak bisa dipakai: instance berbayar yang mengizi
 
 ### 5.1 Urutan
 
-1. **Pastikan database siap.** Database Neon sudah berisi migrasi dan seed (admin + panduan) dari pekerjaan lokal. Bila belum, dari laptop: `npx prisma migrate deploy` lalu `npm run seed` (seed idempoten dan hanya menambah data). Jangan jalankan seed dari hosting.
+1. **Pastikan database siap.** Database target sudah berisi migrasi dan seed yang diperlukan (admin, panduan, fasilitas, serta data demo bila digunakan) dari lingkungan lokal. Bila belum, dari laptop: `npx prisma migrate deploy` lalu `npm run seed` (seed idempoten dan hanya menambah data). Jangan jalankan seed dari hosting.
 2. **Push branch** `feat/T5-deploy-hardening` ke GitHub.
 3. **Buat Web Service** di Render dengan pengaturan di bagian 3.
 4. **Isi variabel lingkungan** di bagian 4, termasuk relay SMTP port 2525 (`SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) yang alamat pengirimnya sudah diverifikasi di penyedia. Untuk sementara `APP_URL` boleh diisi tebakan atau dikosongkan; akan diperbaiki di langkah 6.
@@ -181,7 +182,13 @@ Ganti `<BASE_URL>` dengan URL layanan (mis. `https://nama-layanan.onrender.com`)
    ```
    Harapan: status `200` dan `{"success":true,"message":"ResQ Backend API is running"}`.
 
-2. **Login admin hasil seed** (ganti dengan kredensial admin dari seed; ketik langsung di terminal tanpa menyimpannya di file atau repo)
+2. **Dokumentasi OpenAPI**
+   ```bash
+   curl -i <BASE_URL>/api-docs.json
+   ```
+   Harapan: status `200` dan JSON OpenAPI 3.0. Swagger UI tersedia di `<BASE_URL>/api-docs`.
+
+3. **Login admin hasil seed** (ganti dengan kredensial admin dari seed; ketik langsung di terminal tanpa menyimpannya di file atau repo)
    ```bash
    curl -s -X POST <BASE_URL>/api/auth/login \
      -H "Content-Type: application/json" \
@@ -189,25 +196,25 @@ Ganti `<BASE_URL>` dengan URL layanan (mis. `https://nama-layanan.onrender.com`)
    ```
    Harapan: status `200`, `data.user.role` bernilai `ADMIN`, dan ada access token.
 
-3. **Panduan keselamatan (publik)**
+4. **Panduan keselamatan (publik)**
    ```bash
    curl -s "<BASE_URL>/api/guides?limit=3"
    ```
    Harapan: `success: true` dan daftar panduan hasil seed, dengan `meta` paginasi.
 
-4. **Header keamanan Helmet**
+5. **Header keamanan Helmet**
    ```bash
    curl -sI <BASE_URL>/
    ```
    Harapan: ada antara lain `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy`, dan `Referrer-Policy`.
 
-5. **Halaman reset password terbuka**
+6. **Halaman reset password terbuka**
    ```bash
    curl -i "<BASE_URL>/reset-password?token=abc"
    ```
    Harapan: status `200` dan isi HTML ("Reset your password"). Buka juga di browser HP.
 
-6. **`resend-verification` dua kali dengan email yang sama** (gunakan email akun uji yang belum terverifikasi, atau email sembarang)
+7. **`resend-verification` dua kali dengan email yang sama** (gunakan email akun uji yang belum terverifikasi, atau email sembarang)
    ```bash
    curl -s -X POST <BASE_URL>/api/auth/resend-verification \
      -H "Content-Type: application/json" \
@@ -215,11 +222,11 @@ Ganti `<BASE_URL>` dengan URL layanan (mis. `https://nama-layanan.onrender.com`)
    ```
    Jalankan dua kali. Harapan: keduanya `200` dengan pesan generik yang sama (respons tidak membocorkan apakah email terdaftar). Pada akun yang belum terverifikasi, email masuk bila SMTP berfungsi. Batas default 5 kali per 15 menit per IP; setelah itu `429`.
 
-7. **Tes dari HP**
+8. **Tes dari HP**
    - Browser HP: buka `<BASE_URL>/` dan `<BASE_URL>/reset-password?token=abc` lewat HTTPS (tidak ada peringatan sertifikat).
    - Aplikasi: arahkan base URL aplikasi ke `<BASE_URL>`, lalu coba login (dan register bila email sudah berfungsi).
 
-8. **Pastikan token tidak muncul di log:** buka `<BASE_URL>/api/auth/verify-email?token=abc123`, lalu cari barisnya di log hosting. Harapan: `token=[REDACTED]`, bukan `abc123`.
+9. **Pastikan token tidak muncul di log:** buka `<BASE_URL>/api/auth/verify-email?token=abc123`, lalu cari barisnya di log hosting. Harapan: `token=[REDACTED]`, bukan `abc123`.
 
 ---
 

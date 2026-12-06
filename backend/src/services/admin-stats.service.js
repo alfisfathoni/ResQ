@@ -3,7 +3,8 @@
 const prisma = require("../config/prisma");
 
 const REPORT_STATUSES = ["SUBMITTED", "IN_REVIEW", "FORWARDED", "RESOLVED", "REJECTED"];
-const REPORT_CATEGORIES = ["CRIME", "ACCIDENT", "FIRE", "MEDICAL", "DISASTER", "SUSPICIOUS", "OTHER", "HARASSMENT", "PUBLIC_FACILITY"];
+const { IncidentCategory } = require("@prisma/client");
+const REPORT_CATEGORIES = Object.values(IncidentCategory);
 const SOS_STATUSES = ["ACTIVE", "RESOLVED", "CANCELLED"];
 const SOS_CATEGORIES = ["POLICE", "MEDICAL", "FIRE"];
 const FACILITY_TYPES = ["POLICE", "HOSPITAL", "CLINIC", "FIRE_STATION", "BUS_STOP", "TRAIN_STATION"];

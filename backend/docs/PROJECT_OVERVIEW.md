@@ -2,7 +2,7 @@
 
 ## Apa Ini?
 
-**ResQ Backend** adalah REST API untuk aplikasi mobile **ResQ**, sebuah aplikasi keselamatan/darurat (emergency & safety). API menangani autentikasi pengguna, kontak darurat, feed laporan insiden beserta media, panduan keselamatan, notifikasi, pertemanan, SOS, pencarian fasilitas peta, dan sesi berbagi lokasi live.
+**ResQ Backend** adalah REST API untuk aplikasi mobile **ResQ**, sebuah aplikasi keselamatan/darurat (emergency & safety). API menangani autentikasi pengguna, kontak darurat, laporan insiden beserta media/like/komentar, hotspots anonim, panduan keselamatan, notifikasi, pertemanan, SOS, pencarian fasilitas dan CRUD fasilitas admin, sesi berbagi lokasi live, serta dashboard dan moderasi admin.
 
 ## Tujuan Fungsional
 
@@ -10,7 +10,8 @@
 - Pengguna dapat menyimpan daftar **kontak darurat** berprioritas.
 - Pengguna dapat membuat **laporan insiden** (kriminal, kecelakaan, kebakaran, medis, bencana, dll.) lengkap dengan lokasi (lat/long) dan media.
 - Pengguna dapat membaca **panduan keselamatan** (dikelola admin), menerima **notifikasi**, mengelola **pertemanan**, serta memulai **sesi berbagi lokasi** ke teman yang sudah diterima.
-- Terdapat **utilitas user** (cari user, lihat profil publik + status pertemanan, lihat daftar teman user).
+- Terdapat **utilitas user** (cari user, lihat profil publik + status pertemanan, lihat daftar teman user) dan endpoint admin untuk SOS, statistik, moderasi laporan, serta daftar user.
+- API dilengkapi dokumentasi Swagger/OpenAPI di `/api-docs` dan kumpulan tes otomatis berbasis `node:test` di `test/`.
 
 ## Tech Stack
 
@@ -23,6 +24,9 @@
 | Auth | JWT (access + refresh), bcrypt untuk hashing |
 | Upload media | Multer + Cloudinary |
 | Email | Nodemailer (SMTP) |
+| HTTP/security | cors, helmet, express-rate-limit, morgan |
+| API docs | OpenAPI 3.0 + swagger-ui-express (`/api-docs`) |
+| Test runner | `node:test` bawaan Node.js (`npm test`) |
 | Dev tooling | nodemon |
 
 ## Arsitektur (Layered)
@@ -65,7 +69,7 @@ Route  ->  Middleware  ->  Controller  ->  Service  ->  Prisma  ->  Database
 - **Ada global error handler** di `app.js` (`error.middleware.js`), terdaftar paling akhir. Ia memetakan `ServiceError` ke respons standar dan mengubah error tak terduga menjadi **500** generik tanpa membocorkan stack trace.
 - **`ServiceError` sudah di-share** di `utils/service-error.js`; setiap service mengimpor & meng-ekspor ulang dari sana.
 - **Ada `asyncHandler`** (`utils/async-handler.js`); seluruh controller CRUD dibungkus dengannya sehingga error diteruskan ke error handler global. Pengecualian: controller **auth** masih memakai `try/catch` lokal (respons tetap sama).
-- **Belum ada Swagger/OpenAPI** — dokumentasi endpoint saat ini hanya di `API_REFERENCE.md`.
+- Swagger UI tersedia di `/api-docs`; spesifikasi mentah di `/api-docs.json`, dengan definisi pada `src/docs/openapi.js`.
 
 ## Struktur Folder
 
@@ -74,6 +78,7 @@ backend/
 ├── database/
 │   └── resq_dump.sql         # Dump PostgreSQL (struktur + data seed demo), siap restore ke DB kosong
 ├── docs/                     # Dokumentasi proyek (folder ini)
+├── postman/                  # Collection seluruh route dan environment local
 ├── prisma/
 │   ├── schema.prisma         # Skema database (source of truth untuk model)
 │   ├── seed.js               # Seed idempoten: admin, panduan, fasilitas, user + data demo (`npm run seed`)
@@ -86,12 +91,15 @@ backend/
 │   ├── app.js                # Setup Express app + registrasi route
 │   ├── server.js             # Entry point: start server + koneksi DB
 │   ├── config/               # prisma.js, db.js, env.js (validasi env saat start)
-│   ├── controllers/          # auth, emergency-contact, report, report-media, guide, friendship, notification, sharing-session, user, sos
+│   ├── controllers/          # controller per modul, termasuk hotspots dan endpoint admin
 │   ├── middleware/           # auth, role, upload, error
-│   ├── routes/               # definisi endpoint (10 router)
+│   ├── routes/               # definisi endpoint (18 router, termasuk page)
 │   ├── services/             # logika bisnis
 │   ├── utils/                # jwt, hash, mailer, cloudinary, response, service-error, async-handler
-│   └── validations/          # validasi input per fitur
+│   ├── validations/          # validasi input per fitur
+│   └── docs/openapi.js       # spesifikasi OpenAPI 3.0
+├── test/                     # tes otomatis auth, reports, SOS, interaksi, dan OpenAPI
+├── test-support/             # helper mock untuk tes
 ├── uploads/                  # tidak dipakai kode (hanya .gitkeep); upload memakai Multer memoryStorage, tanpa disk
 ├── .env.example              # daftar nama variabel lingkungan (tanpa nilai rahasia)
 ├── .env                      # variabel lingkungan (JANGAN di-commit)
@@ -104,15 +112,15 @@ backend/
 | --- | --- | --- |
 | `User` | Akun pengguna (role USER/ADMIN, verifikasi email, lokasi terakhir) | Dipakai penuh |
 | `RefreshToken` | Penyimpanan refresh token untuk revoke/logout | Dipakai penuh |
-| `EmergencyContact` | Kontak darurat berprioritas milik user | Dipakai penuh |
-| `IncidentReport` | Laporan insiden dengan kategori & lokasi | Dipakai penuh |
+| `EmergencyContact` | Kontak darurat milik user, relationship opsional, prioritas unik 1-5 (otomatis memilih nilai bebas terkecil bila tidak dikirim) | Dipakai penuh |
+| `IncidentReport` | Laporan insiden berkategori dan berlokasi; title boleh kosong/tidak dikirim dan dibuat dari label kategori | Dipakai penuh |
 | `ReportMedia` | Media (IMAGE/VIDEO) milik laporan | Dipakai penuh |
 | `Guide` | Panduan keselamatan berkategori | Dipakai penuh (baca publik, tulis admin) |
 | `Notification` | Notifikasi ke pengguna | Dipakai penuh (dibuat via event bisnis) |
 | `Friendship` | Relasi pertemanan (PENDING/ACCEPTED/REJECTED) | Dipakai penuh |
 | `SharingSession` | Sesi berbagi lokasi owner -> viewer, termasuk masa berlaku dan tujuan perjalanan | Dipakai penuh (API sesi live) |
 | `SosAlert` | Peringatan SOS (kategori, status, lokasi) milik user | Dipakai penuh (`/api/sos`; satu SOS `ACTIVE` per user ditegakkan di service) |
-| `Facility` | Fasilitas publik (polisi, rumah sakit, halte, dll.) dengan koordinat | Dipakai penuh (pencarian baca `/api/facilities`) |
+| `Facility` | Fasilitas publik (polisi, rumah sakit, halte, dll.) dengan koordinat | Dipakai penuh (GET untuk user; CRUD untuk admin) |
 | `ReportLike` | Like pada laporan insiden (unik per laporan + user) | Dipakai penuh (`POST/DELETE /api/reports/:id/like`, idempoten) |
 | `ReportComment` | Komentar pada laporan insiden | Dipakai penuh (`/api/reports/:id/comments`) |
 
@@ -133,7 +141,7 @@ Kunci yang dibutuhkan (nilai rahasia tidak ditulis di sini). Daftar lengkap deng
   - `ADMIN_USERNAME` (default `admin`), `ADMIN_FULL_NAME` (default `ResQ Admin`), `ADMIN_PHONE` (opsional, harus unik dan sesuai `^\+?\d{7,15}$`) — opsional.
   - `SEED_RESET_ADMIN_PASSWORD` — isi `true` hanya bila ingin menimpa password admin yang sudah ada (default: tidak menimpa).
   - `SEED_DEMO_PASSWORD` — bila diisi, seed membuat 3 user demo (`demo.user1@example.com` sampai `demo.user3@example.com`) beserta data demo; kosong = user dan data demo dilewati.
-- **Export (`npm run db:dump`)**: memakai `DATABASE_URL`; `PG_DUMP_PATH` opsional (path ke `pg_dump` bila tidak ada di PATH).
+- **Export (`npm run db:dump`)**: memakai `DATABASE_URL`; `PG_DUMP_PATH` opsional (path ke `pg_dump` bila tidak ada di PATH). Variabel ini dibaca oleh skrip export dan belum dicantumkan di `.env.example`.
 
 **Validasi saat start:** server (`src/config/env.js`) menolak start di **semua environment** bila `DATABASE_URL` atau salah satu `JWT_*_SECRET` kosong; pesan error hanya menyebut nama variabel.
 
