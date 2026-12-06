@@ -1,84 +1,81 @@
 package com.example.resq
 
 import android.os.Bundle
-import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.*
-import com.example.resq.ui.screen.HomeScreen
-import com.example.resq.ui.screen.LoginScreen
-import com.example.resq.ui.screen.RegisterScreen
-import com.example.resq.ui.theme.ResQTheme
-
-/** Simple navigation state used before a NavController is wired up. */
-private enum class Screen { LOGIN, REGISTER, HOME }
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
+import com.example.resq.ui.fragment.AdminFragment
+import com.example.resq.ui.fragment.AuthFragment
+import com.example.resq.ui.fragment.CompanionFragment
+import com.example.resq.ui.fragment.HomeFragment
+import com.example.resq.ui.fragment.MapFragment
+import com.example.resq.ui.fragment.ProfileFragment
+import com.example.resq.ui.fragment.ReportFragment
+import com.example.resq.ui.fragment.SplashFragment
+import com.example.resq.ui.navigation.NavigationHost
 
 /**
- * Entry-point activity for the RESQ application.
- *
- * Sets up edge-to-edge display and delegates all UI to Jetpack Compose
- * via [setContent]. The [ResQTheme] wrapper applies Material 3 theming,
- * brand colours, and the Poppins font family across the entire screen tree.
- *
- * Navigation flow: LOGIN ↔ REGISTER → HOME
+ * Main Activity acting purely as the Host for UI Fragments:
+ * - SplashFragment
+ * - AuthFragment (Login, Register, Verification, Emergency Contacts)
+ * - HomeFragment (Interactive SOS button & Responders)
+ * - MapFragment (Radar & Emergency Maps)
+ * - ReportFragment (Emergency Reports & History)
+ * - ProfileFragment (Profile, RecyclerView Emergency Contacts list, Help, Logout)
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity(), NavigationHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        setContentView(R.layout.activity_main)
 
-        setContent {
-            ResQTheme {
-                var currentScreen by remember { mutableStateOf(Screen.LOGIN) }
+        if (savedInstanceState == null) {
+            replaceFragment(SplashFragment(), addToBackStack = false)
+        }
+    }
 
-                when (currentScreen) {
-                    Screen.LOGIN -> LoginScreen(
-                        onLoginClick = { email, _ ->
-                            // TODO: replace with real auth logic
-                            Toast.makeText(this, "Login: $email", Toast.LENGTH_SHORT).show()
-                            currentScreen = Screen.HOME
-                        },
-                        onNavigateToRegister = { currentScreen = Screen.REGISTER },
-                    )
+    override fun navigateToSplash() {
+        replaceFragment(SplashFragment(), addToBackStack = false)
+    }
 
-                    Screen.REGISTER -> RegisterScreen(
-                        onRegisterClick = { name, email, _ ->
-                            // TODO: replace with real auth logic
-                            Toast.makeText(this, "Daftar: $name ($email)", Toast.LENGTH_SHORT).show()
-                            currentScreen = Screen.LOGIN
-                        },
-                        onNavigateToLogin = { currentScreen = Screen.LOGIN },
-                    )
+    override fun navigateToAuth() {
+        replaceFragment(AuthFragment(), addToBackStack = false)
+    }
 
-                    Screen.HOME -> HomeScreen(
-                        onSosActivated = {
-                            Toast.makeText(
-                                this,
-                                "🚨 SOS Activated! Help is on the way.",
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        },
-                        onResponderClick = { responder ->
-                            Toast.makeText(
-                                this,
-                                "Calling ${responder.label}…",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        },
-                        onNavItemSelected = { _ ->
-                            // TODO: integrate NavController for multi-screen navigation
-                        },
-                        onCommunityFabClick = {
-                            Toast.makeText(
-                                this,
-                                "Opening Community…",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        },
-                    )
-                }
+    override fun navigateToHome() {
+        replaceFragment(HomeFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToMap() {
+        replaceFragment(MapFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToReport() {
+        replaceFragment(ReportFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToProfile() {
+        replaceFragment(ProfileFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToCompanion() {
+        replaceFragment(CompanionFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToAdmin() {
+        replaceFragment(AdminFragment(), addToBackStack = false)
+    }
+
+    override fun navigateToEmergencyContact(step: Int) {
+        replaceFragment(AuthFragment.newInstance(step), addToBackStack = true)
+    }
+
+    private fun replaceFragment(fragment: Fragment, addToBackStack: Boolean) {
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragment_container, fragment)
+            if (addToBackStack) {
+                addToBackStack(null)
             }
         }
     }

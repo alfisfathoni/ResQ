@@ -23,3 +23,22 @@ data class ResponderItem(
     val tintColor         : Color,
     val contentDescription: String = label,
 )
+
+/**
+ * Data class for an Emergency Contact entered by the user.
+ */
+data class EmergencyContact(
+    val id          : Int,
+    val name        : String,
+    val relationship: String = "Family",
+    val phone       : String,
+)
+
+/**
+ * Data class for a Companion Community group.
+ */
+data class Community(
+    val id         : Int,
+    val name       : String,
+    val memberIds  : List<Int> = emptyList(), // IDs matching EmergencyContact.id
+)
