@@ -1679,10 +1679,10 @@
                 "guides"
               ]
             },
-            "description": "Buat panduan. `title` wajib maks 255; `category` salah satu `SAFETY, FIRST_AID, DISASTER, EMERGENCY, LEGAL`; `content` wajib; `thumbnail` opsional (string atau `null`). Sukses **201** dan `id` baru disimpan ke `createdGuideId` (bukan `guideId`), sehingga Update/Delete berikutnya hanya menyentuh panduan buatan ini, bukan data seed.",
+            "description": "Buat panduan. `title` wajib maks 255; `content` wajib; `thumbnail` opsional (string atau `null`). Sukses **201** dan `id` baru disimpan ke `createdGuideId` (bukan `guideId`), sehingga Update/Delete berikutnya hanya menyentuh panduan buatan ini, bukan data seed.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Panduan contoh\",\n  \"category\": \"SAFETY\",\n  \"content\": \"Isi panduan contoh.\",\n  \"thumbnail\": null\n}",
+              "raw": "{\n  \"title\": \"Panduan contoh\",\n  \"content\": \"Isi panduan contoh.\",\n  \"thumbnail\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1738,7 +1738,7 @@
                 "{{createdGuideId}}"
               ]
             },
-            "description": "Update parsial, minimal satu dari `title`, `category`, `content`, `thumbnail`. Hanya memakai `createdGuideId` (diisi Create Guide), jadi tidak menyentuh panduan seed. Bila `createdGuideId` kosong, request tidak mengenai panduan mana pun (404).",
+            "description": "Update parsial, minimal satu dari `title`, `content`, `thumbnail`. Hanya memakai `createdGuideId` (diisi Create Guide), jadi tidak menyentuh panduan seed. Bila `createdGuideId` kosong, request tidak mengenai panduan mana pun (404).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Panduan contoh (diubah)\"\n}",

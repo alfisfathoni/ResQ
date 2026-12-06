@@ -371,7 +371,6 @@ Konten panduan keselamatan yang dikelola admin. **Baca bersifat publik; tulis ha
 
 Payload & validasi (create):
 - `title` — wajib, maks 255.
-- `category` — wajib, salah satu enum `GuideCategory`: `SAFETY, FIRST_AID, DISASTER, EMERGENCY, LEGAL`.
 - `content` — wajib, string.
 - `thumbnail` — opsional, string atau `null`.
 - PUT bersifat parsial: minimal satu field; panduan tidak ada → **404**.
