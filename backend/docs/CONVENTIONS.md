@@ -50,6 +50,9 @@ Dokumen ini menjaga konsistensi gaya kode saat berganti kontributor atau AI Agen
 ### Kepemilikan data (ownership)
 - Data selalu diambil lalu dicek `record.userId === req.user.id`.
 - Jika tidak ada **atau** milik user lain → **404** yang sama (jangan bedakan, agar tidak membocorkan keberadaan data).
+- **Pengecualian laporan insiden (R-1.4):** baca laporan bersifat **publik** untuk semua user terautentikasi (feed `GET /api/reports` dan `GET /api/reports/:id`), kecuali laporan berstatus `REJECTED`: hanya pemilik yang dapat membacanya; selain pemilik mendapat 404, termasuk ADMIN. Feed tidak menerima filter `REJECTED`. Untuk laporan lain, aturan "data milik user lain → 404" **hanya berlaku pada `PUT` dan `DELETE /api/reports/:id`**. Laporan milik sendiri tersedia di `GET /api/reports/mine`.
+- Pada endpoint laporan untuk user (`GET /api/reports`, `GET /api/reports/:id`, `/mine`, dan interaksi laporan), bila `isAnonymous = true`, `author` (dan `userId`) di-`null`-kan bagi user lain; pemilik tetap melihat identitasnya. Komentar pemilik pada laporan anonim juga tidak membuka identitasnya kepada user lain.
+- **Pengecualian moderasi admin:** endpoint `/api/admin/reports` selalu menyertakan identitas pelapor, termasuk pada laporan anonim, beserta `isAnonymous`. Field `author` untuk admin dibatasi ke `id`, `fullName`, `username`, dan `phoneNumber`; keputusan ini khusus route moderasi admin.
 
 ### Status code yang konsisten
 - Create sukses → **201**; operasi lain sukses → **200**.
@@ -61,7 +64,7 @@ Dokumen ini menjaga konsistensi gaya kode saat berganti kontributor atau AI Agen
 - **Cegah enumerasi akun:** pesan error untuk login gagal & forgot-password dibuat generik.
 - **Password di-hash** dengan bcrypt (`utils/hash.js`), tidak pernah disimpan plaintext.
 - **Refresh token disimpan di DB** agar bisa di-revoke saat logout/reset.
-- Data pengguna **selalu terikat ke pemilik** (`userId`), satu user tak boleh mengakses data user lain.
+- Data pengguna **selalu terikat ke pemilik** (`userId`), satu user tak boleh mengakses data user lain. Pengecualian: laporan insiden boleh **dibaca** semua user terautentikasi (lihat "Kepemilikan data"), tetapi tetap hanya bisa diubah/dihapus pemiliknya.
 - Token verifikasi email & reset password bersifat **stateless (JWT)** dengan klaim `type` — selalu cek `type` saat verifikasi agar token tak bisa dipakai lintas-tujuan.
 - Jangan commit `.env` atau menampilkan nilai rahasia di log/respons.
 - Semua `JWT_*_SECRET` (dan `DATABASE_URL`) **wajib diisi di semua environment** (development, test, production). Server menolak start tanpanya (`config/env.js`), dan `utils/jwt.js` tidak memiliki fallback. Jangan menambahkan nilai default untuk secret.
@@ -73,7 +76,7 @@ Saat menambah entitas/fitur baru (mis. Friendship), buat berurutan:
 1. **Validation** di `src/validations/<fitur>.validation.js`.
 2. **Service** di `src/services/<fitur>.service.js` (logika + Prisma, lempar `ServiceError`).
 3. **Controller** di `src/controllers/<fitur>.controller.js` (bungkus dengan `asyncHandler`, panggil service, pakai `sendSuccess`/`sendError`). Import `ServiceError` dari `utils/service-error.js`.
-4. **Routes** di `src/routes/<fitur>.routes.js` (pasang `authenticate` / `authorize`/`isAdmin` sesuai kebutuhan). Deklarasikan path literal (mis. `/search`, `/active`) sebelum route `/:id`.
+4. **Routes** di `src/routes/<fitur>.routes.js` (pasang `authenticate` / `authorize`/`isAdmin` sesuai kebutuhan). Route admin terpisah memakai `authenticate` lalu `isAdmin`; route tulis Guide dan Facility juga memakai keduanya. Deklarasikan path literal (mis. `/search`, `/active`, `/hotspots`) sebelum route `/:id`.
 5. **Daftarkan route** di `src/app.js` dengan prefix `/api/<fitur>`.
 6. Jika mengubah skema → `prisma migrate dev` + `prisma generate`.
 7. **Perbarui `docs/PROGRESS.md` dan `docs/API_REFERENCE.md`.**

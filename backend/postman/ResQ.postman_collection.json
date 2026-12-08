@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "ebbd54bf-a5ba-4150-b9d7-f3eabd540291",
+    "_postman_id": "20a9f5bd-5f41-4b9b-920b-5d95cb62e851",
     "name": "ResQ Backend API",
-    "description": "Collection untuk backend ResQ (Express + Prisma). Rujukan lengkap: `docs/API_REFERENCE.md`.\n\n**Cara pakai**\n1. Import collection ini dan `ResQ.postman_environment.json`, lalu pilih environment **ResQ Local** di pojok kanan atas.\n2. Isi variabel `email` dan `password` (akun uji milik Anda), jalankan **Auth -> Register**, buka link verifikasi di email, lalu **Auth -> Login**. Token tersimpan otomatis.\n3. Untuk request admin, isi `adminEmail` dan `adminPassword` (akun hasil seed) lalu jalankan **Auth -> Login Admin**.\n\n**Base URL**\n- `baseUrl` default `http://localhost:3000`.\n- Setelah backend di-deploy, ganti nilainya dengan URL deploy (HTTPS, tanpa garis miring di akhir).\n- Emulator Android memakai `http://10.0.2.2:3000` untuk mengakses backend di laptop.\n\n**Auth:** Bearer `{{accessToken}}` diatur di level collection. Request publik memakai No Auth; request admin memakai `{{adminAccessToken}}`.\n\n**Perhatian:** database cloud dipakai bersama. Jangan menyimpan kredensial nyata di file ini; isi nilai hanya di environment lokal. Request bertanda ⚠️ (Delete Account, Delete Report, Delete Media, Delete Guide) bersifat destruktif dan permanen.",
+    "description": "Collection untuk backend ResQ (Express + Prisma). Rujukan lengkap: `docs/API_REFERENCE.md`.\n\n**Cara pakai**\n1. Import collection ini dan `ResQ.postman_environment.json`, lalu pilih environment **ResQ Local** di pojok kanan atas.\n2. Isi variabel `email` dan `password` (akun uji milik Anda), jalankan **Auth -> Register**, buka link verifikasi di email, lalu **Auth -> Login**. Token tersimpan otomatis.\n3. Untuk request admin, isi `adminEmail` dan `adminPassword` (akun hasil seed) lalu jalankan **Auth -> Login Admin**.\n\n**Base URL**\n- `baseUrl` default `http://localhost:3000`.\n- Setelah backend di-deploy, ganti nilainya dengan URL deploy (HTTPS, tanpa garis miring di akhir).\n- Emulator Android memakai `http://10.0.2.2:3000` untuk mengakses backend di laptop.\n\n**Auth:** Bearer `{{accessToken}}` diatur di level collection. Request publik memakai No Auth; request admin memakai `{{adminAccessToken}}` (termasuk moderasi, statistik, user, fasilitas, dan panduan).\n\n**Perhatian:** database cloud dipakai bersama. Jangan menyimpan kredensial nyata di file ini; isi nilai hanya di environment lokal. Request bertanda ⚠️ untuk hapus akun, laporan/media/panduan/fasilitas admin bersifat destruktif dan permanen.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -657,7 +657,7 @@
     },
     {
       "name": "Emergency Contacts",
-      "description": "CRUD kontak darurat user di `/api/emergency-contacts`. Semua butuh Bearer `{{accessToken}}`. Maks 5 kontak per user; `priority` 1-5 unik per user; `phoneNumber` unik per user.",
+      "description": "CRUD kontak darurat user di `/api/emergency-contacts`. Semua butuh Bearer `{{accessToken}}`. Maks 5 kontak per user; `priority` opsional saat create dan memilih nilai bebas terkecil 1-5 bila dihilangkan; `relationship` opsional maks 50; `phoneNumber` unik per user.",
       "item": [
         {
           "name": "Create Contact",
@@ -700,10 +700,10 @@
                 "emergency-contacts"
               ]
             },
-            "description": "Tambah kontak. `contactName` wajib maks 255; `phoneNumber` `^\\+?\\d{7,15}$`; `priority` integer 1-5. Sukses **201** dan `id` disimpan ke `contactId`. Melebihi 5 kontak **400**; priority/phone bentrok **409**.",
+            "description": "Tambah kontak. `contactName` wajib maks 255; `phoneNumber` `^\\+?\\d{7,15}$`; `relationship` opsional maks 50; `priority` opsional dan otomatis memilih nilai bebas terkecil 1-5. Sukses **201** dan `id` disimpan ke `contactId`. Melebihi 5 kontak **400**; priority/phone bentrok **409**.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contactName\": \"Kontak Contoh\",\n  \"phoneNumber\": \"081234567801\",\n  \"priority\": 1\n}",
+              "raw": "{\n  \"contactName\": \"Kontak Contoh\",\n  \"phoneNumber\": \"081234567801\",\n  \"relationship\": \"Ibu\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -794,10 +794,10 @@
                 "{{contactId}}"
               ]
             },
-            "description": "Update parsial (minimal satu dari `contactName`, `phoneNumber`, `priority`). Kontak milik user lain atau tidak ada **404**; bentrok **409**.",
+            "description": "Update parsial (minimal satu dari `contactName`, `phoneNumber`, `priority`, `relationship`). Kontak milik user lain atau tidak ada **404**; bentrok **409**.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"contactName\": \"Kontak Contoh (diubah)\"\n}",
+              "raw": "{\n  \"contactName\": \"Kontak Contoh (diubah)\",\n  \"relationship\": \"Kakak\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -844,7 +844,7 @@
     },
     {
       "name": "Reports",
-      "description": "CRUD laporan insiden milik user di `/api/reports`. Semua butuh Bearer `{{accessToken}}`. Laporan milik user lain atau tidak ada selalu **404**.",
+      "description": "Endpoint laporan di `/api/reports`. Feed dan detail dapat dibaca semua user terautentikasi; pembuatan, perubahan, penghapusan, dan media tetap owner-only. Laporan berstatus `REJECTED` hanya terlihat oleh pemilik.",
       "item": [
         {
           "name": "Create Report",
@@ -887,10 +887,10 @@
                 "reports"
               ]
             },
-            "description": "Buat laporan. `category` salah satu: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER`; `title` wajib maks 255; `description` opsional; `latitude` -90..90 dan `longitude` -180..180 wajib. Sukses **201** dan `id` disimpan ke `reportId`.",
+            "description": "Buat laporan. `category` salah satu dari 11 nilai: `CRIME, ACCIDENT, FIRE, MEDICAL, DISASTER, SUSPICIOUS, OTHER, HARASSMENT, PUBLIC_FACILITY, STREETLIGHT_OUT, CCTV_BROKEN`; `isAnonymous` opsional (default false). `title` opsional maks 255; bila dihilangkan/kosong dibuat `Laporan <label kategori>`; `description` opsional; `latitude` -90..90 dan `longitude` -180..180 wajib. Sukses **201** dan `id` disimpan ke `reportId`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"category\": \"ACCIDENT\",\n  \"title\": \"Laporan contoh\",\n  \"description\": \"Deskripsi contoh (opsional).\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+              "raw": "{\n  \"category\": \"STREETLIGHT_OUT\",\n  \"description\": \"Lampu jalan padam di lokasi ini.\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"isAnonymous\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -900,7 +900,89 @@
           }
         },
         {
-          "name": "List Reports",
+          "name": "Feed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  pm.test(\"Feed tidak mengandung status REJECTED\", function () { pm.expect(json.data.every(function (r) { return r.status !== \"REJECTED\"; })).to.eql(true); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports?page=1&limit=10&category=HARASSMENT&days=7&lat=-6.2088&lng=106.8456&radiusKm=5&sort=latest&status=SUBMITTED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "category",
+                  "value": "HARASSMENT",
+                  "disabled": true
+                },
+                {
+                  "key": "days",
+                  "value": "7",
+                  "disabled": true
+                },
+                {
+                  "key": "lat",
+                  "value": "-6.2088",
+                  "disabled": true
+                },
+                {
+                  "key": "lng",
+                  "value": "106.8456",
+                  "disabled": true
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "latest",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "SUBMITTED",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Feed publik laporan terbaru. Parameter `lat` dan `lng` harus dikirim bersama; `distanceKm` ditampilkan dengan 2 desimal, sedangkan urutan/filter memakai jarak presisi penuh. Filter `status` menerima `SUBMITTED`, `IN_REVIEW`, `FORWARDED`, `RESOLVED`; `REJECTED` menghasilkan 422. Feed tidak mengembalikan laporan `REJECTED`. Item memuat `isMine` dan hitungan sosial."
+          }
+        },
+        {
+          "name": "My Reports",
           "event": [
             {
               "listen": "test",
@@ -920,28 +1002,27 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/reports?page=1&limit=10",
+              "raw": "{{baseUrl}}/api/reports/mine?page=1&limit=10",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "reports"
+                "reports",
+                "mine"
               ],
               "query": [
                 {
                   "key": "page",
-                  "value": "1",
-                  "description": "Nomor halaman (default 1)"
+                  "value": "1"
                 },
                 {
                   "key": "limit",
-                  "value": "10",
-                  "description": "Jumlah item per halaman (default 10, maks 50)"
+                  "value": "10"
                 }
               ]
             },
-            "description": "Daftar laporan **milik user**, terbaru dulu. Paginasi `page`/`limit`."
+            "description": "Laporan milik user yang sedang login, terbaru dulu. Item memakai bentuk publik yang sama dengan Feed (termasuk `author`, `media`, hitungan sosial, dan `isMine: true`). Laporan `REJECTED` milik sendiri tetap tampil."
           }
         },
         {
@@ -975,7 +1056,7 @@
                 "{{reportId}}"
               ]
             },
-            "description": "Detail satu laporan. Koordinat dikembalikan sebagai number."
+            "description": "Detail laporan. Item memuat `isMine` dan hitungan sosial; untuk laporan `REJECTED`, hanya pemilik yang mendapat 200, user lain termasuk ADMIN mendapat 404. Koordinat dikembalikan sebagai number."
           }
         },
         {
@@ -1025,6 +1106,212 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "Like Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "pm.test(\"liked true\", function () { pm.expect(pm.response.json().data.liked).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "like"
+              ]
+            },
+            "description": "Like laporan `{{reportId}}`. **Idempoten**: mengirim ulang tetap 200 tanpa like ganda. `data` = `{ reportId, liked: true, likeCount }`. Laporan tidak ada / `REJECTED` milik orang lain (termasuk bagi ADMIN) → 404."
+          }
+        },
+        {
+          "name": "Unlike Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "pm.test(\"liked false\", function () { pm.expect(pm.response.json().data.liked).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/like",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "like"
+              ]
+            },
+            "description": "Batalkan like. **Idempoten**: belum pernah like tetap 200. `data` = `{ reportId, liked: false, likeCount }`."
+          }
+        },
+        {
+          "name": "Create Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 201) { pm.environment.set(\"commentId\", pm.response.json().data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "comments"
+              ]
+            },
+            "description": "Tambah komentar. `content` wajib, di-trim, tidak boleh kosong, maks 500 karakter (gagal → 422 `Validation failed.`). Respons 201 memuat `author` (field publik saja) dan `isMine: true`. Id komentar disimpan ke `commentId`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Hati-hati, jalan di sini gelap saat malam.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Comments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "pm.test(\"Ada meta paginasi\", function () { pm.expect(pm.response.json().meta).to.have.property(\"totalPages\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/comments?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Daftar komentar laporan, terlama dulu, paginasi standar (`limit` maks 50). Tiap item: `id`, `reportId`, `content`, `createdAt`, `author` (`id`, `username`, `fullName`, `profilePicture`), `isMine`."
+          }
+        },
+        {
+          "name": "Delete Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) { pm.environment.set(\"commentId\", \"\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/{{reportId}}/comments/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "{{reportId}}",
+                "comments",
+                "{{commentId}}"
+              ]
+            },
+            "description": "Hapus komentar `{{commentId}}`. Hanya penulis komentar atau ADMIN; selain itu, komentar tidak ada, atau bukan milik laporan `{{reportId}}` → 404 `Comment not found.`. Setelah sukses, `commentId` dikosongkan."
           }
         },
         {
@@ -1392,10 +1679,10 @@
                 "guides"
               ]
             },
-            "description": "Buat panduan. `title` wajib maks 255; `category` salah satu `SAFETY, FIRST_AID, DISASTER, EMERGENCY, LEGAL`; `content` wajib; `thumbnail` opsional (string atau `null`). Sukses **201** dan `id` baru disimpan ke `createdGuideId` (bukan `guideId`), sehingga Update/Delete berikutnya hanya menyentuh panduan buatan ini, bukan data seed.",
+            "description": "Buat panduan. `title` wajib maks 255; `content` wajib; `thumbnail` opsional (string atau `null`). Sukses **201** dan `id` baru disimpan ke `createdGuideId` (bukan `guideId`), sehingga Update/Delete berikutnya hanya menyentuh panduan buatan ini, bukan data seed.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Panduan contoh\",\n  \"category\": \"SAFETY\",\n  \"content\": \"Isi panduan contoh.\",\n  \"thumbnail\": null\n}",
+              "raw": "{\n  \"title\": \"Panduan contoh\",\n  \"content\": \"Isi panduan contoh.\",\n  \"thumbnail\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1451,7 +1738,7 @@
                 "{{createdGuideId}}"
               ]
             },
-            "description": "Update parsial, minimal satu dari `title`, `category`, `content`, `thumbnail`. Hanya memakai `createdGuideId` (diisi Create Guide), jadi tidak menyentuh panduan seed. Bila `createdGuideId` kosong, request tidak mengenai panduan mana pun (404).",
+            "description": "Update parsial, minimal satu dari `title`, `content`, `thumbnail`. Hanya memakai `createdGuideId` (diisi Create Guide), jadi tidak menyentuh panduan seed. Bila `createdGuideId` kosong, request tidak mengenai panduan mana pun (404).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Panduan contoh (diubah)\"\n}",
@@ -1620,7 +1907,7 @@
                 }
               ]
             },
-            "description": "Daftar teman (status `ACCEPTED`), paginasi `page`/`limit`."
+            "description": "Daftar teman (status `ACCEPTED`), paginasi `page`/`limit`; hanya preview teman untuk pembaca menyertakan `phoneNumber`."
           }
         },
         {
@@ -2018,10 +2305,10 @@
                 "sharing-sessions"
               ]
             },
-            "description": "Mulai sesi ke semua teman `ACCEPTED`. Body boleh `{}` (harus objek JSON, selain itu **422**). Sukses **201**: `data` = array baris sesi; `id` baris pertama disimpan ke `sessionId`. Sudah punya sesi aktif **409**; belum punya teman `ACCEPTED` **400**.",
+            "description": "Mulai sesi berbagi lokasi. Tanpa `viewerIds`, sesi dibuat untuk semua teman berstatus `ACCEPTED`. Untuk membatasi penerima, tambahkan `\"viewerIds\": [\"{{viewerId}}\"]` ke body; isi `viewerId` di environment dengan id teman `ACCEPTED`. Sukses **201**; `id` baris sesi pertama disimpan ke `sessionId`. Sudah punya sesi aktif **409**; belum punya teman `ACCEPTED` **400**.",
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"durationMinutes\": 120,\n  \"destination\": {\n    \"name\": \"Rumah\",\n    \"latitude\": -6.2088,\n    \"longitude\": 106.8456\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2111,6 +2398,41 @@
           }
         },
         {
+          "name": "Get Session Location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sharing-sessions/{{sessionId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sharing-sessions",
+                "{{sessionId}}",
+                "location"
+              ]
+            },
+            "description": "Baca lokasi owner untuk sesi yang menyertakan user ini sebagai viewer. Sesi tidak aktif/kedaluwarsa atau user bukan viewer menghasilkan **404/409** sesuai keadaan sesi."
+          }
+        },
+        {
           "name": "Stop Session",
           "event": [
             {
@@ -2129,7 +2451,13 @@
           ],
           "request": {
             "method": "PATCH",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/sharing-sessions/{{sessionId}}/stop",
               "host": [
@@ -2142,7 +2470,167 @@
                 "stop"
               ]
             },
-            "description": "Hentikan sesi (hanya owner); seluruh grup sesi dinonaktifkan. Bukan owner atau tidak ada **404**; sudah berhenti **409**."
+            "description": "Hentikan sesi (hanya owner); seluruh grup sesi dinonaktifkan. `arrived: true` menandai owner telah tiba dan memicu notifikasi. Bukan owner atau tidak ada **404**; sudah berhenti **409**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"arrived\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Location",
+      "description": "Update lokasi live ketika sesi berbagi aktif. Memerlukan autentikasi; dibatasi 30 request per menit per user secara default (`LOCATION_RATE_LIMIT_MAX`).",
+      "item": [
+        {
+          "name": "Update Location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "location"
+              ]
+            },
+            "description": "Kirim lokasi user yang sedang login. Harus ada sesi berbagi aktif (409 bila tidak); melewati batas rate limit menjawab 429.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Facilities",
+      "description": "Pencarian fasilitas keselamatan publik terdekat dan detail fasilitas.",
+      "item": [
+        {
+          "name": "Nearby Facilities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) { var json = pm.response.json(); if (json.data && json.data[0] && json.data[0].id) pm.environment.set(\"facilityId\", json.data[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities?lat=-6.2088&lng=106.8456&radiusKm=5&limit=30&type=POLICE,HOSPITAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-6.2088"
+                },
+                {
+                  "key": "lng",
+                  "value": "106.8456"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5"
+                },
+                {
+                  "key": "limit",
+                  "value": "30"
+                },
+                {
+                  "key": "type",
+                  "value": "POLICE,HOSPITAL",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Cari fasilitas dalam radius, terdekat dulu. `distanceKm` dikembalikan dengan 2 desimal. `type` opsional; parameter contoh dinonaktifkan. Test menyimpan id hasil pertama ke `facilityId`."
+          }
+        },
+        {
+          "name": "Get Facility",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities/{{facilityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities",
+                "{{facilityId}}"
+              ]
+            },
+            "description": "Detail fasilitas berdasarkan `facilityId`; respons tidak memuat `distanceKm`."
           }
         }
       ]
@@ -2238,7 +2726,7 @@
                 "{{targetUserId}}"
               ]
             },
-            "description": "Profil publik + `friendshipStatus` (`FRIENDS`, `PENDING_SENT`, `PENDING_RECEIVED`, `NONE`). User tidak ada **404**."
+            "description": "Profil publik + `friendshipStatus` (`FRIENDS`, `PENDING_SENT`, `PENDING_RECEIVED`, `NONE`). `phoneNumber` hanya muncul bila status `FRIENDS`. User tidak ada **404**."
           }
         },
         {
@@ -2285,7 +2773,253 @@
                 }
               ]
             },
-            "description": "Daftar teman `ACCEPTED` milik user tersebut. Paginasi `page`/`limit`. User tidak ada **404**."
+            "description": "Daftar teman `ACCEPTED` milik user tersebut tanpa `phoneNumber`. Paginasi `page`/`limit`. User tidak ada **404**."
+          }
+        }
+      ]
+    },
+    {
+      "name": "SOS",
+      "description": "Peringatan SOS di `/api/sos`. Semua butuh Bearer `{{accessToken}}`. **Trigger SOS bersifat idempoten:** bila user sudah punya SOS `ACTIVE`, request yang sama memperbarui lokasi SOS itu (200), bukan membuat baru (201).\n\n⚠️ **Trigger SOS mengirim notifikasi `SOS_ALERT` ke teman `ACCEPTED` dan ke pengguna terdaftar yang nomornya cocok dengan kontak darurat Anda.** Gunakan akun uji, dan akhiri SOS uji dengan Resolve SOS.",
+      "item": [
+        {
+          "name": "Trigger SOS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 atau 201\", function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if ([200, 201].indexOf(pm.response.code) !== -1) {",
+                  "  var json = pm.response.json();",
+                  "  if (json.data && json.data.alert) { pm.environment.set(\"sosId\", json.data.alert.id); }",
+                  "  pm.test(\"data memuat alert, emergencyContacts, shareText\", function () {",
+                  "    pm.expect(json.data).to.have.property(\"alert\");",
+                  "    pm.expect(json.data).to.have.property(\"emergencyContacts\");",
+                  "    pm.expect(json.data.shareText).to.be.a(\"string\");",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sos"
+              ]
+            },
+            "description": "⚠️ Memicu SOS dan **mengirim notifikasi ke teman dan kontak darurat yang terdaftar** (hanya saat SOS baru atau kategori berubah). `category` salah satu `POLICE, MEDICAL, FIRE`; `latitude` -90..90 dan `longitude` -180..180 wajib; `message` opsional (string atau `null`, maks 500).\n\nSukses **201** (SOS baru) atau **200** (SOS aktif diperbarui). `data = { alert, emergencyContacts, shareText }`; `alert.id` disimpan ke `sosId`. Validasi gagal **422**. Rate limit **5 request / menit per user** (429).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"MEDICAL\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"message\": \"Pesan opsional (maks 500 karakter).\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Active SOS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  if (json.data && json.data.id) { pm.environment.set(\"sosId\", json.data.id); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sos/active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sos",
+                "active"
+              ]
+            },
+            "description": "SOS aktif milik user, atau `data: null` bila tidak ada. Bila ada, `id`-nya disimpan ke `sosId`."
+          }
+        },
+        {
+          "name": "List SOS History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sos?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Nomor halaman (default 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah item per halaman (default 10, maks 50)"
+                }
+              ]
+            },
+            "description": "Riwayat SOS user, terbaru dulu. Paginasi `page`/`limit` (respons memuat `meta`)."
+          }
+        },
+        {
+          "name": "Resolve SOS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 atau 409\", function () { pm.expect([200, 409]).to.include(pm.response.code); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sos/{{sosId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sos",
+                "{{sosId}}",
+                "resolve"
+              ]
+            },
+            "description": "Akhiri SOS aktif sebagai `RESOLVED` (situasi selesai). Hanya pemilik; SOS tidak ada atau milik user lain **404**; SOS yang sudah tidak `ACTIVE` **409** (test menerima 200 atau 409). `status` wajib: `RESOLVED` atau `CANCELLED`, selain itu **422**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel SOS (salah tekan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 atau 409\", function () { pm.expect([200, 409]).to.include(pm.response.code); });",
+                  "pm.test(\"Body JSON: success sesuai status\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sos/{{sosId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sos",
+                "{{sosId}}",
+                "resolve"
+              ]
+            },
+            "description": "Route yang sama dengan Resolve SOS, tetapi dengan `status: CANCELLED` untuk SOS yang tertekan tanpa sengaja. Riwayat tetap tersimpan (tidak dihapus). Sudah tidak `ACTIVE` **409**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
@@ -2375,6 +3109,823 @@
               ]
             },
             "description": "Route yang sama dengan Auth -> Verify Email, tetapi dengan `Accept: text/html` sehingga merespons halaman HTML (seperti saat link email dibuka di browser). Status code sama: 200 / 409 / 400.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "Semua request memakai adminAccessToken; login admin tersedia di folder Auth.",
+      "item": [
+        {
+          "name": "List Admin SOS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/sos?status=ACTIVE&category=FIRE&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "sos"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "Filter SosStatus.",
+                  "disabled": false
+                },
+                {
+                  "key": "category",
+                  "value": "FIRE",
+                  "description": "Filter SosCategory.",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Halaman.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah per halaman, maksimum 50.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Hanya admin. Semua SOS, terbaru dulu; filter status/category dan pagination. Sukses 200; filter tidak valid 422; tanpa token 401; user biasa 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Admin SOS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/sos/{{sosId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "sos",
+                "{{sosId}}"
+              ]
+            },
+            "description": "Detail SOS beserta pemilik dan kontak darurat; tidak ditemukan 404. Hanya admin (401/403).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resolve Admin SOS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/sos/{{sosId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "sos",
+                "{{sosId}}",
+                "resolve"
+              ]
+            },
+            "description": "Hanya admin. Hanya SOS ACTIVE dapat diselesaikan; status RESOLVED/CANCELLED (default RESOLVED). 200 sukses, 404 tidak ada, 409 status bukan ACTIVE, 422 status tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Statistics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Ringkasan jumlah users, reports, SOS, dan facilities. Hanya admin (401/403).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Admin Reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports?status=SUBMITTED&category=MEDICAL&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SUBMITTED",
+                  "description": "ReportStatus.",
+                  "disabled": false
+                },
+                {
+                  "key": "category",
+                  "value": "MEDICAL",
+                  "description": "IncidentCategory.",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Halaman.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah per halaman, maksimum 50.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Semua laporan termasuk REJECTED; status/category opsional, paginated terbaru dulu. Identitas author selalu terlihat oleh admin. Filter invalid 422.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Admin Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": "Detail laporan termasuk media dan identitas author (termasuk laporan anonim). Tidak ditemukan 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Admin Report Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports/{{reportId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports",
+                "{{reportId}}",
+                "status"
+              ]
+            },
+            "description": "Moderasi laporan; status wajib enum ReportStatus, statusNote opsional string maks 500 atau null. Status berubah mengirim notifikasi best-effort; 404 tidak ada, 422 input salah.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_REVIEW\",\n  \"statusNote\": \"Sedang ditinjau.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "⚠️ Delete Admin Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": "⚠️ Menghapus laporan dan media terkait secara permanen. Hanya admin; 404 bila tidak ditemukan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Admin Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?q=demo&role=USER&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "demo",
+                  "description": "Cari username/fullName/email.",
+                  "disabled": false
+                },
+                {
+                  "key": "role",
+                  "value": "USER",
+                  "description": "USER atau ADMIN.",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Halaman.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Jumlah per halaman, maksimum 50.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Daftar read-only; filter q (username/fullName/email) dan role; pagination. Respons tidak berisi password/token.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Facility (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  var json = pm.response.json();",
+                  "  pm.environment.set(\"facilityId\", json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities"
+              ]
+            },
+            "description": "Hanya admin. name/type/latitude/longitude wajib; address dan phone opsional. Sukses 201; validasi 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Contoh Pos Polisi\",\n  \"type\": \"POLICE\",\n  \"latitude\": -6.2,\n  \"longitude\": 106.8,\n  \"address\": \"Jakarta\",\n  \"phone\": \"021000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Facility (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities/{{facilityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities",
+                "{{facilityId}}"
+              ]
+            },
+            "description": "Hanya admin. Update parsial, minimal satu field; 404 tidak ditemukan, 422 input tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"Alamat diperbarui\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "⚠️ Delete Facility (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/facilities/{{facilityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "facilities",
+                "{{facilityId}}"
+              ]
+            },
+            "description": "⚠️ Menghapus baris fasilitas secara permanen. Hanya admin; 404 bila tidak ditemukan.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hotspots",
+      "description": "Endpoint agregat hotspot laporan; token user biasa cukup.",
+      "item": [
+        {
+          "name": "List Report Hotspots",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"success envelope\", function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(pm.response.code < 400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/hotspots?lat=-6.2&lng=106.83&radiusKm=5&days=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "hotspots"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-6.2",
+                  "description": "Lintang -90..90.",
+                  "disabled": false
+                },
+                {
+                  "key": "lng",
+                  "value": "106.83",
+                  "description": "Bujur -180..180.",
+                  "disabled": false
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5",
+                  "description": "Radius >0..50 km.",
+                  "disabled": false
+                },
+                {
+                  "key": "days",
+                  "value": "30",
+                  "description": "1..365 hari.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Agregat anonim laporan dalam radius dan rentang hari; tidak memuat ID/pelapor. Wajib auth. lat/lng wajib; radiusKm default 5, maksimum 50; days default 30, maksimum 365; input salah 422."
+          }
+        }
+      ]
+    },
+    {
+      "name": "API Documentation",
+      "description": "Endpoint OpenAPI publik.",
+      "item": [
+        {
+          "name": "Swagger UI",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api-docs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-docs",
+                ""
+              ]
+            },
+            "description": "Dokumentasi interaktif publik; trailing slash membuka UI langsung. Tanpa auth.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "OpenAPI JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api-docs.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-docs.json"
+              ]
+            },
+            "description": "Spesifikasi OpenAPI 3.0 publik untuk impor klien API. Tanpa auth.",
             "auth": {
               "type": "noauth"
             }
