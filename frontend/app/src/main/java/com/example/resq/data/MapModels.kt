@@ -10,7 +10,7 @@ enum class ResponderCategory(
     HOSPITAL  ("Hospital",   "🏥"),
     POLICE    ("Police",     "🚔"),
     AMBULANCE ("Ambulance",  "🚑"),
-    FIRE      ("Damkar",     "🚒"),
+    FIRE      ("Fireforce",  "🚒"),
     CONTACT   ("Contact",    "📞"),
 }
 

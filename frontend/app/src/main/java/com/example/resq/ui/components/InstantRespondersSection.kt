@@ -70,7 +70,7 @@ fun InstantRespondersSection(
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontFamily    = PoppinsFamily,
                     fontWeight    = FontWeight.ExtraBold,
-                    fontSize      = 15.sp,
+                    fontSize      = 16.sp,
                     letterSpacing = 1.2.sp,
                     color         = TextPrimary,
                 ),
@@ -82,7 +82,7 @@ fun InstantRespondersSection(
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     color      = TextSecondary,
-                    fontSize   = 11.sp,
+                    fontSize   = 12.sp,
                 ),
             )
         }
@@ -127,7 +127,7 @@ private fun ResponderCard(
         Column(
             modifier            = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 14.dp, horizontal = 4.dp),
+                .padding(vertical = 18.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -136,10 +136,10 @@ private fun ResponderCard(
                 imageVector        = item.icon,
                 contentDescription = item.contentDescription,
                 tint               = item.tintColor,
-                modifier           = Modifier.size(28.dp),
+                modifier           = Modifier.size(34.dp),
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Label
             Text(
@@ -147,7 +147,7 @@ private fun ResponderCard(
                 style     = MaterialTheme.typography.labelMedium.copy(
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize   = 11.sp,
+                    fontSize   = 12.sp,
                     color      = TextPrimary,
                 ),
                 textAlign = TextAlign.Center,

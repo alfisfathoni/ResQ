@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.resq"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -60,8 +60,9 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // OSMDroid — OpenStreetMap (no API key required)
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // Google Maps Compose SDK
+    implementation("com.google.maps.android:maps-compose:6.4.1")
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
 
     // Legacy / Material
     implementation(libs.androidx.appcompat)

@@ -1,6 +1,5 @@
 package com.example.resq.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,12 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.resq.ui.components.SocialAuthButtons
 import com.example.resq.ui.theme.PoppinsFamily
 import com.example.resq.ui.theme.ResQRed
 import com.example.resq.ui.theme.TextPrimary
@@ -133,6 +136,8 @@ fun RegisterScreen(
                 onValueChange = { username = it; errorMessage = null },
                 placeholder = "Enter username",
             )
+            Spacer(modifier = Modifier.height(4.dp))
+            RegFieldNote("The username cannot be changed once the account has been created.")
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -145,6 +150,8 @@ fun RegisterScreen(
                 placeholder = "Enter email",
                 keyboardType = KeyboardType.Email,
             )
+            Spacer(modifier = Modifier.height(4.dp))
+            RegFieldNote("The email address cannot be changed once the account has been created.")
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -280,66 +287,11 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Continue with Google ───────────────────────────────────────
-            OutlinedButton(
-                onClick = { onSocialRegisterClick("Google") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
-                    contentColor = TextPrimary,
-                ),
-            ) {
-                Text(
-                    text = "G",
-                    color = Color(0xFFEA4335),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    fontFamily = PoppinsFamily,
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "Continue with Google",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = TextPrimary,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // ── Continue with Apple ────────────────────────────────────────
-            OutlinedButton(
-                onClick = { onSocialRegisterClick("Apple") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
-                    contentColor = TextPrimary,
-                ),
-            ) {
-                Text(
-                    text = "",
-                    color = Color(0xFF1C1C1E),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "Continue with Apple",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = TextPrimary,
-                )
-            }
+            // ── Continue with Google & Apple ──────────────────────────────
+            SocialAuthButtons(
+                onGoogleClick = { onSocialRegisterClick("Google") },
+                onAppleClick  = { onSocialRegisterClick("Apple") },
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -375,6 +327,23 @@ private fun RegFieldLabel(text: String) {
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         color = TextPrimary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun RegFieldNote(message: String) {
+    Text(
+        text = buildAnnotatedString {
+            withStyle(SpanStyle(color = ResQRed, fontWeight = FontWeight.Bold)) {
+                append("*")
+            }
+            append(message)
+        },
+        fontFamily = PoppinsFamily,
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
+        color = TextSecondary,
         modifier = Modifier.fillMaxWidth(),
     )
 }

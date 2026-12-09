@@ -20,12 +20,14 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.ThumbUpOffAlt
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -92,7 +94,8 @@ fun ReportScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight),
+            .background(BackgroundLight)
+            .statusBarsPadding(),
     ) {
         LazyColumn(
             modifier       = Modifier.fillMaxSize(),
@@ -268,67 +271,78 @@ private fun HazardBanner(
     modifier       : Modifier = Modifier,
     onCreateReport : () -> Unit,
 ) {
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFD32F2F), Color(0xFFF03738))))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .shadow(6.dp, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Color.White, Color(0xFFFFE4E6)),
+                )
+            )
+            .padding(16.dp),
     ) {
         Row(
-            modifier              = Modifier.fillMaxWidth(),
             verticalAlignment     = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            Box(
+                modifier         = Modifier
+                    .size(46.dp)
+                    .background(ResQRed, CircleShape),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier         = Modifier
-                        .size(40.dp)
-                        .background(Color.White.copy(alpha = 0.2f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Default.Warning, null, tint = Color.White,
-                        modifier = Modifier.size(22.dp))
-                }
-                Column {
-                    Text(
-                        "Report Nearby Hazards",
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize   = 14.sp,
-                        color      = Color.White,
-                    )
-                    Text(
-                        "Help fellow citizens",
-                        fontFamily = PoppinsFamily,
-                        fontSize   = 11.sp,
-                        color      = Color.White.copy(alpha = 0.85f),
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White)
-                    .clickable(onClick = onCreateReport)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Icon(Icons.Default.CameraAlt, null, tint = ResQRed,
-                    modifier = Modifier.size(16.dp))
-                Text(
-                    "+ Create a Report",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize   = 12.sp,
-                    color      = ResQRed,
+                Icon(
+                    imageVector        = Icons.Outlined.NotificationsActive,
+                    contentDescription = null,
+                    tint               = Color.White,
+                    modifier           = Modifier.size(24.dp),
                 )
             }
+            Column {
+                Text(
+                    "Report Nearby Hazards",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize   = 16.sp,
+                    color      = TextPrimary,
+                )
+                Text(
+                    "Help fellow citizens",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize   = 12.sp,
+                    color      = TextPrimary,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Button(
+            onClick  = onCreateReport,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(46.dp),
+            shape  = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ResQRed,
+                contentColor   = Color.White,
+            ),
+        ) {
+            Icon(
+                imageVector        = Icons.Default.CameraAlt,
+                contentDescription = null,
+                modifier           = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                "+  Create a Report",
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize   = 14.sp,
+            )
         }
     }
 }
@@ -343,17 +357,11 @@ private fun FilterChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(ReportCategory.entries) { cat ->
-            val isActive  = activeCategory == cat
-            val catColor  = Color(cat.color)
+            val isActive = activeCategory == cat
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50.dp))
-                    .background(if (isActive) catColor else Color.White)
-                    .border(
-                        1.5.dp,
-                        if (isActive) catColor else Color(0xFFE5E7EB),
-                        RoundedCornerShape(50.dp),
-                    )
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (isActive) ResQRed else Color(0xFFE5E7EB))
                     .clickable { onSelect(cat) }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
@@ -424,9 +432,7 @@ private fun ReportCard(
                 ) {
                     Text(report.timeAgo, fontFamily = PoppinsFamily, fontSize = 11.sp, color = TextSecondary)
                     Text("·", color = TextSecondary, fontSize = 11.sp)
-                    Icon(Icons.Default.LocationOn, null, tint = TextSecondary,
-                        modifier = Modifier.size(11.dp))
-                    Text(report.distanceAway, fontFamily = PoppinsFamily, fontSize = 11.sp, color = TextSecondary)
+                    Text(report.distanceAway, fontFamily = PoppinsFamily, fontSize = 11.sp, color = ResQRed)
                 }
             }
             Box {
@@ -461,13 +467,21 @@ private fun ReportCard(
         }
 
         // Category chip
-        Box(
+        Row(
             modifier = Modifier
                 .padding(horizontal = 14.dp)
                 .clip(RoundedCornerShape(50.dp))
-                .background(catColor)
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .background(ResQRed)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment     = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            Icon(
+                imageVector        = Icons.Outlined.Info,
+                contentDescription = null,
+                tint               = Color.White,
+                modifier           = Modifier.size(13.dp),
+            )
             Text(
                 report.category.label,
                 fontFamily = PoppinsFamily,

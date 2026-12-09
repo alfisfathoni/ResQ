@@ -94,7 +94,11 @@ private val periodDataMap = mapOf(
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 @Composable
-fun TotalUserScreen(onBack: () -> Unit = {}) {
+fun TotalUserScreen(
+    onBack         : () -> Unit = {},
+    onViewAllClick : () -> Unit = {},
+    onUserClick    : (AdminUserRow) -> Unit = {},
+) {
     var selectedPeriod by remember { mutableStateOf(UserPeriod.TODAY) }
     val data = periodDataMap[selectedPeriod]!!
 
@@ -308,7 +312,7 @@ fun TotalUserScreen(onBack: () -> Unit = {}) {
                             fontFamily = PoppinsFamily,
                             fontSize = 12.sp,
                             color    = ResQRed,
-                            modifier = Modifier.clickable { /* navigate to full user list */ },
+                            modifier = Modifier.clickable { onViewAllClick() },
                         )
                     }
 
@@ -320,7 +324,20 @@ fun TotalUserScreen(onBack: () -> Unit = {}) {
                             color    = Color(0xFFF5F5F5),
                         )
                         Row(
-                            modifier          = Modifier.fillMaxWidth(),
+                            modifier          = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val matched = dummyAdminUsersList.find {
+                                        it.name.equals(user.name, ignoreCase = true)
+                                    } ?: AdminUserRow(
+                                        name     = user.name,
+                                        username = user.name.lowercase().replace(" ", ""),
+                                        email    = user.email,
+                                        phone    = "+62 81205813437",
+                                        contacts = 2,
+                                    )
+                                    onUserClick(matched)
+                                },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             InitialAvatar(name = user.name, size = 38.dp, fontSize = 13.sp)

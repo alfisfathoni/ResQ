@@ -138,7 +138,7 @@ fun SosButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier         = modifier
-            .size(270.dp)
+            .size(290.dp)
             .then(pointerModifier),
     ) {
         when {
@@ -147,7 +147,7 @@ fun SosButton(
                 // Layer 1: Outermost soft salmon ring
                 Box(
                     modifier = Modifier
-                        .size(270.dp)
+                        .size(290.dp)
                         .scale(pulseScale)
                         .background(
                             color = ResQOuterRing.copy(alpha = 0.45f),
@@ -158,7 +158,7 @@ fun SosButton(
                 // Layer 2: Middle salmon ring
                 Box(
                     modifier = Modifier
-                        .size(222.dp)
+                        .size(240.dp)
                         .background(
                             color = ResQOuterRing.copy(alpha = 0.85f),
                             shape = CircleShape,
@@ -170,7 +170,7 @@ fun SosButton(
                     shape    = CircleShape,
                     color    = ResQRed,
                     modifier = Modifier
-                        .size(172.dp)
+                        .size(188.dp)
                         .shadow(
                             elevation    = 24.dp,
                             shape        = CircleShape,
@@ -193,7 +193,7 @@ fun SosButton(
                                 style = MaterialTheme.typography.displayLarge.copy(
                                     fontFamily    = PoppinsFamily,
                                     fontWeight    = FontWeight.ExtraBold,
-                                    fontSize      = 38.sp,
+                                    fontSize      = 42.sp,
                                     letterSpacing = 2.sp,
                                 ),
                             )
@@ -229,7 +229,7 @@ fun SosButton(
             // ── State 2: Countdown Ring ("Count") ─────────────────────────────
             isHolding -> {
                 // Circular progress ring on Canvas
-                Canvas(modifier = Modifier.size(246.dp)) {
+                Canvas(modifier = Modifier.size(276.dp)) {
                     val strokeWidth = 20.dp.toPx()
                     val radius = (size.minDimension - strokeWidth) / 2
                     val centerOffset = this.center
@@ -304,7 +304,7 @@ fun SosButton(
                 // Outer thick salmon/pink ring band
                 Box(
                     modifier = Modifier
-                        .size(246.dp)
+                        .size(276.dp)
                         .scale(pulseScale)
                         .background(
                             color = ResQOuterRing.copy(alpha = 0.55f),
@@ -317,7 +317,7 @@ fun SosButton(
                     shape    = CircleShape,
                     color    = ResQRed,
                     modifier = Modifier
-                        .size(178.dp)
+                        .size(204.dp)
                         .shadow(
                             elevation    = 20.dp,
                             shape        = CircleShape,
@@ -339,7 +339,7 @@ fun SosButton(
                                 style = MaterialTheme.typography.displayLarge.copy(
                                     fontFamily    = PoppinsFamily,
                                     fontWeight    = FontWeight.ExtraBold,
-                                    fontSize      = 38.sp,
+                                    fontSize      = 42.sp,
                                     letterSpacing = 2.sp,
                                 ),
                             )

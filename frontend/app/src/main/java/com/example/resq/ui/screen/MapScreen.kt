@@ -20,13 +20,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Navigation
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.LocalPolice
 import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
@@ -54,6 +57,7 @@ import com.example.resq.ui.components.OsmMapView
 import com.example.resq.ui.components.ResQBottomNavBar
 import com.example.resq.ui.theme.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val USER_LAT = -6.2088
 private const val USER_LNG = 106.8456
@@ -134,18 +138,21 @@ fun MapScreen(
     onNavItemSelected   : (String) -> Unit = {},
     onCommunityFabClick : () -> Unit       = {},
 ) {
-    val context = LocalContext.current
+    val context        = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     // ── UI State ───────────────────────────────────────────────────────────────
     var searchQuery       by remember { mutableStateOf("") }
-    var activeCategory    by remember { mutableStateOf<ResponderCategory?>(null) }
+    var activeCategory    by remember { mutableStateOf<ResponderCategory?>(ResponderCategory.HOSPITAL) }
     var isScanning        by remember { mutableStateOf(false) }
-    var visibleResponders by remember { mutableStateOf<List<NearbyResponder>>(emptyList()) }
+    var visibleResponders by remember { mutableStateOf(DummyResponders.byCategory(ResponderCategory.HOSPITAL)) }
     var selectedResponder by remember { mutableStateOf<NearbyResponder?>(null) }
-    var sheetExpanded     by remember { mutableStateOf(false) }
+    var sheetExpanded     by remember { mutableStateOf(true) }
     var showFilterSheet   by remember { mutableStateOf(false) }
     var maxDistanceKm     by remember { mutableStateOf<Double?>(null) }
     var sortBy            by remember { mutableStateOf(MapSortOption.DISTANCE) }
+    var gpsSharingEnabled by remember { mutableStateOf(true) }
+    var recenterTrigger   by remember { mutableIntStateOf(0) }
 
     // ── Radar pulse (Compose-layer animation while scanning) ───────────────────
     val infiniteTransition = rememberInfiniteTransition(label = "radar")
@@ -216,7 +223,7 @@ fun MapScreen(
     // ── Bottom sheet scaffold ──────────────────────────────────────────────────
     val sheetState = rememberBottomSheetScaffoldState(
         bottomSheetState = rememberStandardBottomSheetState(
-            initialValue    = SheetValue.Hidden,
+            initialValue    = SheetValue.PartiallyExpanded,
             skipHiddenState = false,
         )
     )
@@ -235,19 +242,26 @@ fun MapScreen(
     Box(modifier = Modifier.fillMaxSize()) {
 
         BottomSheetScaffold(
-            scaffoldState       = sheetState,
-            sheetPeekHeight     = 220.dp,
-            sheetShape          = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            sheetContainerColor = Color.White,
+            scaffoldState        = sheetState,
+            sheetPeekHeight      = 330.dp,
+            sheetDragHandle      = null,
+            sheetShape           = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            sheetContainerColor  = Color.White,
             sheetShadowElevation = 16.dp,
-            sheetContent        = {
+            sheetContent         = {
                 SheetContent(
                     activeCategory    = activeCategory,
                     isScanning        = isScanning,
                     filteredList      = filteredList,
                     selectedResponder = selectedResponder,
                     onCardClick       = { r ->
-                        selectedResponder = if (selectedResponder?.id == r.id) null else r
+                        selectedResponder = r
+                        // Collapse sheet to PartiallyExpanded so map & red route are clearly visible
+                        coroutineScope.launch {
+                            try {
+                                sheetState.bottomSheetState.partialExpand()
+                            } catch (_: Exception) {}
+                        }
                     },
                     onNavigate        = { r ->
                         val navUri = Uri.parse("google.navigation:q=${r.lat},${r.lng}&mode=d")
@@ -278,11 +292,12 @@ fun MapScreen(
                     modifier          = Modifier.fillMaxSize(),
                     centerLat         = USER_LAT,
                     centerLng         = USER_LNG,
-                    zoomLevel         = 14.0,
+                    zoomLevel         = 14.5,
                     responders        = visibleResponders,
                     selectedResponder = selectedResponder,
                     showRadar         = isScanning,
                     activeCategory    = activeCategory,
+                    recenterTrigger   = recenterTrigger,
                     onMarkerClick     = { r ->
                         selectedResponder = r
                         sheetExpanded     = true
@@ -318,7 +333,7 @@ fun MapScreen(
                         Box(modifier = Modifier.weight(1f)) {
                             if (searchQuery.isEmpty()) {
                                 Text(
-                                    text      = "Cari rumah sakit, polisi…",
+                                    text      = "Search",
                                     style     = TextStyle(
                                         fontFamily = PoppinsFamily,
                                         fontSize   = 13.sp,
@@ -350,43 +365,6 @@ fun MapScreen(
                                     .size(18.dp)
                                     .clickable { searchQuery = "" },
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                        }
-
-                        // Divider
-                        Box(
-                            modifier = Modifier
-                                .width(1.dp)
-                                .height(20.dp)
-                                .background(Color(0xFFE5E7EB)),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        // Filter / sliders icon — opens filter bottom sheet
-                        val hasCustomFilter = maxDistanceKm != null || sortBy != MapSortOption.DISTANCE
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .clickable { showFilterSheet = true },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector        = Icons.Default.Tune,
-                                contentDescription = "Filter",
-                                tint               = ResQRed,
-                                modifier           = Modifier.size(20.dp),
-                            )
-                            if (hasCustomFilter) {
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(2.dp)
-                                        .size(7.dp)
-                                        .background(ResQRed, CircleShape)
-                                        .border(1.dp, Color.White, CircleShape),
-                                )
-                            }
                         }
                     }
 
@@ -432,6 +410,105 @@ fun MapScreen(
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // GPS Sharing : Active pill (matches mockup)
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .shadow(6.dp, RoundedCornerShape(50.dp))
+                            .background(Color.White, RoundedCornerShape(50.dp))
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalAlignment     = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(
+                                    if (gpsSharingEnabled) BadgeGreenSolid else TextSecondary,
+                                    CircleShape,
+                                ),
+                        )
+                        Text(
+                            text       = if (gpsSharingEnabled) "GPS Sharing : Active" else "GPS Sharing : Off",
+                            fontFamily = PoppinsFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize   = 12.sp,
+                            color      = TextPrimary,
+                        )
+                        Switch(
+                            checked         = gpsSharingEnabled,
+                            onCheckedChange = { gpsSharingEnabled = it },
+                            modifier        = Modifier.height(28.dp),
+                            colors          = SwitchDefaults.colors(
+                                checkedThumbColor   = Color.White,
+                                checkedTrackColor   = BadgeGreenSolid,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = Color(0xFFD1D5DB),
+                            ),
+                        )
+                    }
+                }
+
+                // ── Left floating quick-category column (matches mockup) ─────
+                val quickCategories = listOf(
+                    Triple(ResponderCategory.HOSPITAL, Icons.Default.MedicalServices, Color(0xFFE53935)),
+                    Triple(ResponderCategory.POLICE,   Icons.Default.LocalPolice,     Color(0xFF1E88E5)),
+                    Triple(ResponderCategory.CONTACT,  Icons.Default.Groups,          Color(0xFF1E2022)),
+                    Triple(ResponderCategory.FIRE,     Icons.Default.LocalFireDepartment, Color(0xFFFF6D00)),
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 14.dp, top = 40.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    quickCategories.forEach { (cat, icon, tint) ->
+                        val isSelectedCat = activeCategory == cat
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .shadow(6.dp, RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelectedCat) tint.copy(alpha = 0.14f) else Color.White)
+                                .border(
+                                    width = if (isSelectedCat) 1.5.dp else 0.dp,
+                                    color = if (isSelectedCat) tint else Color.Transparent,
+                                    shape = RoundedCornerShape(12.dp),
+                                )
+                                .clickable { scanCategory(cat) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector        = icon,
+                                contentDescription = cat.label,
+                                tint               = tint,
+                                modifier           = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                }
+
+                // ── Right floating recenter button (matches mockup) ──────────
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 18.dp)
+                        .size(44.dp)
+                        .shadow(8.dp, CircleShape)
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .clickable { recenterTrigger++ },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector        = Icons.Default.MyLocation,
+                        contentDescription = "Recenter",
+                        tint               = ResQRed,
+                        modifier           = Modifier.size(22.dp),
+                    )
                 }
 
                 // ── Radar pulse overlay (Compose layer, shown while scanning) ──
@@ -797,7 +874,7 @@ private fun SheetContent(
 
     // List or loading
     LazyColumn(
-        contentPadding      = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 100.dp),
+        contentPadding      = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 128.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier            = Modifier.fillMaxWidth(),
     ) {
@@ -908,11 +985,17 @@ private fun ResponderCard(
             }
         }
 
-        // ── Buka button (green, matches design) ────────────────────────────
+        // ── Action button: "Hubungi" (blue) for Contact, "Buka" (green) for others ──
+        val isContact = responder.category == ResponderCategory.CONTACT
+        val btnBg     = if (isContact) Color(0xFFDBEAFE) else Color(0xFFDCFCE7)
+        val btnTint   = if (isContact) Color(0xFF1D4ED8) else Color(0xFF16A34A)
+        val btnIcon   = if (isContact) Icons.Default.Call else Icons.Filled.Navigation
+        val btnLabel  = if (isContact) "Hubungi" else "Buka"
+
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .background(BadgeGreenSolid)
+                .background(btnBg)
                 .clickable(onClick = onNavigate)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
@@ -922,17 +1005,17 @@ private fun ResponderCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Icon(
-                    imageVector        = Icons.AutoMirrored.Filled.Navigation,
-                    contentDescription = "Navigate",
-                    tint               = Color.White,
-                    modifier           = Modifier.size(14.dp),
+                    imageVector        = btnIcon,
+                    contentDescription = btnLabel,
+                    tint               = btnTint,
+                    modifier           = Modifier.size(15.dp),
                 )
                 Text(
-                    text       = "Buka",
+                    text       = btnLabel,
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize   = 13.sp,
-                    color      = Color.White,
+                    color      = btnTint,
                 )
             }
         }

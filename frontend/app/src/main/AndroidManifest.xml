@@ -23,6 +23,10 @@
         android:theme="@style/Theme.ResQ"
         tools:targetApi="31">
 
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyAz9S_VdmZBaDJS5h50kvKk5KNBoVabzMM" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
