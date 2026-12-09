@@ -327,14 +327,12 @@ fun TotalUserScreen(
                             modifier          = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    val matched = dummyAdminUsersList.find {
-                                        it.name.equals(user.name, ignoreCase = true)
-                                    } ?: AdminUserRow(
+                                    val matched = AdminUserRow(
                                         name     = user.name,
                                         username = user.name.lowercase().replace(" ", ""),
                                         email    = user.email,
                                         phone    = "+62 81205813437",
-                                        contacts = 2,
+                                        contacts = 0,
                                     )
                                     onUserClick(matched)
                                 },

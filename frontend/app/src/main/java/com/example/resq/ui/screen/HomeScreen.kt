@@ -62,6 +62,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     onSosActivated      : () -> Unit              = {},
+    onSosCancelled      : () -> Unit              = {},
     onResponderClick    : (ResponderItem) -> Unit = {},
     onNavItemSelected   : (String) -> Unit        = {},
     onCommunityFabClick : () -> Unit              = {},
@@ -135,6 +136,7 @@ fun HomeScreen(
                         modifier    = Modifier.padding(horizontal = 24.dp),
                         onCancelled = {
                             isSosActive = false
+                            onSosCancelled()
                         },
                     )
 

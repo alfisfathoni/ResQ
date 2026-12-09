@@ -37,8 +37,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.resq.data.DummyReports
 import com.example.resq.data.ReportCategory
+import com.example.resq.data.ReportCategoryMapper
+import com.example.resq.data.UserSessionManager
+import com.example.resq.data.remote.ApiClient
+import com.example.resq.data.remote.CreateReportRequest
 import com.example.resq.ui.theme.*
 import kotlinx.coroutines.delay
 
@@ -651,15 +654,29 @@ fun CreateReportScreen(
         }
     }
 
-    // Simulate API call: 1.2s delay then save report & show success
+    val submitContext  = LocalContext.current
+    val sessionManager = remember { UserSessionManager(submitContext) }
+    val api            = remember { ApiClient.getService(submitContext) }
+
+    // Submit report to backend (if logged in)
     LaunchedEffect(isSubmitting) {
         if (isSubmitting) {
-            delay(1200)
-            selectedCategories.firstOrNull()?.let { primaryCategory ->
-                DummyReports.addReport(
-                    category    = primaryCategory,
-                    description = description.trim(),
-                )
+            val primaryCategory = selectedCategories.firstOrNull()
+            if (primaryCategory != null) {
+                if (sessionManager.accessToken != null) {
+                    try {
+                        api.createReport(
+                            CreateReportRequest(
+                                category    = ReportCategoryMapper.toBackendCategory(primaryCategory),
+                                description = description.trim(),
+                                latitude    = -6.2088,
+                                longitude   = 106.8456,
+                            )
+                        )
+                    } catch (_: Exception) {}
+                } else {
+                    delay(800)
+                }
             }
             isSubmitting = false
             showSuccess  = true

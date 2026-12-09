@@ -8,12 +8,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.resq.data.UserSessionManager
+import com.example.resq.data.remote.ApiClient
+import com.example.resq.data.remote.CreateEmergencyContactRequest
 import com.example.resq.ui.model.Community
 import com.example.resq.ui.model.EmergencyContact
 import com.example.resq.ui.navigation.NavigationHost
 import com.example.resq.ui.screen.companion.CompanionScreen
 import com.example.resq.ui.theme.ResQTheme
+import kotlinx.coroutines.launch
 
 /**
  * Fragment hosting the Companion feature:
@@ -35,6 +39,7 @@ class CompanionFragment : Fragment() {
         savedInstanceState: Bundle?,
     ): View {
         val navHost = activity as? NavigationHost
+        val api = ApiClient.getService(requireContext())
 
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -43,6 +48,27 @@ class CompanionFragment : Fragment() {
                     // Mutable state so UI recomposes on add/update
                     var contacts    by remember { mutableStateOf(sessionManager.getEmergencyContacts()) }
                     var communities by remember { mutableStateOf(sessionManager.getCommunities()) }
+
+                    LaunchedEffect(Unit) {
+                        if (sessionManager.accessToken != null) {
+                            try {
+                                val res = api.getEmergencyContacts()
+                                val remote = res.body()?.data
+                                if (res.isSuccessful && remote != null) {
+                                    val mapped = remote.mapIndexed { idx, c ->
+                                        EmergencyContact(
+                                            id           = idx + 1,
+                                            name         = c.contactName,
+                                            relationship = c.relationship ?: "Family",
+                                            phone        = c.phoneNumber,
+                                        )
+                                    }
+                                    contacts = mapped
+                                    sessionManager.saveEmergencyContacts(mapped)
+                                }
+                            } catch (_: Exception) {}
+                        }
+                    }
 
                     CompanionScreen(
                         contacts     = contacts,
@@ -59,6 +85,19 @@ class CompanionFragment : Fragment() {
                                 )
                             )
                             contacts = sessionManager.getEmergencyContacts()
+                            if (sessionManager.accessToken != null) {
+                                lifecycleScope.launch {
+                                    try {
+                                        api.createEmergencyContact(
+                                            CreateEmergencyContactRequest(
+                                                contactName  = name,
+                                                phoneNumber  = phone,
+                                                relationship = relationship,
+                                            )
+                                        )
+                                    } catch (_: Exception) {}
+                                }
+                            }
                         },
 
                         onCreateCommunity = { name, memberIds ->

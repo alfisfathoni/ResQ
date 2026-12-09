@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.resq.data.CitizenReport
-import com.example.resq.data.DummyReports
 import com.example.resq.ui.components.AdminBottomNavBar
 import com.example.resq.ui.components.InitialAvatar
 import com.example.resq.ui.theme.BackgroundLight
@@ -64,22 +63,34 @@ private data class AdminStatItem(
  */
 @Composable
 fun AdminScreen(
-    adminName  : String = "Admin ResQ",
-    adminEmail : String = "admin@resq.id",
-    onLogout   : () -> Unit = {},
+    adminName         : String = "Admin ResQ",
+    adminEmail        : String = "admin@resq.id",
+    totalUsersLabel   : String = "114k",
+    totalReportsLabel : String = "225k",
+    totalSosLabel     : String = "419k",
+    remoteGuides      : List<Pair<String, String>>? = null,
+    remoteUsers       : List<AdminUserRow>? = null,
+    remoteReports     : List<CitizenReport>? = null,
+    onAddGuideApi     : (title: String, content: String) -> Unit = { _, _ -> },
+    onDeleteReportApi : (backendId: String) -> Unit = {},
+    onLogout          : () -> Unit = {},
 ) {
     var selectedRoute   by remember { mutableStateOf("home") }
     var showTotalUser   by remember { mutableStateOf(false) }
     var showUserList    by remember { mutableStateOf(false) }
     var selectedUser    by remember { mutableStateOf<AdminUserRow?>(null) }
-    var guides by remember {
+    var localGuides by remember {
         mutableStateOf(
             listOf(
                 "SOS Operational Guide" to "Hold HELP button for 3 seconds to send emergency alert & location.",
             )
         )
     }
-    var reports by remember { mutableStateOf(DummyReports.all) }
+    var localReports by remember { mutableStateOf<List<CitizenReport>>(emptyList()) }
+
+    val guides  = remoteGuides ?: localGuides
+    val users   = remoteUsers ?: emptyList()
+    val reports = remoteReports ?: localReports
 
     // ── Overlay screens: UserDetail -> UserList -> TotalUser ─────────────────
     selectedUser?.let { user ->
@@ -87,14 +98,17 @@ fun AdminScreen(
             user           = user,
             reports        = reports,
             onBack         = { selectedUser = null },
-            onDeleteReport = { id -> reports = reports.filterNot { it.id == id } },
+            onDeleteReport = { id ->
+                reports.find { it.id == id }?.backendId?.let { onDeleteReportApi(it) }
+                localReports = localReports.filterNot { it.id == id }
+            },
         )
         return
     }
 
     if (showUserList) {
         UserListScreen(
-            users       = dummyAdminUsersList,
+            users       = users,
             onBack      = { showUserList = false },
             onUserClick = { user -> selectedUser = user },
         )
@@ -117,21 +131,30 @@ fun AdminScreen(
     ) {
         when (selectedRoute) {
             "home" -> AdminDashboardTab(
-                guidesCount     = guides.size,
-                onCardClick     = { route -> selectedRoute = route },
-                onTotalUserClick = { showTotalUser = true },
+                totalUsersLabel   = totalUsersLabel,
+                guidesCount       = guides.size,
+                totalReportsLabel = totalReportsLabel,
+                totalSosLabel     = totalSosLabel,
+                onCardClick       = { route -> selectedRoute = route },
+                onTotalUserClick  = { showTotalUser = true },
             )
             "guide" -> AdminGuideTab(
                 guides     = guides,
-                onAddGuide = { title, desc -> guides = guides + (title to desc) },
+                onAddGuide = { title, desc ->
+                    localGuides = localGuides + (title to desc)
+                    onAddGuideApi(title, desc)
+                },
             )
             "users" -> AdminUsersTab(
-                users       = dummyAdminUsersList,
+                users       = users,
                 onUserClick = { user -> selectedUser = user },
             )
             "report" -> AdminReportTab(
                 reports        = reports,
-                onDeleteReport = { id -> reports = reports.filterNot { it.id == id } },
+                onDeleteReport = { id ->
+                    reports.find { it.id == id }?.backendId?.let { onDeleteReportApi(it) }
+                    localReports = localReports.filterNot { it.id == id }
+                },
             )
             "profile" -> AdminProfileTab(
                 adminName  = adminName,
@@ -150,15 +173,18 @@ fun AdminScreen(
 
 @Composable
 private fun AdminDashboardTab(
-    guidesCount      : Int,
-    onCardClick      : (String) -> Unit,
-    onTotalUserClick : () -> Unit = {},
+    totalUsersLabel   : String = "114k",
+    guidesCount       : Int,
+    totalReportsLabel : String = "225k",
+    totalSosLabel     : String = "419k",
+    onCardClick       : (String) -> Unit,
+    onTotalUserClick  : () -> Unit = {},
 ) {
     val stats = listOf(
-        AdminStatItem(Icons.Outlined.PersonOutline, "114k", "Total user in app", "users"),
+        AdminStatItem(Icons.Outlined.PersonOutline, totalUsersLabel, "Total user in app", "users"),
         AdminStatItem(Icons.Outlined.Signpost, "$guidesCount", "Total Guides", "guide"),
-        AdminStatItem(Icons.Outlined.Assignment, "225k", "Total incident reports", "report"),
-        AdminStatItem(Icons.Outlined.Groups, "419k", "Total Emergency Contacts", "users"),
+        AdminStatItem(Icons.Outlined.Assignment, totalReportsLabel, "Total incident reports", "report"),
+        AdminStatItem(Icons.Outlined.Groups, totalSosLabel, "Total Emergency Contacts", "users"),
     )
 
     Column(

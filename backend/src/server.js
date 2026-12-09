@@ -14,7 +14,7 @@ const { verifyDatabaseConnection } = require("./config/db");
 const PORT = process.env.PORT || 3000;
 
 // Start the HTTP server
-const server = app.listen(PORT, async () => {
+const server = app.listen(PORT, "0.0.0.0", async () => {
   console.log(`ResQ Backend API is running on port ${PORT}`);
 
   // Confirm the backend can reach Neon once DATABASE_URL is provided.

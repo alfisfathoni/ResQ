@@ -21,6 +21,10 @@ class UserSessionManager(context: Context) {
         private const val KEY_USER_EMAIL = "user_email"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_USER_PHONE = "user_phone"
+        private const val KEY_USER_ID = "user_id"
+        private const val KEY_USERNAME = "username"
+        private const val KEY_ACCESS_TOKEN = "access_token"
+        private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_EMERGENCY_CONTACTS = "emergency_contacts"
         private const val KEY_COMMUNITIES = "communities"
     }
@@ -57,6 +61,37 @@ class UserSessionManager(context: Context) {
         set(value) {
             prefs.edit().putString(KEY_USER_PHONE, value).apply()
         }
+
+    var userId: String?
+        get() = prefs.getString(KEY_USER_ID, null)
+        set(value) {
+            prefs.edit().putString(KEY_USER_ID, value).apply()
+        }
+
+    var username: String?
+        get() = prefs.getString(KEY_USERNAME, null)
+        set(value) {
+            prefs.edit().putString(KEY_USERNAME, value).apply()
+        }
+
+    var accessToken: String?
+        get() = prefs.getString(KEY_ACCESS_TOKEN, null)
+        set(value) {
+            prefs.edit().putString(KEY_ACCESS_TOKEN, value).apply()
+        }
+
+    var refreshToken: String?
+        get() = prefs.getString(KEY_REFRESH_TOKEN, null)
+        set(value) {
+            prefs.edit().putString(KEY_REFRESH_TOKEN, value).apply()
+        }
+
+    fun saveAuthTokens(accessToken: String, refreshToken: String) {
+        prefs.edit()
+            .putString(KEY_ACCESS_TOKEN, accessToken)
+            .putString(KEY_REFRESH_TOKEN, refreshToken)
+            .apply()
+    }
 
     /**
      * Saves user session upon successful login or registration.

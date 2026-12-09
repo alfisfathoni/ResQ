@@ -10,6 +10,7 @@ const authService = require("../services/auth.service");
 const {
   validateRegister,
   validateLogin,
+  validateSocialLogin,
   validateRefreshToken,
   validateForgotPassword,
   validateResendVerification,
@@ -99,6 +100,21 @@ async function login(req, res) {
       statusCode: 500,
       message: "Something went wrong during login.",
     });
+  }
+}
+
+async function socialLogin(req, res) {
+  try {
+    const { valid, errors, data } = validateSocialLogin(req.body);
+    if (!valid) return sendError(res, { statusCode: 422, message: "Validation failed.", errors });
+    const result = await authService.socialLogin(data);
+    return sendSuccess(res, { statusCode: 200, message: "Login successful.", data: result });
+  } catch (error) {
+    if (error instanceof authService.ServiceError) {
+      return sendError(res, { statusCode: error.statusCode, message: error.message, errors: error.errors });
+    }
+    console.error("Social login error:", error);
+    return sendError(res, { statusCode: 500, message: "Something went wrong during social login." });
   }
 }
 
@@ -467,6 +483,7 @@ async function verifyEmail(req, res) {
 module.exports = {
   register,
   login,
+  socialLogin,
   refreshToken,
   forgotPassword,
   resendVerification,
