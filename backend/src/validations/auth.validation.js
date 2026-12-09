@@ -107,6 +107,17 @@ function validateLogin(body = {}) {
   };
 }
 
+function validateSocialLogin(body = {}) {
+  const errors = {};
+  const provider = typeof body.provider === "string" ? body.provider.trim().toLowerCase() : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+  if (!["google", "apple"].includes(provider)) errors.provider = "Provider must be google or apple.";
+  if (!EMAIL_REGEX.test(email) || email.length > 255) errors.email = "A valid email address is required.";
+  if (!fullName || fullName.length > 255) errors.fullName = "Full name is required and must be at most 255 characters.";
+  return { valid: Object.keys(errors).length === 0, errors, data: { provider, email, fullName } };
+}
+
 /**
  * Validate the POST /api/auth/refresh payload.
  * @param {object} body
@@ -282,6 +293,7 @@ function validateUpdateProfile(body = {}) {
 module.exports = {
   validateRegister,
   validateLogin,
+  validateSocialLogin,
   validateRefreshToken,
   validateForgotPassword,
   validateResendVerification,

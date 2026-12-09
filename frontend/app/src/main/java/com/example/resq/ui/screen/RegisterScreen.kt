@@ -49,6 +49,7 @@ fun RegisterScreen(
     onRegisterClick  : (name: String, email: String, password: String, username: String, phone: String) -> Unit,
     onNavigateToLogin: () -> Unit,
     onSocialRegisterClick: (provider: String) -> Unit = {},
+    socialLoadingProvider: String? = null,
 ) {
     var fullName by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
@@ -291,6 +292,7 @@ fun RegisterScreen(
             SocialAuthButtons(
                 onGoogleClick = { onSocialRegisterClick("Google") },
                 onAppleClick  = { onSocialRegisterClick("Apple") },
+                loadingProvider = socialLoadingProvider,
             )
 
             Spacer(modifier = Modifier.height(24.dp))

@@ -17,6 +17,7 @@ const router = express.Router();
 // Public endpoints (rate-limited against brute-force attacks)
 router.post("/register", authLimiter, authController.register);
 router.post("/login", authLimiter, authController.login);
+router.post("/social", authLimiter, authController.socialLogin);
 router.post("/refresh", refreshLimiter, authController.refreshToken);
 router.post("/forgot-password", authLimiter, authController.forgotPassword);
 router.post("/reset-password", authLimiter, authController.resetPassword);

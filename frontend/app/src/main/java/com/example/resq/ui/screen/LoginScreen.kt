@@ -52,6 +52,7 @@ fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onForgotPasswordClick: () -> Unit = {},
     onSocialLoginClick: (provider: String) -> Unit = {},
+    socialLoadingProvider: String? = null,
     externalError: String? = null,
     onClearExternalError: () -> Unit = {},
 ) {
@@ -387,6 +388,7 @@ fun LoginScreen(
             SocialAuthButtons(
                 onGoogleClick = { onSocialLoginClick("Google") },
                 onAppleClick  = { onSocialLoginClick("Apple") },
+                loadingProvider = socialLoadingProvider,
             )
 
             Spacer(modifier = Modifier.height(24.dp))

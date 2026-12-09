@@ -51,20 +51,12 @@ data class AdminUserRow(
     val contacts : Int,
 )
 
-val dummyAdminUsersList = listOf(
-    AdminUserRow("Forest Gump",   "forrestgump211", "gumpfor@gmail.com",      "+62 812058134379", 3),
-    AdminUserRow("Andi Pratama",  "andipratama",   "andi.p@example.com",     "+62 813456789012", 2),
-    AdminUserRow("Siti Nurhaliza","sitinurhaliza", "siti.n@example.com",     "+62 815678901234", 3),
-    AdminUserRow("Budi Santoso",  "budisantoso",   "budi.santoso@gmail.com", "+62 817890123456", 2),
-    AdminUserRow("Andi Wijaya",   "andiwijaya",    "andi.wijaya@gmail.com",  "+62 819012345678", 1),
-)
-
 /**
  * Full User List screen (opened from "View all" in TotalUserScreen).
  */
 @Composable
 fun UserListScreen(
-    users       : List<AdminUserRow> = dummyAdminUsersList,
+    users       : List<AdminUserRow> = emptyList(),
     onBack      : () -> Unit = {},
     onUserClick : (AdminUserRow) -> Unit = {},
 ) {

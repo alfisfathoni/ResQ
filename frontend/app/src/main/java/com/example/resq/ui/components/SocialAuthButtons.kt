@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,9 +35,11 @@ import com.example.resq.ui.theme.TextPrimary
 fun SocialAuthButtons(
     onGoogleClick: () -> Unit,
     onAppleClick: () -> Unit,
+    loadingProvider: String? = null,
 ) {
     OutlinedButton(
         onClick = onGoogleClick,
+        enabled = loadingProvider == null,
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
@@ -47,10 +50,12 @@ fun SocialAuthButtons(
             contentColor = TextPrimary,
         ),
     ) {
-        GoogleLogoIcon(modifier = Modifier.size(22.dp))
+        if (loadingProvider == "google") {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else GoogleLogoIcon(modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = "Continue with Google",
+            text = if (loadingProvider == "google") "Signing in..." else "Continue with Google",
             fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,
@@ -62,6 +67,7 @@ fun SocialAuthButtons(
 
     OutlinedButton(
         onClick = onAppleClick,
+        enabled = loadingProvider == null,
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
@@ -72,10 +78,12 @@ fun SocialAuthButtons(
             contentColor = TextPrimary,
         ),
     ) {
-        AppleLogoIcon(modifier = Modifier.size(22.dp))
+        if (loadingProvider == "apple") {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else AppleLogoIcon(modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = "Continue with Apple",
+            text = if (loadingProvider == "apple") "Signing in..." else "Continue with Apple",
             fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,

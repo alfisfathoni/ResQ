@@ -36,11 +36,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.resq.data.CitizenReport
-import com.example.resq.data.DummyReports
 import com.example.resq.data.ReportCategory
+import com.example.resq.data.ReportCategoryMapper
+import com.example.resq.data.ReportComment
+import com.example.resq.data.UserSessionManager
+import com.example.resq.data.remote.ApiClient
+import com.example.resq.data.remote.CreateCommentRequest
 import com.example.resq.ui.components.CurrentAddressCard
 import com.example.resq.ui.components.ResQBottomNavBar
 import com.example.resq.ui.theme.*
+import kotlinx.coroutines.launch
 
 // ── Internal navigation ────────────────────────────────────────────────────────
 private sealed class ReportSubScreen {
@@ -60,21 +65,58 @@ fun ReportScreen(
     onNavItemSelected   : (String) -> Unit = {},
     onCommunityFabClick : () -> Unit       = {},
 ) {
-    val context = LocalContext.current
+    val context        = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val sessionManager = remember { UserSessionManager(context) }
+    val api            = remember { ApiClient.getService(context) }
     var subScreen by remember { mutableStateOf<ReportSubScreen>(ReportSubScreen.Feed) }
-    var reportsVersion by remember { mutableIntStateOf(0) }
+    var reports by remember { mutableStateOf<List<CitizenReport>>(emptyList()) }
+    var activeCategory by remember { mutableStateOf(ReportCategory.ALL) }
+    var visibleCount   by remember { mutableIntStateOf(3) }
     var commentingReportId by remember { mutableStateOf<Int?>(null) }
+
+    // Fetch live reports feed from backend when logged in
+    LaunchedEffect(subScreen) {
+        if (subScreen == ReportSubScreen.Feed && sessionManager.accessToken != null) {
+            try {
+                val res = api.getReports(limit = 30)
+                val items = res.body()?.data
+                if (res.isSuccessful && items != null) {
+                    reports = items.mapIndexed { idx, dto ->
+                        val cat = ReportCategoryMapper.fromBackendCategory(dto.category)
+                        val authorName = dto.author?.fullName?.ifBlank { dto.author.username } ?: "Anonim"
+                        val distText = dto.distanceKm?.let { "${it}km from you" } ?: "Dekat Anda"
+                        CitizenReport(
+                            id                  = idx + 1000,
+                            authorName          = authorName,
+                            authorInitial       = authorName.firstOrNull()?.uppercaseChar()?.toString() ?: "A",
+                            authorColor         = cat.color,
+                            timeAgo             = dto.createdAt.take(10),
+                            distanceAway        = distText,
+                            category            = cat,
+                            description         = dto.description ?: dto.title,
+                            imageRes            = null,
+                            placeholderGradient = Pair(0xFF1A1A2E, 0xFF16213E),
+                            upvotes             = dto.likeCount,
+                            isUpvoted           = dto.likedByMe,
+                            comments            = dto.commentCount,
+                            backendId           = dto.id,
+                            imageUrl            = dto.media?.mediaUrl,
+                        )
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+    }
 
     // Route to Create screen
     when (subScreen) {
         is ReportSubScreen.Create -> {
             CreateReportScreen(
                 onBack    = {
-                    reportsVersion++
                     subScreen = ReportSubScreen.Feed
                 },
                 onSuccess = {
-                    reportsVersion++
                     subScreen = ReportSubScreen.Feed
                 },
             )
@@ -84,10 +126,9 @@ fun ReportScreen(
     }
 
     // ── Feed ───────────────────────────────────────────────────────────────────
-    var activeCategory by remember { mutableStateOf(ReportCategory.ALL) }
-    var visibleCount   by remember { mutableIntStateOf(3) }
-
-    val allReports     = remember(activeCategory, reportsVersion) { DummyReports.byCategory(activeCategory) }
+    val allReports     = remember(activeCategory, reports) {
+        if (activeCategory == ReportCategory.ALL) reports else reports.filter { it.category == activeCategory }
+    }
     val visibleReports = remember(allReports, visibleCount) { allReports.take(visibleCount) }
     val hasMore        = visibleCount < allReports.size
 
@@ -174,10 +215,54 @@ fun ReportScreen(
                     ReportCard(
                         report         = report,
                         onUpvoteClick  = {
-                            DummyReports.toggleUpvote(report.id)
-                            reportsVersion++
+                            val wasUpvoted = report.isUpvoted
+                            reports = reports.map { r ->
+                                if (r.id == report.id) {
+                                    r.copy(
+                                        isUpvoted = !wasUpvoted,
+                                        upvotes   = if (!wasUpvoted) r.upvotes + 1 else (r.upvotes - 1).coerceAtLeast(0)
+                                    )
+                                } else r
+                            }
+                            val bId = report.backendId
+                            if (bId != null && sessionManager.accessToken != null) {
+                                coroutineScope.launch {
+                                    try {
+                                        if (wasUpvoted) api.unlikeReport(bId) else api.likeReport(bId)
+                                    } catch (_: Exception) {}
+                                }
+                            }
                         },
-                        onCommentClick = { commentingReportId = report.id },
+                        onCommentClick = {
+                            commentingReportId = report.id
+                            val bId = report.backendId
+                            if (bId != null && sessionManager.accessToken != null) {
+                                coroutineScope.launch {
+                                    try {
+                                        val cRes = api.getReportComments(bId)
+                                        val list = cRes.body()?.data
+                                        if (cRes.isSuccessful && list != null) {
+                                            val newComments = list.map { c ->
+                                                ReportComment(
+                                                    authorName = c.author?.fullName?.ifBlank { c.author.username } ?: "Anonim",
+                                                    text       = c.content,
+                                                    timeAgo    = c.createdAt.take(10),
+                                                    backendId  = c.id,
+                                                )
+                                            }
+                                            reports = reports.map { r ->
+                                                if (r.id == report.id) {
+                                                    r.copy(
+                                                        commentList = newComments,
+                                                        comments    = newComments.size
+                                                    )
+                                                } else r
+                                            }
+                                        }
+                                    } catch (_: Exception) {}
+                                }
+                            }
+                        },
                         onShareClick   = {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -247,15 +332,30 @@ fun ReportScreen(
         )
 
         val activeCommentReport = commentingReportId?.let { id ->
-            DummyReports.all.find { it.id == id }
+            reports.find { it.id == id }
         }
         if (activeCommentReport != null) {
             ReportCommentsSheet(
                 report        = activeCommentReport,
                 onDismiss     = { commentingReportId = null },
                 onPostComment = { text ->
-                    DummyReports.addComment(activeCommentReport.id, "Anda", text)
-                    reportsVersion++
+                    val newComment = ReportComment(authorName = sessionManager.userName ?: "Anda", text = text.trim())
+                    reports = reports.map { r ->
+                        if (r.id == activeCommentReport.id) {
+                            r.copy(
+                                comments    = r.comments + 1,
+                                commentList = r.commentList + newComment
+                            )
+                        } else r
+                    }
+                    val bId = activeCommentReport.backendId
+                    if (bId != null && sessionManager.accessToken != null) {
+                        coroutineScope.launch {
+                            try {
+                                api.createReportComment(bId, CreateCommentRequest(text.trim()))
+                            } catch (_: Exception) {}
+                        }
+                    }
                 },
             )
         }

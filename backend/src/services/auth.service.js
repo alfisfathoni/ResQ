@@ -251,6 +251,32 @@ async function login({ identifier, password }) {
   };
 }
 
+async function socialLogin({ provider, email, fullName }) {
+  let user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    let phoneNumber;
+    do {
+      phoneNumber = `9${String(Math.floor(Math.random() * 1e14)).padStart(14, "0")}`;
+    } while (await prisma.user.findUnique({ where: { phoneNumber }, select: { id: true } }));
+    const password = await hashPassword(require("crypto").randomBytes(48).toString("hex"));
+    const baseUsername = email.split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 80) || provider;
+    let username = baseUsername;
+    let suffix = 0;
+    while (await prisma.user.findUnique({ where: { username }, select: { id: true } })) {
+      suffix += 1;
+      username = `${baseUsername.slice(0, 90)}${suffix}`;
+    }
+    user = await prisma.user.create({ data: { fullName, username, email, phoneNumber, password, role: "USER", isVerified: true } });
+  }
+  const accessToken = signAccessToken({ sub: user.id, role: user.role });
+  const refreshToken = signRefreshToken({ sub: user.id });
+  const decoded = jwt.decode(refreshToken);
+  await prisma.refreshToken.create({
+    data: { userId: user.id, token: refreshToken, expiresAt: decoded?.exp ? new Date(decoded.exp * 1000) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+  });
+  return { accessToken, refreshToken, user: toPublicUser(user) };
+}
+
 /**
  * Issue a new access token from a valid, non-revoked refresh token.
  *
@@ -595,6 +621,7 @@ module.exports = {
   ServiceError,
   register,
   login,
+  socialLogin,
   refreshToken,
   forgotPassword,
   resendVerification,

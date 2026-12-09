@@ -50,9 +50,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.resq.data.DummyResponders
 import com.example.resq.data.NearbyResponder
 import com.example.resq.data.ResponderCategory
+import com.example.resq.data.UserSessionManager
+import com.example.resq.data.remote.ApiClient
+import com.example.resq.data.remote.UpdateLocationRequest
 import com.example.resq.ui.components.OsmMapView
 import com.example.resq.ui.components.ResQBottomNavBar
 import com.example.resq.ui.theme.*
@@ -140,12 +142,14 @@ fun MapScreen(
 ) {
     val context        = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val sessionManager = remember { UserSessionManager(context) }
+    val api            = remember { ApiClient.getService(context) }
 
     // ── UI State ───────────────────────────────────────────────────────────────
     var searchQuery       by remember { mutableStateOf("") }
     var activeCategory    by remember { mutableStateOf<ResponderCategory?>(ResponderCategory.HOSPITAL) }
     var isScanning        by remember { mutableStateOf(false) }
-    var visibleResponders by remember { mutableStateOf(DummyResponders.byCategory(ResponderCategory.HOSPITAL)) }
+    var visibleResponders by remember { mutableStateOf<List<NearbyResponder>>(emptyList()) }
     var selectedResponder by remember { mutableStateOf<NearbyResponder?>(null) }
     var sheetExpanded     by remember { mutableStateOf(true) }
     var showFilterSheet   by remember { mutableStateOf(false) }
@@ -153,6 +157,76 @@ fun MapScreen(
     var sortBy            by remember { mutableStateOf(MapSortOption.DISTANCE) }
     var gpsSharingEnabled by remember { mutableStateOf(true) }
     var recenterTrigger   by remember { mutableIntStateOf(0) }
+
+    suspend fun fetchCategoryResponders(cat: ResponderCategory): List<NearbyResponder> {
+        if (sessionManager.accessToken == null) return emptyList()
+        return try {
+            if (cat == ResponderCategory.CONTACT) {
+                val res = api.getActiveSharingSessions()
+                val sessions = res.body()?.data.orEmpty()
+                val mapped = sessions.mapIndexedNotNull { idx, s ->
+                    val loc = s.ownerLocation ?: return@mapIndexedNotNull null
+                    val ownerName = s.owner?.fullName?.ifBlank { s.owner.username } ?: "Teman"
+                    NearbyResponder(
+                        id         = 2000 + idx,
+                        name       = ownerName,
+                        address    = s.destination?.name ?: "Berbagi lokasi aktif",
+                        category   = ResponderCategory.CONTACT,
+                        lat        = loc.latitude,
+                        lng        = loc.longitude,
+                        distanceKm = 0.5,
+                        etaMinutes = 3,
+                    )
+                }
+                mapped
+            } else {
+                val facilityType = when (cat) {
+                    ResponderCategory.HOSPITAL  -> "HOSPITAL,CLINIC"
+                    ResponderCategory.POLICE    -> "POLICE"
+                    ResponderCategory.AMBULANCE -> "HOSPITAL,CLINIC"
+                    ResponderCategory.FIRE      -> "FIRE_STATION"
+                    ResponderCategory.CONTACT   -> null
+                }
+                val res = api.getNearbyFacilities(
+                    lat      = USER_LAT,
+                    lng      = USER_LNG,
+                    radiusKm = 15.0,
+                    type     = facilityType,
+                )
+                val facilities = res.body()?.data.orEmpty()
+                val mapped = facilities.mapIndexed { idx, f ->
+                    val km = f.distanceKm ?: 1.0
+                    NearbyResponder(
+                        id         = 3000 + idx,
+                        name       = f.name,
+                        address    = f.address ?: "Jakarta",
+                        category   = cat,
+                        lat        = f.latitude,
+                        lng        = f.longitude,
+                        distanceKm = km,
+                        etaMinutes = (km * 4).toInt().coerceAtLeast(2),
+                    )
+                }
+                mapped
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    // Initial load of HOSPITAL facilities from backend
+    LaunchedEffect(Unit) {
+        visibleResponders = fetchCategoryResponders(ResponderCategory.HOSPITAL)
+    }
+
+    // Best-effort live location update when GPS Sharing is active
+    LaunchedEffect(gpsSharingEnabled) {
+        if (gpsSharingEnabled && sessionManager.accessToken != null) {
+            try {
+                api.updateLiveLocation(UpdateLocationRequest(USER_LAT, USER_LNG))
+            } catch (_: Exception) {}
+        }
+    }
 
     // ── Radar pulse (Compose-layer animation while scanning) ───────────────────
     val infiniteTransition = rememberInfiniteTransition(label = "radar")
@@ -213,8 +287,8 @@ fun MapScreen(
 
     LaunchedEffect(activeCategory, isScanning) {
         if (activeCategory != null && isScanning) {
-            delay(1500)
-            visibleResponders = DummyResponders.byCategory(activeCategory!!)
+            delay(800)
+            visibleResponders = fetchCategoryResponders(activeCategory!!)
             isScanning        = false
             sheetExpanded     = true
         }
@@ -605,9 +679,9 @@ fun MapScreen(
                         isScanning        = false
                         selectedResponder = null
                         visibleResponders = if (category == null) {
-                            DummyResponders.all
+                            emptyList()
                         } else {
-                            DummyResponders.byCategory(category)
+                            emptyList()
                         }
                         sheetExpanded = true
                     }
