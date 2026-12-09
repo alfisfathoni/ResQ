@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardDoubleArrowRight
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -136,7 +136,7 @@ fun SlideToCancel(
                 modifier         = Modifier.fillMaxSize(),
             ) {
                 Icon(
-                    imageVector        = Icons.AutoMirrored.Filled.KeyboardDoubleArrowRight,
+                    imageVector        = Icons.Filled.KeyboardDoubleArrowRight,
                     contentDescription = "Slide Arrow",
                     tint               = ResQRed,
                     modifier           = Modifier.size(24.dp),

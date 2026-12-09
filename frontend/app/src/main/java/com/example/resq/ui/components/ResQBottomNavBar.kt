@@ -74,7 +74,7 @@ fun ResQBottomNavBar(
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(86.dp)
+                .height(104.dp)
                 .shadow(
                     elevation    = 12.dp,
                     spotColor    = Color.Black.copy(alpha = 0.10f),
@@ -84,7 +84,7 @@ fun ResQBottomNavBar(
             val w = size.width
             val h = size.height
             val cx = w / 2f
-            val cradleRadius = 46.dp.toPx()
+            val cradleRadius = 52.dp.toPx()
             val cornerRadius = 24.dp.toPx()
 
             val path = Path().apply {
@@ -126,7 +126,7 @@ fun ResQBottomNavBar(
             modifier              = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(bottom = 6.dp),
+                .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment     = Alignment.CenterVertically,
         ) {
@@ -142,7 +142,7 @@ fun ResQBottomNavBar(
             }
 
             // Gap in the center for the FAB cradle
-            Spacer(modifier = Modifier.size(72.dp))
+            Spacer(modifier = Modifier.size(82.dp))
 
             // Right tabs: Report, Profile
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -162,8 +162,8 @@ fun ResQBottomNavBar(
             contentAlignment = Alignment.Center,
             modifier         = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-16).dp)
-                .size(64.dp)
+                .offset(y = (-20).dp)
+                .size(72.dp)
                 .shadow(
                     elevation    = 14.dp,
                     shape        = CircleShape,
@@ -178,12 +178,12 @@ fun ResQBottomNavBar(
                 imageVector        = Icons.Rounded.Groups,
                 contentDescription = "Community",
                 tint               = Color.White,
-                modifier           = Modifier.size(34.dp),
+                modifier           = Modifier.size(38.dp),
             )
             // Active ring when on companion screen
             if (isFabActive) {
                 androidx.compose.foundation.Canvas(
-                    modifier = Modifier.size(64.dp)
+                    modifier = Modifier.size(72.dp)
                 ) {
                     drawCircle(
                         color  = Color.White,
@@ -206,22 +206,22 @@ private fun NavTab(
         modifier            = Modifier
             .clip(CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             imageVector        = if (isSelected) item.selectedIcon else item.icon,
             contentDescription = item.label,
             tint               = if (isSelected) NavActiveRed else NavInactiveDark,
-            modifier           = Modifier.size(24.dp),
+            modifier           = Modifier.size(28.dp),
         )
         Text(
             text  = item.label,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = PoppinsFamily,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                fontSize   = 11.sp,
+                fontSize   = 12.sp,
                 color      = if (isSelected) NavActiveRed else NavInactiveDark,
             ),
         )

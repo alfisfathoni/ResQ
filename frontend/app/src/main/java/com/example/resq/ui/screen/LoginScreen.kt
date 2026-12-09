@@ -1,6 +1,5 @@
 package com.example.resq.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.resq.ui.components.SocialAuthButtons
 import com.example.resq.ui.theme.PoppinsFamily
 import com.example.resq.ui.theme.ResQRed
 import com.example.resq.ui.theme.TextPrimary
@@ -222,22 +222,8 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // ── Field Password + Forgot Password ───────────────────────────
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LoginFieldLabel(text = "Password", isRequired = true)
-                Text(
-                    text = "Forgot Password?",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
-                    color = ResQRed,
-                    modifier = Modifier.clickable { onForgotPasswordClick() },
-                )
-            }
+            // ── Field Password ─────────────────────────────────────────────
+            LoginFieldLabel(text = "Password", isRequired = true)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = password,
@@ -313,7 +299,24 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            // Forgot Password di bawah field password
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Text(
+                    text = "Forgot Password?",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp,
+                    color = ResQRed,
+                    modifier = Modifier.clickable { onForgotPasswordClick() },
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             // ── Tombol Sign In ─────────────────────────────────────────────
             Button(
@@ -380,66 +383,11 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Continue with Google ───────────────────────────────────────
-            OutlinedButton(
-                onClick = { onSocialLoginClick("Google") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
-                    contentColor = TextPrimary,
-                ),
-            ) {
-                Text(
-                    text = "G",
-                    color = Color(0xFFEA4335),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    fontFamily = PoppinsFamily,
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "Continue with Google",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = TextPrimary,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // ── Continue with Apple ────────────────────────────────────────
-            OutlinedButton(
-                onClick = { onSocialLoginClick("Apple") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
-                    contentColor = TextPrimary,
-                ),
-            ) {
-                Text(
-                    text = "",
-                    color = Color(0xFF1C1C1E),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "Continue with Apple",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = TextPrimary,
-                )
-            }
+            // ── Continue with Google & Apple ──────────────────────────────
+            SocialAuthButtons(
+                onGoogleClick = { onSocialLoginClick("Google") },
+                onAppleClick  = { onSocialLoginClick("Apple") },
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -469,7 +417,10 @@ fun LoginScreen(
 
 @Composable
 private fun LoginFieldLabel(text: String, isRequired: Boolean = false) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             text = text,
             fontFamily = PoppinsFamily,

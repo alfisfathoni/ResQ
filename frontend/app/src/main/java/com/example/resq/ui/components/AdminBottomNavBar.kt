@@ -54,7 +54,7 @@ fun AdminBottomNavBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment     = Alignment.CenterVertically,
         ) {
@@ -66,21 +66,21 @@ fun AdminBottomNavBar(
                     modifier = Modifier
                         .clip(CircleShape)
                         .clickable { onItemSelected(item.route) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
                         imageVector        = item.icon,
                         contentDescription = item.label,
                         tint               = tint,
-                        modifier           = Modifier.size(24.dp),
+                        modifier           = Modifier.size(28.dp),
                     )
                     Text(
                         text       = item.label,
                         fontFamily = PoppinsFamily,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        fontSize   = 11.sp,
+                        fontSize   = 12.sp,
                         color      = tint,
                     )
                 }

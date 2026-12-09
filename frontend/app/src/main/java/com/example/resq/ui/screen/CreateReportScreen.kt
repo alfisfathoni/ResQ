@@ -1,5 +1,6 @@
 package com.example.resq.ui.screen
 
+import androidx.compose.foundation.BorderStroke
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
