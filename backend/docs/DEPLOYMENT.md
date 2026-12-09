@@ -1,6 +1,6 @@
 # ResQ Backend — Panduan Deploy
 
-> **Status panduan: DRAF.** Status deployment dan platform yang benar-benar dipakai perlu diverifikasi di hosting. Kebijakan jaringan/SMTP platform dapat berubah; cek dokumentasi resmi platform sebelum deploy.
+> **Status panduan: DRAF.** Status deployment dan platform yang benar-benar dipakai perlu diverifikasi di hosting. Kebijakan jaringan/email platform dapat berubah; cek dokumentasi resmi platform sebelum deploy.
 
 Panduan ini untuk menjalankan backend ResQ di hosting cloud supaya bisa diakses lewat HTTPS dari HP dan aplikasi Android. Ditulis untuk yang baru pertama kali deploy: ikuti urutannya dari atas ke bawah.
 
@@ -16,14 +16,14 @@ Panduan ini untuk menjalankan backend ResQ di hosting cloud supaya bisa diakses 
 Aplikasi Android ──HTTPS──▶ Backend ResQ (hosting) ──▶ PostgreSQL (Neon)
                                    │
                                    ├──▶ Cloudinary (foto/video laporan)
-                                   └──▶ Server SMTP (email verifikasi & reset password)
+                                   └──▶ Penyedia email transaksional (HTTPS API atau SMTP lokal)
 ```
 
 - **Satu database Neon yang sama** dipakai oleh backend di laptop (lokal) dan backend di hosting. Artinya data uji di lokal akan terlihat di hosting, dan sebaliknya. Hati-hati saat mencoba hal yang menghapus data.
 - Backend **tidak menyimpan file di disk**: upload foto/video diproses di memori lalu dikirim ke Cloudinary, jadi tidak butuh penyimpanan persisten di hosting.
 - Halaman reset password (`/reset-password`) disajikan oleh backend sendiri, jadi `APP_URL` harus menunjuk ke URL publik backend.
 
-> **Peringatan SMTP (baca sebelum memilih paket hosting):** banyak platform **memblokir koneksi SMTP keluar pada paket gratis**. Pada saat panduan ini ditulis: Render memblokir port 25, 465, dan 587 untuk web service gratis ([changelog Render](https://render.com/changelog/free-web-services-will-no-longer-allow-outbound-traffic-to-smtp-ports)), dan Railway menonaktifkan SMTP pada paket Free, Trial, dan Hobby ([dokumentasi Railway](https://docs.railway.com/reference/outbound-networking)). Backend ResQ mengirim email lewat SMTP, jadi **Gmail SMTP (port 465/587) tidak akan jalan di paket gratis tersebut**. **Rekomendasi utama: pakai relay SMTP dari penyedia email transaksional (mis. Brevo atau Mailgun) di port 2525**, yang tidak ikut diblokir. Langkah lengkapnya ada di bagian 4 ("Email (SMTP relay, port 2525)"); opsi cadangan ada di bagian 6. Periksa kebijakan terbaru platform dan penyedia karena bisa berubah.
+> **Catatan email hosting:** Railway membatasi SMTP pada paket Free/Trial/Hobby; relay SMTP port 2525 juga tidak menghindari pembatasan itu ([dokumentasi Railway](https://docs.railway.com/networking/outbound-networking)). Untuk Railway, gunakan Brevo transactional email API melalui HTTPS. Backend memilih API Brevo saat `BREVO_API_KEY` tersedia dan mempertahankan SMTP sebagai fallback untuk lokal. Kebijakan Render dan penyedia email bisa berubah; periksa dokumentasi resmi sebelum deploy.
 
 ---
 
@@ -47,7 +47,7 @@ Hal yang perlu diketahui tentang paket gratis (**periksa harga dan kuota terbaru
 2. Atur **Root Directory** ke `backend`, build dengan `npm ci`, start dengan `npm start` (sama seperti Render, lihat bagian 3).
 3. Isi variabel lingkungan di menu *Variables* (bagian 4).
 4. Buat domain publik untuk layanan (menu *Networking* / *Domains*), lalu isi `APP_URL` dengan URL itu dan redeploy.
-5. Cek paket dan kuota di situs resmi. SMTP keluar dinonaktifkan di paket Free, Trial, dan Hobby, jadi relay SMTP di port 2525 mungkin juga tidak lolos di sana. Periksa dokumentasi Railway; bila tetap diblokir, pakai opsi cadangan di bagian 6.
+5. Cek paket dan kuota di situs resmi. SMTP keluar dinonaktifkan pada Free, Trial, dan Hobby. Untuk email, isi konfigurasi Brevo API di bagian 4; relay SMTP port 2525 tidak melewati pembatasan Railway.
 
 Selain dua ini, hosting lain (VPS, Fly.io, dll.) juga bisa, asalkan mendukung Node.js, HTTPS, dan variabel lingkungan.
 
@@ -118,35 +118,39 @@ Isi di menu *Environment* layanan (nama saja di sini; **jangan** menaruh nilai r
 | `CLOUDINARY_API_SECRET` | wajib bila memakai upload media | |
 | `CLOUDINARY_REPORT_FOLDER` | opsional | Default `resq/reports` |
 
-### Email (SMTP relay, port 2525)
+### Email (Brevo API untuk Railway; SMTP fallback untuk lokal)
 
-**Rekomendasi utama:** pakai relay SMTP dari penyedia email transaksional di **port 2525**, misalnya Brevo atau Mailgun. Port 2525 bukan port standar resmi, tetapi lazim dipakai sebagai alternatif port 587 dan tidak termasuk port yang diblokir Render pada paket gratis (25, 465, 587). Backend mendukungnya tanpa perubahan kode: port selain 465 memakai STARTTLS.
+**Railway Free/Trial/Hobby:** gunakan Brevo transactional email API melalui HTTPS. Saat `BREVO_API_KEY` diisi, backend mengirim email lewat `https://api.brevo.com/v3/smtp/email`; Railway tidak perlu koneksi SMTP. API key harus dibuat di pengaturan Brevo **SMTP & API → API keys** (gunakan API key, bukan SMTP key), dan sender email harus sudah diverifikasi di Brevo. Dokumentasi API: [Send a transactional email](https://developers.brevo.com/reference/send-transac-email).
+
+Jika `BREVO_API_KEY` kosong, backend memakai fallback SMTP yang ada. Ini dapat dipakai untuk lokal atau hosting yang mengizinkan SMTP. SMTP di Railway Free/Trial/Hobby tetap tidak didukung, termasuk relay port 2525.
 
 | Variabel | Status | Nilai / catatan |
 |---|---|---|
-| `SMTP_HOST` | wajib bila email dipakai | Host relay penyedia. Brevo: `smtp-relay.brevo.com`. Mailgun: `smtp.mailgun.org` (region EU: `smtp.eu.mailgun.org`) |
-| `SMTP_PORT` | **`2525`** | Default kode adalah `587` (port `465` memakai TLS implisit), jadi **wajib diisi `2525`** di hosting yang memblokir 587 |
-| `SMTP_USER` | wajib bila email dipakai | Username SMTP dari penyedia. Brevo: *SMTP login* (bukan email akun dan bukan nama host). Mailgun: kredensial SMTP per domain (mis. `postmaster@domain-anda`) |
-| `SMTP_PASS` | wajib bila email dipakai | Password/kunci SMTP dari penyedia (Brevo: *SMTP key*, bukan API key dan bukan password akun). Rahasia: hanya diisi di dashboard hosting |
-| `SMTP_FROM` | **sangat disarankan** | Alamat pengirim yang **sudah diverifikasi** di penyedia (single sender atau domain terverifikasi). Bila kosong, kode memakai `SMTP_USER`, yang pada relay biasanya bukan alamat email valid sehingga email ditolak atau masuk spam |
+| `BREVO_API_KEY` | wajib untuk email di Railway Free/Trial/Hobby | API key Brevo dari **SMTP & API → API keys**. Jangan gunakan SMTP key. Rahasia: simpan hanya di hosting atau `.env` lokal yang tidak di-commit |
+| `BREVO_SENDER_EMAIL` | wajib untuk Brevo API | Alamat pengirim yang sudah diverifikasi di Brevo |
+| `BREVO_SENDER_NAME` | opsional | Nama pengirim; default `ResQ` |
+| `SMTP_HOST` | wajib untuk fallback SMTP | Host relay penyedia; Brevo: `smtp-relay.brevo.com`; Mailgun: `smtp.mailgun.org` |
+| `SMTP_PORT` | opsional untuk fallback SMTP | Default `587`; port `465` memakai TLS implisit |
+| `SMTP_USER` | wajib untuk fallback SMTP | Username SMTP penyedia; Brevo: *SMTP login* |
+| `SMTP_PASS` | wajib untuk fallback SMTP | Password/kunci SMTP penyedia; Brevo: *SMTP key*, bukan API key |
+| `SMTP_FROM` | opsional | Sender SMTP. Untuk API Brevo, dapat menjadi fallback alamat sender bila `BREVO_SENDER_EMAIL` kosong; tetap pastikan alamatnya diverifikasi |
 
-Cara menyiapkan (garis besar; menu penyedia bisa berubah):
-1. Buat akun di penyedia (Brevo atau Mailgun) dan **verifikasi alamat pengirim atau domain** yang akan dipakai di `SMTP_FROM`.
-2. Buat kredensial SMTP di dashboard penyedia, lalu salin host, username, dan password ke variabel di atas.
-3. Isi `SMTP_PORT=2525` dan `SMTP_FROM` di hosting, lalu redeploy.
-4. Uji dengan checklist 5.2 butir 6 dan cek folder spam.
+Cara menyiapkan Brevo untuk Railway:
+1. Di Brevo, verifikasi sender email atau domain yang akan dipakai.
+2. Buat API key di **SMTP & API → API keys**.
+3. Di Railway Variables, isi `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, dan opsional `BREVO_SENDER_NAME=ResQ`. Jangan isi `SMTP_PASS` dengan API key.
+4. Pastikan `APP_URL` berisi domain HTTPS backend Railway, lalu redeploy.
+5. Uji registrasi dan resend verification dengan email uji, kemudian cek log transaksi di Brevo.
 
-> **Periksa dokumentasi penyedia untuk port dan kuota terbaru.** Port yang didukung, batas kiriman harian atau bulanan, dan syarat paket gratis (mis. pembatasan penerima atau domain) dapat berubah. Referensi: [Brevo SMTP](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP), [Mailgun SMTP](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-smtp).
+> Periksa kebijakan API dan kuota email terbaru dari penyedia. Brevo menerima API key pada header `api-key` dan body dengan sender, recipient, subject, serta konten pesan; lihat [dokumentasi API Brevo](https://developers.brevo.com/reference/send-transac-email).
 
-**Gmail SMTP tidak cocok di paket gratis Render.** Gmail hanya menyediakan port 465 dan 587, yang diblokir pada web service gratis Render (dan SMTP dinonaktifkan di paket Free/Trial/Hobby Railway). Gmail tetap bisa dipakai saat menjalankan backend **di laptop** (`SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_PASS` berupa *App Password* dengan verifikasi 2 langkah aktif).
-
-Opsi cadangan bila relay 2525 tidak bisa dipakai: instance berbayar yang mengizinkan SMTP, pengiriman email lewat API HTTPS penyedia (tugas lanjutan, butuh perubahan kode), atau `AUTO_VERIFY_EMAIL=true` khusus demo. Rinciannya di bagian 6.
+**SMTP Gmail** tetap dapat dipakai saat menjalankan backend **di laptop** (`SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_PASS` berupa *App Password* dengan verifikasi 2 langkah aktif). Untuk Railway Free/Trial/Hobby gunakan Brevo API; `AUTO_VERIFY_EMAIL=true` hanya opsi demo yang melewati verifikasi dan bukan pengganti email.
 
 ### Demo dan rate limit
 
 | Variabel | Status | Nilai / catatan |
 |---|---|---|
-| `AUTO_VERIFY_EMAIL` | opsional | Default `false`. `true` = akun baru langsung terverifikasi dan email verifikasi tidak dikirim. **Hanya untuk demo** bila SMTP tidak bisa dipakai; matikan lagi sesudahnya |
+| `AUTO_VERIFY_EMAIL` | opsional | Default `false`. `true` = akun baru langsung terverifikasi dan email verifikasi tidak dikirim. **Hanya untuk demo** bila layanan email belum tersedia; matikan lagi sesudahnya |
 | `AUTH_RATE_LIMIT_MAX` | opsional | Default `20` per IP per 15 menit (login, register, forgot/reset password). Naikkan (mis. `100`) bila banyak HP berbagi satu Wi-Fi saat demo |
 | `EMAIL_RATE_LIMIT_MAX` | opsional | Default `5` per IP per 15 menit (`resend-verification`) |
 | `REFRESH_RATE_LIMIT_MAX` | opsional | Default `100` per IP per 15 menit (`POST /api/auth/refresh`, dipanggil otomatis aplikasi) |
@@ -166,7 +170,7 @@ Opsi cadangan bila relay 2525 tidak bisa dipakai: instance berbayar yang mengizi
 1. **Pastikan database siap.** Database target sudah berisi migrasi dan seed yang diperlukan (admin, panduan, fasilitas, serta data demo bila digunakan) dari lingkungan lokal. Bila belum, dari laptop: `npx prisma migrate deploy` lalu `npm run seed` (seed idempoten dan hanya menambah data). Jangan jalankan seed dari hosting.
 2. **Push branch** `feat/T5-deploy-hardening` ke GitHub.
 3. **Buat Web Service** di Render dengan pengaturan di bagian 3.
-4. **Isi variabel lingkungan** di bagian 4, termasuk relay SMTP port 2525 (`SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) yang alamat pengirimnya sudah diverifikasi di penyedia. Untuk sementara `APP_URL` boleh diisi tebakan atau dikosongkan; akan diperbaiki di langkah 6.
+4. **Isi variabel lingkungan** di bagian 4. Untuk Railway Free/Trial/Hobby, masukkan `BREVO_API_KEY` dan `BREVO_SENDER_EMAIL` yang sudah diverifikasi. Untuk sementara `APP_URL` boleh dikosongkan; isi dengan domain Railway setelah domain dibuat di langkah 6.
 5. **Deploy.** Tunggu build selesai dan di log muncul `ResQ Backend API is running on port ...` dan `Database connection OK`. Log `No pending migrations to apply` berarti database sudah mutakhir.
 6. **Catat URL publik** layanan (HTTPS). Isi `APP_URL` dengan URL itu, simpan, lalu **redeploy**.
 7. Jalankan **checklist verifikasi** di 5.2.
@@ -220,7 +224,7 @@ Ganti `<BASE_URL>` dengan URL layanan (mis. `https://nama-layanan.onrender.com`)
      -H "Content-Type: application/json" \
      -d '{"email":"<EMAIL_UJI>"}'
    ```
-   Jalankan dua kali. Harapan: keduanya `200` dengan pesan generik yang sama (respons tidak membocorkan apakah email terdaftar). Pada akun yang belum terverifikasi, email masuk bila SMTP berfungsi. Batas default 5 kali per 15 menit per IP; setelah itu `429`.
+   Jalankan dua kali. Harapan: keduanya `200` dengan pesan generik yang sama (respons tidak membocorkan apakah email terdaftar). Pada akun yang belum terverifikasi, email masuk bila Brevo API atau SMTP fallback berfungsi. Batas default 5 kali per 15 menit per IP; setelah itu `429`.
 
 8. **Tes dari HP**
    - Browser HP: buka `<BASE_URL>/` dan `<BASE_URL>/reset-password?token=abc` lewat HTTPS (tidak ada peringatan sertifikat).
@@ -239,13 +243,12 @@ Lihat log awal. Pesan `Server cannot start: required environment variables are m
 Cek `DATABASE_URL` memuat `sslmode=require` dan tidak ada spasi atau tanda kutip yang ikut tersalin. Pastikan database Neon aktif (Neon bisa "tidur" dan butuh beberapa detik untuk bangun). Pesan alasan kegagalan ada di log baris `Reason:` dan `prisma migrate deploy`.
 
 **Email tidak terkirim.**
-Backend sengaja tetap membalas sukses walau email gagal (supaya tidak membocorkan status akun), jadi **periksa log server** untuk baris `Failed to send verification email:` atau `Failed to send password reset email:`. Penyebab umum:
-- *Port SMTP diblokir oleh hosting.* Gejalanya di log biasanya timeout atau connection error. Pada Render gratis port 25, 465, dan 587 diblokir, sehingga **Gmail SMTP (465/587) tidak bisa dipakai di sana**; pada Railway paket Free/Trial/Hobby SMTP dinonaktifkan. Urutan penanganan:
-  1. **Utama: relay SMTP di port 2525** (Brevo atau Mailgun). Isi `SMTP_HOST`, `SMTP_PORT=2525`, `SMTP_USER`, `SMTP_PASS`, dan `SMTP_FROM` (alamat pengirim yang sudah diverifikasi) seperti di bagian 4, lalu redeploy. Periksa dokumentasi penyedia untuk port dan kuota terbaru.
-  2. **Cadangan, instance berbayar:** upgrade ke instance yang mengizinkan SMTP keluar (cek dokumentasi dan harga terbaru platform), lalu SMTP di port 587 dapat dipakai.
-  3. **Cadangan, API HTTPS (tugas lanjutan):** mengirim email lewat API HTTPS penyedia email, bukan SMTP. Ini membutuhkan perubahan kode di `utils/mailer.js` dan belum termasuk dalam tugas ini.
-  4. **Cadangan, khusus demo:** set `AUTO_VERIFY_EMAIL=true` supaya registrasi tidak membutuhkan email verifikasi. Ini **tidak** memperbaiki email reset password, dan harus dimatikan lagi setelah demo.
-- *Relay ditolak (error autentikasi atau pengirim).* Pastikan `SMTP_USER` adalah username SMTP dari penyedia (bukan nama host atau email akun, terutama di Brevo), `SMTP_PASS` adalah kunci/password SMTP (bukan API key), dan `SMTP_FROM` adalah alamat atau domain pengirim yang sudah diverifikasi di penyedia.
+Backend sengaja tetap membalas sukses walau email gagal (supaya tidak membocorkan status akun), jadi **periksa log server** untuk baris `Failed to send verification email:` atau `Failed to send password reset email:`. Untuk Railway, penyebab umum:
+- `BREVO_API_KEY` belum diisi, bukan API key yang benar, atau sender belum diverifikasi. Pastikan `BREVO_SENDER_EMAIL` cocok dengan sender yang disahkan di Brevo; API key harus berasal dari **SMTP & API → API keys**, bukan SMTP key.
+- Bila `BREVO_API_KEY` kosong, kode memakai fallback SMTP. SMTP diblokir di Railway Free/Trial/Hobby, termasuk port 2525; isi API key untuk memilih transport HTTPS.
+- Cek status transaksi dan alasan penolakan di log transactional Brevo. Periksa pula kuota akun dan apakah `APP_URL` menunjuk ke domain publik backend.
+- **Cadangan khusus demo:** `AUTO_VERIFY_EMAIL=true` melewati verifikasi saat registrasi. Ini tidak memperbaiki email reset password dan harus dimatikan lagi setelah demo.
+- Untuk fallback lokal, pastikan `SMTP_USER` adalah username SMTP, `SMTP_PASS` adalah SMTP key/password, dan `SMTP_FROM` adalah alamat pengirim terverifikasi.
 - *Gmail (hanya saat dijalankan di laptop):* butuh verifikasi 2 langkah aktif dan **App Password** (16 karakter) sebagai `SMTP_PASS`, bukan password akun; `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`.
 - *Email masuk ke folder spam.* Periksa folder spam atau promosi.
 - *Link di email salah* (menunjuk `localhost`): lihat butir `APP_URL` di bawah.

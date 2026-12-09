@@ -14,7 +14,7 @@ REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backen
 | Database | PostgreSQL di Neon (serverless) |
 | Autentikasi | JWT (access + refresh), bcrypt |
 | Media | Multer (memori) + Cloudinary |
-| Email | Nodemailer (SMTP) |
+| Email | Brevo API transaksional (HTTPS) atau Nodemailer (fallback SMTP) |
 | Keamanan dan log | helmet, express-rate-limit, morgan |
 | Dokumentasi API | OpenAPI 3.0 + swagger-ui-express (`/api-docs`) |
 
@@ -36,7 +36,7 @@ REST API untuk **ResQ**, aplikasi mobile tanggap darurat dan keselamatan. Backen
 - Akun dan kredensial untuk layanan eksternal:
   - **Neon**: database PostgreSQL (connection string dengan `sslmode=require`).
   - **Cloudinary**: upload foto/video laporan.
-  - **SMTP**: pengirim email verifikasi dan reset password (mis. Gmail dengan *App Password* untuk dev lokal, atau relay penyedia email).
+  - **Brevo**: API key untuk email verifikasi dan reset password di Railway; SMTP tetap tersedia sebagai fallback lokal.
 
 ## Menjalankan di Lokal
 
@@ -82,12 +82,12 @@ Nilai tidak pernah ditulis di repo. Template lengkap beserta komentar ada di [`.
 | JWT | `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EMAIL_VERIFICATION_SECRET`, `JWT_PASSWORD_RESET_SECRET` | **Wajib semua**, nilai acak dan berbeda satu sama lain. Server menolak start bila kosong. Masa berlaku opsional lewat `JWT_*_EXPIRES_IN` |
 | Hashing | `BCRYPT_SALT_ROUNDS` | Opsional (default 10) |
 | Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_REPORT_FOLDER` | Dibutuhkan untuk upload media laporan |
-| Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Dibutuhkan untuk email verifikasi dan reset password |
+| Email | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` atau `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Brevo API dipakai bila `BREVO_API_KEY` diisi; selain itu email memakai SMTP fallback |
 | Rate limit | `AUTH_RATE_LIMIT_MAX`, `EMAIL_RATE_LIMIT_MAX`, `REFRESH_RATE_LIMIT_MAX`, `LOCATION_RATE_LIMIT_MAX` | Opsional. Tiga batas pertama per IP per 15 menit; lokasi per user per menit (default 30) |
-| Demo | `AUTO_VERIFY_EMAIL` | Default `false`. `true` = akun baru langsung terverifikasi. Hanya untuk dev/demo saat SMTP mati |
+| Demo | `AUTO_VERIFY_EMAIL` | Default `false`. `true` = akun baru langsung terverifikasi. Hanya untuk dev/demo saat email belum tersedia |
 | Seed | `ADMIN_*`, `SEED_*` | Hanya dibaca oleh `npm run seed` (lihat bagian Akun Demo dan Admin) |
 
-Bila SMTP belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementara agar bisa login tanpa email verifikasi.
+Bila email belum siap saat mencoba di lokal, isi `AUTO_VERIFY_EMAIL=true` sementara agar bisa login tanpa email verifikasi.
 
 ## Script `package.json`
 

@@ -1,9 +1,5 @@
-// Nodemailer email utility.
-//
-// Builds a single reusable SMTP transport from the existing environment
-// variables (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) and exposes a
-// thin sendMail() wrapper. The transport is created lazily so the app can
-// boot even when SMTP is not yet configured.
+// Email utility. Uses Brevo's HTTPS API when BREVO_API_KEY is configured,
+// otherwise falls back to the existing SMTP transport for local development.
 
 const nodemailer = require("nodemailer");
 
@@ -33,15 +29,77 @@ function getTransporter() {
 }
 
 /**
+ * Send a transactional email through Brevo's HTTPS API.
+ * BREVO_SENDER_EMAIL must be an authorized sender in the Brevo account.
+ *
+ * @param {object} options
+ * @param {string} options.from
+ * @param {string} options.to
+ * @param {string} options.subject
+ * @param {string} [options.text]
+ * @param {string} [options.html]
+ * @returns {Promise<object>}
+ */
+async function sendWithBrevo({ from, to, subject, text, html }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) throw new Error("BREVO_API_KEY is not configured.");
+  if (!from) {
+    throw new Error(
+      "BREVO_SENDER_EMAIL or SMTP_FROM is required when using the Brevo API."
+    );
+  }
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: {
+        email: from,
+        name: process.env.BREVO_SENDER_NAME || "ResQ",
+      },
+      to: [{ email: to }],
+      subject,
+      ...(text ? { textContent: text } : {}),
+      ...(html ? { htmlContent: html } : {}),
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  const responseText = await response.text();
+  let result;
+  try {
+    result = responseText ? JSON.parse(responseText) : undefined;
+  } catch {
+    result = undefined;
+  }
+
+  if (!response.ok) {
+    const detail = typeof result?.message === "string" ? `: ${result.message}` : "";
+    throw new Error(`Brevo API request failed (${response.status})${detail}`);
+  }
+
+  return result || { status: response.status };
+}
+
+/**
  * Send an email.
  * @param {object} options
  * @param {string} options.to - Recipient address.
  * @param {string} options.subject - Email subject.
  * @param {string} [options.text] - Plaintext body.
  * @param {string} [options.html] - HTML body.
- * @returns {Promise<import("nodemailer").SentMessageInfo>}
+ * @returns {Promise<object>} Brevo API response or Nodemailer send result.
  */
 async function sendMail({ to, subject, text, html }) {
+  if (process.env.BREVO_API_KEY) {
+    const from = process.env.BREVO_SENDER_EMAIL || process.env.SMTP_FROM;
+    return sendWithBrevo({ from, to, subject, text, html });
+  }
+
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   return getTransporter().sendMail({ from, to, subject, text, html });
 }
@@ -52,7 +110,7 @@ async function sendMail({ to, subject, text, html }) {
  * @param {string} options.to - Recipient address.
  * @param {string} options.fullName - Recipient's display name.
  * @param {string} options.token - The verification token to embed in the link.
- * @returns {Promise<import("nodemailer").SentMessageInfo>}
+ * @returns {Promise<object>} Provider response or Nodemailer send result.
  */
 async function sendVerificationEmail({ to, fullName, token }) {
   const baseUrl = process.env.APP_URL || "http://localhost:3000";
@@ -79,7 +137,7 @@ async function sendVerificationEmail({ to, fullName, token }) {
  * @param {string} options.to - Recipient address.
  * @param {string} options.fullName - Recipient's display name.
  * @param {string} options.token - The password-reset token to embed in the link.
- * @returns {Promise<import("nodemailer").SentMessageInfo>}
+ * @returns {Promise<object>} Provider response or Nodemailer send result.
  */
 async function sendPasswordResetEmail({ to, fullName, token }) {
   const baseUrl = process.env.APP_URL || "http://localhost:3000";

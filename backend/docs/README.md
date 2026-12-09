@@ -30,4 +30,4 @@ Folder `docs/` adalah sumber dokumentasi proyek. Tujuannya agar setiap developer
 
 ## Status Akurasi
 
-Dokumentasi ini disusun dengan membaca **seluruh** file di `src/` (controllers, services, validations, middleware, utils, config), `prisma/schema.prisma`, dan migrasi — bukan inferensi. Terakhir diverifikasi: 2026-10-25, setelah penyelesaian Phase 1 (Guide, Emergency Contact, Friendship, Notification, Sharing Session, User Utility) dan Phase 2 item 1-2 (Notification Business Integration, Global Error Handling). Yang masih tersisa: API Documentation interaktif (Swagger) dan automated testing. Jika kode berubah setelah tanggal ini, verifikasi ulang.
+Dokumentasi ini disusun dengan membaca **seluruh** file di `src/` (controllers, services, validations, middleware, utils, config), `prisma/schema.prisma`, dan migrasi — bukan inferensi. Bagian email dan deployment diverifikasi kembali pada 2026-12-10 untuk integrasi Brevo API di Railway. Bagian kode lainnya terakhir diverifikasi pada 2026-10-25, setelah penyelesaian Phase 1 dan Phase 2 item 1-2. Jika kode berubah setelah tanggal verifikasi masing-masing bagian, verifikasi ulang.

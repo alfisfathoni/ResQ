@@ -23,7 +23,7 @@
 | Database | PostgreSQL (Neon, serverless) |
 | Auth | JWT (access + refresh), bcrypt untuk hashing |
 | Upload media | Multer + Cloudinary |
-| Email | Nodemailer (SMTP) |
+| Email | Brevo transactional API (HTTPS) atau Nodemailer (SMTP fallback) |
 | HTTP/security | cors, helmet, express-rate-limit, morgan |
 | API docs | OpenAPI 3.0 + swagger-ui-express (`/api-docs`) |
 | Test runner | `node:test` bawaan Node.js (`npm test`) |
@@ -135,7 +135,7 @@ Kunci yang dibutuhkan (nilai rahasia tidak ditulis di sini). Daftar lengkap deng
 - **JWT**: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EMAIL_VERIFICATION_SECRET`, `JWT_PASSWORD_RESET_SECRET` (**keempatnya wajib**, tanpa fallback), serta masa berlaku opsional `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `JWT_EMAIL_VERIFICATION_EXPIRES_IN`, `JWT_PASSWORD_RESET_EXPIRES_IN`
 - **Hashing**: `BCRYPT_SALT_ROUNDS`
 - **Cloudinary**: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_REPORT_FOLDER` (opsional)
-- **SMTP/Mail**: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+- **Email via Brevo API**: `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`; bila API key kosong, backend memakai fallback SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`)
 - **Seed (`ADMIN_*` dan `SEED_*`, hanya dibaca oleh `npm run seed`)**:
   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — **wajib** untuk seed.
   - `ADMIN_USERNAME` (default `admin`), `ADMIN_FULL_NAME` (default `ResQ Admin`), `ADMIN_PHONE` (opsional, harus unik dan sesuai `^\+?\d{7,15}$`) — opsional.
@@ -145,7 +145,7 @@ Kunci yang dibutuhkan (nilai rahasia tidak ditulis di sini). Daftar lengkap deng
 
 **Validasi saat start:** server (`src/config/env.js`) menolak start di **semua environment** bila `DATABASE_URL` atau salah satu `JWT_*_SECRET` kosong; pesan error hanya menyebut nama variabel.
 
-> Catatan keamanan: `.env` berisi kredensial asli (DB, JWT secret, Cloudinary, SMTP, password admin). Jangan commit ke repository dan jangan tampilkan nilainya di dokumentasi. `.env.example` hanya berisi nama variabel.
+> Catatan keamanan: `.env` berisi kredensial asli (DB, JWT secret, Cloudinary, Brevo/SMTP, password admin). Jangan commit ke repository dan jangan tampilkan nilainya di dokumentasi. `.env.example` hanya berisi nama variabel.
 
 ## Menjalankan Proyek
 

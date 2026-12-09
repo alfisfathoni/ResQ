@@ -1,6 +1,6 @@
 # ResQ Backend — Status Pengerjaan
 
-> **Terakhir diperbarui:** 2026-11-29 (T16 — Swagger/OpenAPI R-3.5; sebelumnya T15 — seed data demo R-3.2 dan database export R-3.3)
+> **Terakhir diperbarui:** 2026-12-10 (integrasi email Brevo API untuk Railway; sebelumnya T16 — Swagger/OpenAPI R-3.5)
 > **Sumber kebenaran:** HANYA kode — seluruh `src/` (app.js, routes, controllers, services, validations, middleware, utils, config), `prisma/schema.prisma`, dan seluruh migrasi Prisma. Dokumentasi lama TIDAK dijadikan acuan.
 > **Metode:** Setiap file di `src/` dibaca baris per baris. Jika dokumen lama bertentangan dengan kode, kode yang menang dan dokumen diperbarui mengikuti kode.
 > **Aturan:** Setiap kali menyelesaikan atau mengubah fitur, perbarui tabel di bawah ini. Status yang jujur lebih berguna daripada status yang optimis.
@@ -110,6 +110,8 @@ Legenda status:
 | **SOS (R-1.3)** | ✅ | `POST /` (idempoten: 201 baru / 200 diperbarui), `GET /active`, `GET /` (paginasi), `PATCH /:id/resolve`. Notifikasi `SOS_ALERT` ke teman `ACCEPTED` + pengguna yang nomornya cocok dengan kontak darurat. Rate limit 5/menit per user. |
 
 ## Catatan Roadmap
+
+- **Email Railway (Brevo API via HTTPS) ✅** — `utils/mailer.js` memakai Brevo transactional email API bila `BREVO_API_KEY` tersedia; fallback Nodemailer/SMTP tetap dipakai untuk lokal. Endpoint auth, format respons, tautan verifikasi/reset, dan frontend tidak berubah. Railway Variables membutuhkan API key Brevo dan sender terverifikasi; jangan gunakan SMTP key. `DEPLOYMENT.md`, `.env.example`, README, dan ringkasan environment disinkronkan. Integrasi API belum diuji dengan kredensial Brevo pengguna.
 
 - **F1 ✅ Audit T8-T10 (F1-1 sampai F1-8):** feed/detail tidak membuka laporan `REJECTED` kepada non-pemilik (termasuk ADMIN), pemilik tetap melihatnya di `/mine`; limiter lokasi 30/menit per user; jarak feed/fasilitas 2 desimal; item laporan memuat `isMine` dan hitungan relasi, dengan `/mine` memakai bentuk feed; koordinat live dihapus dari profil; Postman dan enam dokumen disinkronkan. Identitas pelapor anonim untuk ADMIN diputuskan pada giliran admin (2.3). Pemeriksaan eksplorasi, preservasi, dan loopback memakai mock. Task 6b: `EXPLAIN` feed jarak (baris dan `COUNT`), fasilitas, serta select Prisma feed, `/mine`, dan detail pada PostgreSQL asli semuanya OK. Nilai hasil pada data nyata dan `_count`/`likes` pada laporan berisi relasi belum diverifikasi.
 
